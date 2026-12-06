@@ -4,19 +4,21 @@ namespace Market.Application.Modules.Pharmacies.Queries.GetById;
 /// Polica (#7): returns one pharmacy as a DTO, or 404 when it does not exist.
 /// </summary>
 /// <remarks>
-/// Authorization lives HERE, not on the endpoint: the endpoint is open to every logged-in user, because from #8 on
-/// a manager or pharmacist may read their OWN pharmacy. That rule needs the user's PharmacyId, which only the
-/// handler can compare with the requested Id.
+/// Authorization lives HERE, not on the endpoint: the endpoint is open to every logged-in user, because a manager or
+/// pharmacist may read their OWN pharmacy (#8). That rule needs the user's PharmacyId, which only the handler can
+/// compare with the requested Id. This is the first handler with the pharmacy scoping that every later manager and
+/// pharmacist handler uses (IAppCurrentUser.GetPharmacyIdAsync).
 /// </remarks>
 public sealed class GetPharmacyByIdQueryHandler(IAppDbContext ctx, IAppCurrentUser currentUser)
     : IRequestHandler<GetPharmacyByIdQuery, GetPharmacyByIdQueryDto>
 {
     public async Task<GetPharmacyByIdQueryDto> Handle(GetPharmacyByIdQuery request, CancellationToken ct)
     {
-        // #7: only the administrator. #8 relaxes this to "administrator, or a user whose PharmacyId == request.Id"
-        // (PharmacyId read from the database per request, not from the JWT), so a manager asking for another
-        // pharmacy still gets 403.
-        if (!currentUser.IsAdmin)
+        // The administrator sees every pharmacy. Anyone else only their own: PharmacyId is read from the DATABASE
+        // for this request (not from the JWT), so an employee moved to another pharmacy sees the new one on their
+        // very next request, and loses access to the old one at the same moment.
+        // A manager asking for another pharmacy gets 403 (not 404): the pharmacy exists, they may just not see it.
+        if (!currentUser.IsAdmin && await currentUser.GetPharmacyIdAsync(ct) != request.Id)
             throw new MarketForbiddenException("Nemate pristup ovoj apoteci.");
 
         // Projection straight into the DTO; x.City.Name is a JOIN in the same SQL query.

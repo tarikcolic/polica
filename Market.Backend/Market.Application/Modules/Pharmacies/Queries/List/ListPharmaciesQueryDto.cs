@@ -17,8 +17,8 @@ public sealed class ListPharmaciesQueryDto
     public required bool IsActive { get; init; }
 
     /// <summary>
-    /// "Firstname Lastname" of the pharmacy's manager, derived (not stored): the user with IsManager whose
-    /// PharmacyId is this pharmacy. Always null in #7, because users get PharmacyId only in #8; the list shows "–".
+    /// "Firstname Lastname" of the pharmacy's manager, derived (not stored): the enabled user with IsManager whose
+    /// PharmacyId is this pharmacy (filled since #8). null when the pharmacy has no active manager; the list shows "–".
     /// </summary>
     public string? ManagerName { get; init; }
 }

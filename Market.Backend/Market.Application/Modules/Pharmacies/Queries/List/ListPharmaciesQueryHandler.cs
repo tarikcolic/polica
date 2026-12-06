@@ -33,6 +33,9 @@ public sealed class ListPharmaciesQueryHandler(IAppDbContext ctx, IAppCurrentUse
         // Sorted by code (AP-01, AP-02...), the order the chain uses on documents; ThenBy(Id) keeps the order
         // stable between pages. Select(...) is a projection: SQL reads only these columns, and x.City.Name becomes
         // an INNER JOIN on Cities inside the same query (no Include, no second query per row).
+        // ManagerName (#8) is a correlated SUBQUERY inside the same SQL statement, not a query per row: for each
+        // pharmacy, the first enabled user with IsManager whose PharmacyId is this pharmacy. The unique index
+        // IX_Users_PharmacyId_OneActiveManager guarantees there is at most one, so "first" is "the" manager.
         var projected = query
             .OrderBy(x => x.Code)
             .ThenBy(x => x.Id)
@@ -45,9 +48,12 @@ public sealed class ListPharmaciesQueryHandler(IAppDbContext ctx, IAppCurrentUse
                 Phone = x.Phone,
                 CityName = x.City.Name,
                 IsActive = x.IsActive,
-                // #8 replaces this with a subquery over Users (IsManager && PharmacyId == x.Id), once users have
-                // a PharmacyId. Pharmacy itself has no ManagerId column (see PharmacyEntity).
-                ManagerName = null
+                // Pharmacy itself has no ManagerId column (see PharmacyEntity): the manager is derived from Users.
+                // null (shown as "–") when the pharmacy has no active manager.
+                ManagerName = ctx.Users
+                    .Where(u => u.PharmacyId == x.Id && u.IsManager && u.IsEnabled)
+                    .Select(u => u.Firstname + " " + u.Lastname)
+                    .FirstOrDefault()
             });
 
         // Two SQL queries: COUNT(*) for the total, then OFFSET/FETCH for the requested page.

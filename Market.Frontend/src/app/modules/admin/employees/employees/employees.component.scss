@@ -1,0 +1,122 @@
+// Polica (#8): employee list. Built from the shared page mixins (../../_admin-page.scss) like the pharmacy list (#7);
+// only the role label and the "Vi" tag are new.
+@use '../../admin-page';
+
+.employees-page {
+  @include admin-page.container(1200px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+// search + role + pharmacy + status side by side; they wrap onto new lines on a narrow screen
+.filters-card {
+  @include admin-page.card;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  flex: 1 1 260px;
+}
+
+.filter-field {
+  width: 200px;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  // "Pokušaj ponovo" on the right side of the banner
+  button {
+    margin-left: auto;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  margin-bottom: 16px;
+}
+
+.name-cell {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+  white-space: nowrap;
+}
+
+// "Vi" next to the logged-in administrator's own name
+.me-tag {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: admin-page.$primary-dark;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+// role = icon + text; the icon colors are the role chip colors of the sidebar ($error-color, $warning-color,
+// $success-color in admin-layout.component.scss), so a role has the same color everywhere
+.role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// role-1 = Administrator, role-2 = Manager, role-3 = Pharmacist (UserRole values)
+.role-1 mat-icon {
+  color: #ef5350;
+}
+
+.role-2 mat-icon {
+  color: #ffa726;
+}
+
+.role-3 mat-icon {
+  color: #66bb6a;
+}
+
+.pharmacy-code {
+  font-weight: 600;
+  color: admin-page.$primary-dark;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+}
+
+.inactive-row td {
+  opacity: 0.6;
+}
+
+// the action buttons stay fully visible on an inactive row
+.inactive-row td.actions-cell {
+  opacity: 1;
+}
+
+.actions-cell {
+  width: 112px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.deactivate-button {
+  color: #c62828;
+}
+
+@media (max-width: 600px) {
+  .filter-field {
+    width: 100%;
+  }
+}

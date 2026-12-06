@@ -87,6 +87,7 @@
       "HOME": "Home",
       "CHAIN": "CHAIN",
       "PHARMACIES": "Pharmacies",
+      "EMPLOYEES": "Employees",
       "CODE_LISTS": "CODE LISTS",
       "MANUFACTURERS": "Manufacturers",
       "DOSAGE_FORMS": "Dosage forms",
@@ -197,6 +198,56 @@
       "MESSAGE": "Pharmacy {{code}} \"{{name}}\" will no longer be offered for employee assignment and transfers. Its data is kept.",
       "CONFIRM": "Deactivate",
       "SUCCESS": "Pharmacy {{code}} has been deactivated."
+    }
+  },
+  "EMPLOYEES": {
+    "TITLE": "Employees",
+    "SUBTITLE": "Employees of the chain, their role and the pharmacy they work in.",
+    "ADD": "New employee",
+    "SEARCH": "Search by first name, last name or email",
+    "CLEAR_SEARCH": "Clear search",
+    "CLEAR_FILTERS": "Clear filters",
+    "ALL_ROLES": "All roles",
+    "ALL_PHARMACIES": "All pharmacies",
+    "NAME": "Name",
+    "FIRSTNAME": "First name",
+    "LASTNAME": "Last name",
+    "EMAIL": "Email",
+    "ROLE": "Role",
+    "PHARMACY": "Pharmacy",
+    "WHOLE_CHAIN": "Whole chain",
+    "ME": "You",
+    "STATUS_ACTIVE": "Active",
+    "STATUS_INACTIVE": "Inactive",
+    "CANNOT_DEACTIVATE_SELF": "You cannot deactivate your own account",
+    "NO_RESULTS_MESSAGE": "No employee matches the selected filters.",
+    "EMPTY_TITLE": "No employees yet",
+    "EMPTY_MESSAGE": "Add the first employee of the chain.",
+    "CREATE_TITLE": "New employee",
+    "EDIT_TITLE": "Edit employee",
+    "BACK_TO_LIST": "Back to list",
+    "CREATED": "Employee {{name}} has been added.",
+    "UPDATED": "Employee {{name}} has been saved.",
+    "FORM": {
+      "EMAIL_HINT": "Used to log in to the application",
+      "PASSWORD": "Initial password",
+      "PHARMACY_HINT": "Only active pharmacies are offered",
+      "INACTIVE_PHARMACY": "inactive",
+      "ADMIN_NO_PHARMACY": "The administrator works for the whole chain and belongs to no pharmacy.",
+      "OWN_ROLE_HINT": "You cannot change your own role",
+      "ACTIVE_NOTE": "A new account is active. The employee can change the password on the My profile page."
+    },
+    "ACTIVATE": {
+      "TITLE": "Activate employee?",
+      "MESSAGE": "{{name}} will be able to log in to the application again.",
+      "CONFIRM": "Activate",
+      "SUCCESS": "Employee {{name}} has been activated."
+    },
+    "DEACTIVATE": {
+      "TITLE": "Deactivate employee?",
+      "MESSAGE": "{{name}} will be logged out on every device and will no longer be able to log in. Their data is kept.",
+      "CONFIRM": "Deactivate",
+      "SUCCESS": "Employee {{name}} has been deactivated."
     }
   },
   "UI_KIT": {

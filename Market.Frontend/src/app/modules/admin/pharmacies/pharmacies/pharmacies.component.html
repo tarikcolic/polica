@@ -123,7 +123,8 @@
           <td mat-cell *matCellDef="let row" class="nowrap">{{ row.phone }}</td>
         </ng-container>
 
-        <!-- derived on the backend (manager role + PharmacyId); always "–" until #8 assigns managers -->
+        <!-- derived on the backend (active user with the manager role + PharmacyId, assigned on the employee
+             screen, #8); "–" when the pharmacy has no active manager -->
         <ng-container matColumnDef="manager">
           <th mat-header-cell *matHeaderCellDef>{{ 'PHARMACIES.MANAGER' | translate }}</th>
           <td mat-cell *matCellDef="let row">

@@ -1,0 +1,216 @@
+<!-- Polica (#8): employees of the chain (logic in employees.component.ts). Same layout as the pharmacy list (#7):
+     header, filters, then four states: load error → first load (skeleton) → no rows (empty state) → table. -->
+<div class="employees-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>badge</mat-icon></div>
+      <div>
+        <h1>{{ 'EMPLOYEES.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'EMPLOYEES.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <!-- create page: /admin/employees/new (EmployeeUpsertComponent) -->
+      <a mat-flat-button color="primary" routerLink="new">
+        <mat-icon>person_add</mat-icon>
+        {{ 'EMPLOYEES.ADD' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <!-- FILTERS: every change reloads page 1 (EmployeesComponent.reloadFromFirstPage) -->
+  <div class="filters-card">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'EMPLOYEES.SEARCH' | translate }}</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [ngModel]="searchText" (ngModelChange)="onSearchInput($event)" autocomplete="off" />
+      @if (searchText) {
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="clearSearch()"
+          [attr.aria-label]="'EMPLOYEES.CLEAR_SEARCH' | translate"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'EMPLOYEES.ROLE' | translate }}</mat-label>
+      <!-- [value]="null" = no role filter -->
+      <mat-select [value]="request.role ?? null" (selectionChange)="onRoleChange($event.value)">
+        <mat-option [value]="null">{{ 'EMPLOYEES.ALL_ROLES' | translate }}</mat-option>
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ roleKey(role) | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'EMPLOYEES.PHARMACY' | translate }}</mat-label>
+      <mat-select [value]="request.pharmacyId ?? null" (selectionChange)="onPharmacyChange($event.value)">
+        <mat-option [value]="null">{{ 'EMPLOYEES.ALL_PHARMACIES' | translate }}</mat-option>
+        @for (pharmacy of pharmacies; track pharmacy.id) {
+          <mat-option [value]="pharmacy.id">{{ pharmacy.code }} · {{ pharmacy.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'COMMON.STATUS' | translate }}</mat-label>
+      <mat-select [value]="statusFilter" (selectionChange)="onStatusChange($event.value)">
+        <mat-option value="all">{{ 'COMMON.ALL' | translate }}</mat-option>
+        <mat-option value="active">{{ 'EMPLOYEES.STATUS_ACTIVE' | translate }}</mat-option>
+        <mat-option value="inactive">{{ 'EMPLOYEES.STATUS_INACTIVE' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-banner" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage }}</span>
+      <button mat-stroked-button (click)="retry()">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else if (!hasLoaded) {
+    <app-fit-table-skeleton [rows]="5" [columns]="6"></app-fit-table-skeleton>
+  } @else if (items.length === 0) {
+    <div class="table-card">
+      @if (hasFilters) {
+        <!-- the filters match nothing -->
+        <app-fit-empty-state
+          icon="search_off"
+          titleKey="EMPTY_STATE.NO_RESULTS_TITLE"
+          messageKey="EMPLOYEES.NO_RESULTS_MESSAGE"
+        >
+          <button mat-stroked-button (click)="clearFilters()">
+            <mat-icon>filter_alt_off</mat-icon>
+            {{ 'EMPLOYEES.CLEAR_FILTERS' | translate }}
+          </button>
+        </app-fit-empty-state>
+      } @else {
+        <!-- cannot really happen (the logged-in administrator is always in the list), but the state is complete -->
+        <app-fit-empty-state icon="badge" titleKey="EMPLOYEES.EMPTY_TITLE" messageKey="EMPLOYEES.EMPTY_MESSAGE">
+          <a mat-flat-button color="primary" routerLink="new">
+            <mat-icon>person_add</mat-icon>
+            {{ 'EMPLOYEES.ADD' | translate }}
+          </a>
+        </app-fit-empty-state>
+      }
+    </div>
+  } @else {
+    <div class="table-card">
+      <table mat-table [dataSource]="items">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EMPLOYEES.NAME' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="name-cell">
+            {{ row.firstname }} {{ row.lastname }}
+            <!-- marks the administrator's own row (the one that cannot be deactivated) -->
+            @if (isMe(row)) {
+              <span class="me-tag">{{ 'EMPLOYEES.ME' | translate }}</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EMPLOYEES.EMAIL' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+        </ng-container>
+
+        <!-- same icons as the role chip in the sidebar (admin-layout), so a role looks the same everywhere -->
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EMPLOYEES.ROLE' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <!-- "role-1/2/3" picks the icon color (employees.component.scss) -->
+            <span [class]="'role role-' + row.role">
+              <mat-icon>
+                {{
+                  row.role === UserRole.Administrator
+                    ? 'admin_panel_settings'
+                    : row.role === UserRole.Manager
+                      ? 'manage_accounts'
+                      : 'badge'
+                }}
+              </mat-icon>
+              {{ roleKey(row.role) | translate }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- the administrator has no pharmacy: "Cijeli lanac" instead of an empty cell -->
+        <ng-container matColumnDef="pharmacy">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EMPLOYEES.PHARMACY' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.pharmacyCode) {
+              <span class="pharmacy-code">{{ row.pharmacyCode }}</span> {{ row.pharmacyName }}
+            } @else if (row.role === UserRole.Administrator) {
+              <span class="muted">{{ 'EMPLOYEES.WHOLE_CHAIN' | translate }}</span>
+            } @else {
+              <span class="muted">–</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'COMMON.STATUS' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <!-- tones from FitStatusTone (#5): success = active, neutral = no longer relevant -->
+            @if (row.isActive) {
+              <app-fit-status-badge tone="success" icon="check_circle">
+                {{ 'EMPLOYEES.STATUS_ACTIVE' | translate }}
+              </app-fit-status-badge>
+            } @else {
+              <app-fit-status-badge tone="neutral" icon="block">
+                {{ 'EMPLOYEES.STATUS_INACTIVE' | translate }}
+              </app-fit-status-badge>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions-cell">{{ 'COMMON.ACTIONS' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="actions-cell">
+            <!-- edit page: /admin/employees/{id}/edit -->
+            <a
+              mat-icon-button
+              [routerLink]="[row.id, 'edit']"
+              [matTooltip]="'COMMON.EDIT' | translate"
+              [attr.aria-label]="'COMMON.EDIT' | translate"
+            >
+              <mat-icon>edit</mat-icon>
+            </a>
+            @if (isMe(row)) {
+              <!-- own account: disabled, the tooltip says why (the backend would answer 409).
+                   The tooltip sits on a wrapper because a disabled button gets no mouse events. -->
+              <span [matTooltip]="'EMPLOYEES.CANNOT_DEACTIVATE_SELF' | translate">
+                <button mat-icon-button disabled [attr.aria-label]="'EMPLOYEES.CANNOT_DEACTIVATE_SELF' | translate">
+                  <mat-icon>block</mat-icon>
+                </button>
+              </span>
+            } @else {
+              <button
+                mat-icon-button
+                [class.deactivate-button]="row.isActive"
+                (click)="onToggleActive(row)"
+                [matTooltip]="(row.isActive ? 'EMPLOYEES.DEACTIVATE.CONFIRM' : 'EMPLOYEES.ACTIVATE.CONFIRM') | translate"
+                [attr.aria-label]="(row.isActive ? 'EMPLOYEES.DEACTIVATE.CONFIRM' : 'EMPLOYEES.ACTIVATE.CONFIRM') | translate"
+              >
+                <mat-icon>{{ row.isActive ? 'block' : 'check_circle' }}</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <!-- inactive rows are greyed out, so the state is visible without reading the badge -->
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" [class.inactive-row]="!row.isActive"></tr>
+      </table>
+    </div>
+
+    <!-- page info, page size and previous/next; it calls goToPage()/changePageSize() on this component -->
+    <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+  }
+</div>
