@@ -18,6 +18,7 @@ namespace Market.Infrastructure.Database.Seeders;
 /// Pharmacies, medications and batches with dates relative to today come in #22 (demo data seeder).
 /// Polica (#6): demo manufacturers (code list) are seeded here too.
 /// Polica (#7): three demo pharmacies (AP-01 to AP-03).
+/// Polica (#8): the demo manager and pharmacists are assigned to AP-01.
 /// Called by <see cref="DatabaseInitializer"/> after migrations, in Development, Testing and IntegrationTests.
 /// </remarks>
 public static class DynamicDataSeeder
@@ -35,6 +36,60 @@ public static class DynamicDataSeeder
 
         // Polica (#7): demo pharmacies. Needs the cities, which already exist (migration / EnsureCreated).
         await SeedPharmaciesAsync(context);
+
+        // Polica (#8): put the demo manager and pharmacists into a pharmacy. Runs after BOTH users and pharmacies
+        // exist, and also on a database created before #8 (where the users already exist without a pharmacy).
+        await AssignDemoStaffToPharmacyAsync(context);
+    }
+
+    /// <summary>
+    /// Polica (#8): since #8 a manager and a pharmacist must belong to a pharmacy, but the demo users were created
+    /// before PharmacyId existed. This step assigns every manager and pharmacist that has NO pharmacy to AP-01:
+    /// the demo manager (manager@polica.local), the demo pharmacist (employee@polica.local) and the starter's
+    /// "string" (Swagger) and "test" accounts. So AP-01 has a manager on the pharmacy list, and the manager and
+    /// pharmacist can open their own pharmacy (GET api/pharmacies/{id}).
+    /// </summary>
+    /// <remarks>
+    /// Restart-safe: only users with PharmacyId = NULL are touched, so it never undoes an assignment the
+    /// administrator made, and after the first run it finds nothing to do. Through the employee screen a manager or
+    /// pharmacist can never get a NULL pharmacy (validator), so only these old rows match.
+    /// Only ONE manager is assigned per pharmacy (the unique index allows one active manager); any other manager
+    /// without a pharmacy is left as it is for the administrator to place.
+    /// </remarks>
+    private static async Task AssignDemoStaffToPharmacyAsync(DatabaseContext context)
+    {
+        var pharmacy = await context.Pharmacies.FirstOrDefaultAsync(x => x.Code == "AP-01");
+
+        // The administrator changed or removed AP-01: do not guess another pharmacy.
+        if (pharmacy is null)
+            return;
+
+        var staffWithoutPharmacy = await context.Users
+            .Where(x => !x.IsAdmin && (x.IsManager || x.IsEmployee) && x.PharmacyId == null)
+            .OrderBy(x => x.Id)
+            .ToListAsync();
+
+        if (staffWithoutPharmacy.Count == 0)
+            return;
+
+        var pharmacyHasManager = await context.Users
+            .AnyAsync(x => x.PharmacyId == pharmacy.Id && x.IsManager && x.IsEnabled);
+
+        foreach (var user in staffWithoutPharmacy)
+        {
+            if (user.IsManager)
+            {
+                if (pharmacyHasManager)
+                    continue; // a second active manager would break IX_Users_PharmacyId_OneActiveManager
+
+                pharmacyHasManager = true;
+            }
+
+            user.PharmacyId = pharmacy.Id;
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("✅ Dynamic seed: demo staff assigned to AP-01.");
     }
 
     /// <summary>

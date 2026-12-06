@@ -19,8 +19,8 @@ namespace Market.API.Controllers;
 /// <list type="bullet">
 /// <item>List, create, update, activate, deactivate: chain administrator only ("Admin" policy, claim
 /// is_admin = true): 401 without a token, 403 for a manager or pharmacist. The handlers check it again.</item>
-/// <item>Get by id: any logged-in user reaches the handler, and the HANDLER decides (#7: administrator; from #8:
-/// also a manager or pharmacist for their own pharmacy).</item>
+/// <item>Get by id: any logged-in user reaches the handler, and the HANDLER decides: the administrator, or (#8) a
+/// manager or pharmacist for their own pharmacy; 403 for any other pharmacy.</item>
 /// <item>Lookup: any logged-in user (dropdowns of other roles, e.g. the transfer destination in #18).</item>
 /// </list>
 /// No authorization attribute means "any logged-in user": the fallback policy in Market.API/DependencyInjection.cs

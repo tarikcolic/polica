@@ -66,6 +66,7 @@ Svaki folder predstavlja jedan backend kontroler:
 | `write-off-reasons/` | `/api/write-off-reasons` | Polica (#6) šifarnik razloga otpisa: lista, `lookup` (sa `requiresNote`), CRUD |
 | `cities/` | `/api/cities` | Polica (#7) gradovi (samo čitanje): `lookup` za dropdown |
 | `pharmacies/` | `/api/pharmacies` | Polica (#7) registar apoteka: lista, `lookup` (samo aktivne), `getById`, `create`, `update`, `activate`, `deactivate` |
+| `employees/` | `/api/employees` | Polica (#8) zaposleni (korisnici iz startera + apoteka): lista, `getById`, `create`, `update`, `activate`, `deactivate` |
 
 ---
 

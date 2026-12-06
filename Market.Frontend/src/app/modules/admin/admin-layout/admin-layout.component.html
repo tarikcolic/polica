@@ -72,7 +72,7 @@
       <mat-divider></mat-divider>
 
       <!-- CHAIN SECTION (#7) – chain administrator only (the route has the same check).
-           Employees (#8) and suppliers (#9) are added here. -->
+           Suppliers (#9) are added here. -->
       @if (auth.isAdmin()) {
         <div class="nav-section-title">
           {{ 'ADMIN_PANEL.MENU.CHAIN' | translate }}
@@ -81,6 +81,12 @@
         <a mat-list-item routerLink="/admin/pharmacies" routerLinkActive="active">
           <mat-icon matListItemIcon>local_pharmacy</mat-icon>
           <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.PHARMACIES' | translate }}</span>
+        </a>
+
+        <!-- Polica (#8): employees and their pharmacy -->
+        <a mat-list-item routerLink="/admin/employees" routerLinkActive="active">
+          <mat-icon matListItemIcon>badge</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.EMPLOYEES' | translate }}</span>
         </a>
 
         <mat-divider></mat-divider>

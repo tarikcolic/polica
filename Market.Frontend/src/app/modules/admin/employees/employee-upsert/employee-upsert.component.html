@@ -1,0 +1,143 @@
+<!-- Polica (#8): create/edit page of an employee (logic in employee-upsert.component.ts) -->
+<div class="employee-upsert-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>badge</mat-icon></div>
+      <div>
+        <h1>{{ (isEditMode ? 'EMPLOYEES.EDIT_TITLE' : 'EMPLOYEES.CREATE_TITLE') | translate }}</h1>
+        @if (model) {
+          <p class="subtitle">{{ model.firstname }} {{ model.lastname }} · {{ model.email }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="onCancel()">
+        <mat-icon>arrow_back</mat-icon>
+        {{ 'EMPLOYEES.BACK_TO_LIST' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="form-card">
+    @if (isEditMode && !model) {
+      <!-- edit mode: the employee is still loading -->
+      <div class="page-loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="employee-form">
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'EMPLOYEES.FIRSTNAME' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="firstname"
+              [maxlength]="limits.firstnameMaxLength"
+              autocomplete="off"
+            />
+            <mat-error><app-fit-field-error [control]="form.controls.firstname" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'EMPLOYEES.LASTNAME' | translate }}</mat-label>
+            <input matInput formControlName="lastname" [maxlength]="limits.lastnameMaxLength" autocomplete="off" />
+            <mat-error><app-fit-field-error [control]="form.controls.lastname" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>{{ 'EMPLOYEES.EMAIL' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="email"
+              type="email"
+              [maxlength]="limits.emailMaxLength"
+              autocomplete="off"
+            />
+            <mat-hint>{{ 'EMPLOYEES.FORM.EMAIL_HINT' | translate }}</mat-hint>
+            <!-- required / email / maxlength, or the server's message (duplicate email) -->
+            <mat-error><app-fit-field-error [control]="form.controls.email" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'EMPLOYEES.ROLE' | translate }}</mat-label>
+            <mat-select formControlName="role">
+              @for (role of roles; track role) {
+                <mat-option [value]="role">{{ roleKey(role) | translate }}</mat-option>
+              }
+            </mat-select>
+            @if (isOwnAccount) {
+              <mat-hint>{{ 'EMPLOYEES.FORM.OWN_ROLE_HINT' | translate }}</mat-hint>
+            }
+            <mat-error><app-fit-field-error [control]="form.controls.role" /></mat-error>
+          </mat-form-field>
+
+          <!-- shown and required only for a manager or a pharmacist (EmployeeUpsertComponent.applyRoleRules) -->
+          @if (showPharmacy) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'EMPLOYEES.PHARMACY' | translate }}</mat-label>
+              <mat-select formControlName="pharmacyId">
+                @for (pharmacy of pharmacyOptions; track pharmacy.id) {
+                  <mat-option [value]="pharmacy.id">
+                    {{ pharmacy.code }} · {{ pharmacy.name }}
+                    @if (pharmacy.inactive) {
+                      ({{ 'EMPLOYEES.FORM.INACTIVE_PHARMACY' | translate }})
+                    }
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-hint>{{ 'EMPLOYEES.FORM.PHARMACY_HINT' | translate }}</mat-hint>
+              <!-- required, or the server's message (inactive pharmacy, a second active manager) -->
+              <mat-error><app-fit-field-error [control]="form.controls.pharmacyId" /></mat-error>
+            </mat-form-field>
+          } @else if (form.controls.role.value) {
+            <!-- administrator: no pharmacy, say why instead of leaving an empty column -->
+            <p class="form-note chain-note">
+              <mat-icon>hub</mat-icon>
+              {{ 'EMPLOYEES.FORM.ADMIN_NO_PHARMACY' | translate }}
+            </p>
+          }
+
+          <!-- initial password: only when creating; an existing employee changes it on "My profile" -->
+          @if (!isEditMode) {
+            <mat-form-field appearance="outline" class="span-2">
+              <mat-label>{{ 'EMPLOYEES.FORM.PASSWORD' | translate }}</mat-label>
+              <input matInput formControlName="password" type="password" autocomplete="new-password" />
+              <!-- same rule as on the backend (AppValidators.password) -->
+              <mat-hint>{{ 'ACCOUNT.FIELDS.PASSWORD_HINT' | translate: { min: passwordMinLength } }}</mat-hint>
+              <mat-error><app-fit-field-error [control]="form.controls.password" /></mat-error>
+            </mat-form-field>
+          }
+        </div>
+
+        @if (!isEditMode) {
+          <p class="form-note">
+            <mat-icon>info</mat-icon>
+            {{ 'EMPLOYEES.FORM.ACTIVE_NOTE' | translate }}
+          </p>
+        }
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+            {{ 'COMMON.CANCEL' | translate }}
+          </button>
+          <!-- not disabled when the form is invalid: a click shows what is missing (onSubmit marks all fields) -->
+          <button mat-flat-button color="primary" type="submit" [disabled]="isLoading">
+            @if (isSaving) {
+              <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+            }
+            {{ 'COMMON.SAVE' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

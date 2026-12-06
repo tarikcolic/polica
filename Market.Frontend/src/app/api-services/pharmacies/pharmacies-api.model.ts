@@ -31,7 +31,7 @@ export interface ListPharmaciesQueryDto {
   phone: string;
   cityName: string;
   isActive: boolean;
-  /** derived on the backend (user with the manager role + PharmacyId); null until #8 → shown as "–" */
+  /** derived on the backend (active user with the manager role + PharmacyId, #8); null = no manager → shown as "–" */
   managerName?: string | null;
 }
 

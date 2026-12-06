@@ -54,5 +54,34 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
         b.HasMany(x => x.RefreshTokens)
             .WithOne(x => x.User)
             .HasForeignKey(x => x.UserId);
+
+        // Polica (#8): Role is computed from IsAdmin/IsManager/IsEmployee (MarketUserEntity.Role), not a column.
+        // EF would skip it anyway (no setter); Ignore makes that explicit for the reader.
+        b.Ignore(x => x.Role);
+
+        // Polica (#8): many users → one pharmacy (nullable: the administrator has none).
+        // WithMany() without a collection: PharmacyEntity does not need a list of its users, queries start from
+        // Users (e.g. the manager name in the pharmacy list). Restrict: SQL Server refuses to delete a pharmacy that
+        // still has employees, instead of Cascade (would delete the users) or SetNull (would silently leave a
+        // manager without a pharmacy, which the business rules forbid). Pharmacies are deactivated, never deleted.
+        b.HasOne(x => x.Pharmacy)
+            .WithMany()
+            .HasForeignKey(x => x.PharmacyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Polica (#8): "at most one ACTIVE manager per pharmacy", enforced by the database as well.
+        // A filtered unique index: it only contains the rows that match the filter (enabled, not deleted managers
+        // that have a pharmacy), and among those rows PharmacyId must be unique. Pharmacists, administrators,
+        // disabled managers and deleted users are not in the index, so a pharmacy can have many of those.
+        // The employee handlers check the same rule first and return a field error on "pharmacyId"; this index is
+        // the last guard when two admins save at the same moment (the second save fails → DbUpdateException → 409).
+        // Named indexes (the string argument): EF allows two indexes on the same column only when they have names.
+        b.HasIndex(x => x.PharmacyId, "IX_Users_PharmacyId_OneActiveManager")
+            .IsUnique()
+            .HasFilter("[IsManager] = 1 AND [IsEnabled] = 1 AND [IsDeleted] = 0 AND [PharmacyId] IS NOT NULL");
+
+        // Plain index on the foreign key for every user of a pharmacy (the filtered one above contains only managers),
+        // e.g. the employee list filtered by pharmacy.
+        b.HasIndex(x => x.PharmacyId, "IX_Users_PharmacyId");
     }
 }

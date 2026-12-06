@@ -16,6 +16,9 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
     public const string AdminPassword = "Admin123!";
     public const string EmployeeEmail = "employee@polica.local";
     public const string EmployeePassword = "Employee123!";
+    // Polica (#8): the seeded manager, assigned to AP-01 by DynamicDataSeeder.AssignDemoStaffToPharmacyAsync
+    public const string ManagerEmail = "manager@polica.local";
+    public const string ManagerPassword = "Manager123!";
 
     /// <summary>
     /// JWT signing key used only by integration tests. appsettings.json has an empty key on purpose

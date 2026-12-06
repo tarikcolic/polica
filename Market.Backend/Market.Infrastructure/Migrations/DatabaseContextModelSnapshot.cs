@@ -350,6 +350,9 @@ namespace Market.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("PharmacyId")
+                        .HasColumnType("int");
+
                     b.Property<int>("TokenVersion")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -360,6 +363,12 @@ namespace Market.Infrastructure.Migrations
                     b.HasIndex("Email")
                         .IsUnique()
                         .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex(new[] { "PharmacyId" }, "IX_Users_PharmacyId");
+
+                    b.HasIndex(new[] { "PharmacyId" }, "IX_Users_PharmacyId_OneActiveManager")
+                        .IsUnique()
+                        .HasFilter("[IsManager] = 1 AND [IsEnabled] = 1 AND [IsDeleted] = 0 AND [PharmacyId] IS NOT NULL");
 
                     b.ToTable("Users", (string)null);
                 });
@@ -504,6 +513,16 @@ namespace Market.Infrastructure.Migrations
                         .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Pharmacies", (string)null);
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Identity.MarketUserEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Pharmacies.PharmacyEntity", "Pharmacy")
+                        .WithMany()
+                        .HasForeignKey("PharmacyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Pharmacy");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Identity.PasswordResetTokenEntity", b =>

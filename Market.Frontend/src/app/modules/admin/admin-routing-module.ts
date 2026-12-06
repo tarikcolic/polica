@@ -69,6 +69,16 @@ const routes: Routes = [
           import('./pharmacies/pharmacies-module').then(m => m.PharmaciesModule),
       },
 
+      // EMPLOYEES (#8) – chain administrator only: list, /new and /:id/edit (employees/employees-routing-module.ts).
+      // The guard only hides the page; the API answers 403 to anyone else as well (EmployeesController).
+      {
+        path: 'employees',
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAdmin: true }),
+        loadChildren: () =>
+          import('./employees/employees-module').then(m => m.EmployeesModule),
+      },
+
       // MY PROFILE – every role (page declared in AccountModule)
       {
         path: 'profile',

@@ -130,5 +130,8 @@ public class AccountUnitTests
         public bool IsAdmin => false;
         public bool IsManager => false;
         public bool IsEmployee => false;
+
+        // Polica (#8): new member of IAppCurrentUser; the password tests do not use a pharmacy.
+        public Task<int?> GetPharmacyIdAsync(CancellationToken ct) => Task.FromResult<int?>(null);
     }
 }

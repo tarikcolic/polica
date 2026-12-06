@@ -87,6 +87,7 @@
       "HOME": "Početna",
       "CHAIN": "LANAC",
       "PHARMACIES": "Apoteke",
+      "EMPLOYEES": "Zaposleni",
       "CODE_LISTS": "ŠIFARNICI",
       "MANUFACTURERS": "Proizvođači",
       "DOSAGE_FORMS": "Farmaceutski oblici",
@@ -197,6 +198,56 @@
       "MESSAGE": "Apoteka {{code}} \"{{name}}\" se više neće nuditi pri raspoređivanju zaposlenih i transferima. Njeni podaci ostaju sačuvani.",
       "CONFIRM": "Deaktiviraj",
       "SUCCESS": "Apoteka {{code}} je deaktivirana."
+    }
+  },
+  "EMPLOYEES": {
+    "TITLE": "Zaposleni",
+    "SUBTITLE": "Zaposleni lanca, njihova uloga i apoteka u kojoj rade.",
+    "ADD": "Novi zaposleni",
+    "SEARCH": "Pretraži po imenu, prezimenu ili emailu",
+    "CLEAR_SEARCH": "Očisti pretragu",
+    "CLEAR_FILTERS": "Očisti filtere",
+    "ALL_ROLES": "Sve uloge",
+    "ALL_PHARMACIES": "Sve apoteke",
+    "NAME": "Ime i prezime",
+    "FIRSTNAME": "Ime",
+    "LASTNAME": "Prezime",
+    "EMAIL": "Email",
+    "ROLE": "Uloga",
+    "PHARMACY": "Apoteka",
+    "WHOLE_CHAIN": "Cijeli lanac",
+    "ME": "Vi",
+    "STATUS_ACTIVE": "Aktivan",
+    "STATUS_INACTIVE": "Neaktivan",
+    "CANNOT_DEACTIVATE_SELF": "Ne možete deaktivirati vlastiti nalog",
+    "NO_RESULTS_MESSAGE": "Nijedan zaposleni ne odgovara odabranim filterima.",
+    "EMPTY_TITLE": "Još nema zaposlenih",
+    "EMPTY_MESSAGE": "Dodajte prvog zaposlenog lanca.",
+    "CREATE_TITLE": "Novi zaposleni",
+    "EDIT_TITLE": "Uredi zaposlenog",
+    "BACK_TO_LIST": "Nazad na listu",
+    "CREATED": "Zaposleni {{name}} je dodan.",
+    "UPDATED": "Zaposleni {{name}} je sačuvan.",
+    "FORM": {
+      "EMAIL_HINT": "Koristi se za prijavu u aplikaciju",
+      "PASSWORD": "Početna lozinka",
+      "PHARMACY_HINT": "Nude se samo aktivne apoteke",
+      "INACTIVE_PHARMACY": "neaktivna",
+      "ADMIN_NO_PHARMACY": "Administrator radi za cijeli lanac i ne pripada nijednoj apoteci.",
+      "OWN_ROLE_HINT": "Ne možete promijeniti vlastitu ulogu",
+      "ACTIVE_NOTE": "Novi nalog je aktivan. Zaposleni lozinku može promijeniti na stranici Moj profil."
+    },
+    "ACTIVATE": {
+      "TITLE": "Aktivirati zaposlenog?",
+      "MESSAGE": "{{name}} će se ponovo moći prijaviti u aplikaciju.",
+      "CONFIRM": "Aktiviraj",
+      "SUCCESS": "Zaposleni {{name}} je aktiviran."
+    },
+    "DEACTIVATE": {
+      "TITLE": "Deaktivirati zaposlenog?",
+      "MESSAGE": "{{name}} će biti odjavljen sa svih uređaja i više se neće moći prijaviti. Njegovi podaci ostaju sačuvani.",
+      "CONFIRM": "Deaktiviraj",
+      "SUCCESS": "Zaposleni {{name}} je deaktiviran."
     }
   },
   "UI_KIT": {
