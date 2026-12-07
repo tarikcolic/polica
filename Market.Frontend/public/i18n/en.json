@@ -88,6 +88,7 @@
       "CHAIN": "CHAIN",
       "PHARMACIES": "Pharmacies",
       "EMPLOYEES": "Employees",
+      "SUPPLIERS": "Suppliers",
       "CODE_LISTS": "CODE LISTS",
       "MANUFACTURERS": "Manufacturers",
       "DOSAGE_FORMS": "Dosage forms",
@@ -248,6 +249,52 @@
       "MESSAGE": "{{name}} will be logged out on every device and will no longer be able to log in. Their data is kept.",
       "CONFIRM": "Deactivate",
       "SUCCESS": "Employee {{name}} has been deactivated."
+    }
+  },
+  "SUPPLIERS": {
+    "TITLE": "Suppliers",
+    "SUBTITLE": "Suppliers the chain orders medications from.",
+    "ADD": "New supplier",
+    "SEARCH": "Search by name or tax number",
+    "CLEAR_SEARCH": "Clear search",
+    "CLEAR_FILTERS": "Clear filters",
+    "ALL_CITIES": "All cities",
+    "NAME": "Name",
+    "TAX_NUMBER": "Tax number (JIB)",
+    "EMAIL": "Email",
+    "PHONE": "Phone",
+    "ADDRESS": "Address",
+    "CITY": "City",
+    "STATUS_ACTIVE": "Active",
+    "STATUS_INACTIVE": "Inactive",
+    "NO_RESULTS_MESSAGE": "No supplier matches the selected filters.",
+    "EMPTY_TITLE": "No suppliers yet",
+    "EMPTY_MESSAGE": "Add the first supplier of the chain.",
+    "CREATE_TITLE": "New supplier",
+    "EDIT_TITLE": "Edit supplier",
+    "BACK_TO_LIST": "Back to list",
+    "CREATED": "Supplier \"{{name}}\" has been added.",
+    "UPDATED": "Supplier \"{{name}}\" has been saved.",
+    "FORM": {
+      "TAX_NUMBER_HINT": "Exactly {{length}} digits",
+      "TAX_NUMBER_CHECKING": "Checking the tax number…",
+      "TAX_NUMBER_PATTERN": "The tax number must have exactly 13 digits (no letters or spaces).",
+      "TAX_NUMBER_TAKEN": "A supplier with this tax number already exists.",
+      "PHONE_HINT": "E.g. +387 33 123 456",
+      "PHONE_PATTERN": "The phone may contain only digits, spaces and + - / ( ).",
+      "ACTIVE_NOTE": "A new supplier is active. You can deactivate it in the supplier list."
+    },
+    "ACTIVATE": {
+      "TITLE": "Activate supplier?",
+      "MESSAGE": "Supplier \"{{name}}\" will be offered again when creating purchase orders.",
+      "CONFIRM": "Activate",
+      "SUCCESS": "Supplier \"{{name}}\" has been activated."
+    },
+    "DEACTIVATE": {
+      "TITLE": "Deactivate supplier?",
+      "MESSAGE": "Supplier \"{{name}}\" will no longer be offered when creating purchase orders. Its data and orders are kept.",
+      "CONFIRM": "Deactivate",
+      "SUCCESS": "Supplier \"{{name}}\" has been deactivated."
     }
   },
   "UI_KIT": {

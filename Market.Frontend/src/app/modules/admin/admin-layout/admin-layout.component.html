@@ -71,8 +71,7 @@
 
       <mat-divider></mat-divider>
 
-      <!-- CHAIN SECTION (#7) – chain administrator only (the route has the same check).
-           Suppliers (#9) are added here. -->
+      <!-- CHAIN SECTION (#7) – chain administrator only (the route has the same check). -->
       @if (auth.isAdmin()) {
         <div class="nav-section-title">
           {{ 'ADMIN_PANEL.MENU.CHAIN' | translate }}
@@ -87,6 +86,12 @@
         <a mat-list-item routerLink="/admin/employees" routerLinkActive="active">
           <mat-icon matListItemIcon>badge</mat-icon>
           <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.EMPLOYEES' | translate }}</span>
+        </a>
+
+        <!-- Polica (#9): suppliers the chain orders from -->
+        <a mat-list-item routerLink="/admin/suppliers" routerLinkActive="active">
+          <mat-icon matListItemIcon>local_shipping</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.SUPPLIERS' | translate }}</span>
         </a>
 
         <mat-divider></mat-divider>

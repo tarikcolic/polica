@@ -10,4 +10,11 @@ public static class PolicyNames
     /// Only users whose access token contains the claim <c>is_admin = "true"</c>.
     /// </summary>
     public const string Admin = "Admin";
+
+    /// <summary>
+    /// Polica (#9): the chain administrator OR a pharmacy manager (claim <c>is_admin</c> or <c>is_manager</c> =
+    /// "true"). For data a manager has to READ but only the administrator may change, e.g. the suppliers a manager
+    /// orders from (#12). A pharmacist gets 403.
+    /// </summary>
+    public const string AdminOrManager = "AdminOrManager";
 }

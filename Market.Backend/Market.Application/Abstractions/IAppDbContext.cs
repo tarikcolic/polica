@@ -18,5 +18,8 @@ public interface IAppDbContext
     DbSet<CityEntity> Cities { get; }
     DbSet<PharmacyEntity> Pharmacies { get; }
 
+    // Polica (#9): suppliers the chain orders from (purchase orders in #12).
+    DbSet<SupplierEntity> Suppliers { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

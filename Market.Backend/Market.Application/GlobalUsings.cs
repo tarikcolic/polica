@@ -14,4 +14,6 @@ global using Market.Domain.Entities.Identity;
 global using Market.Domain.Entities.CodeLists;
 // Polica (#7): PharmacyEntity used by the Pharmacies handlers (CityEntity is in CodeLists above)
 global using Market.Domain.Entities.Pharmacies;
+// Polica (#9): SupplierEntity used by the Suppliers handlers
+global using Market.Domain.Entities.Suppliers;
 global using Microsoft.AspNetCore.Identity;

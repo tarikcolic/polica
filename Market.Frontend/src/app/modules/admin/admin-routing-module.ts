@@ -79,6 +79,17 @@ const routes: Routes = [
           import('./employees/employees-module').then(m => m.EmployeesModule),
       },
 
+      // SUPPLIERS (#9) – chain administrator only in the UI: list, /new and /:id/edit
+      // (suppliers/suppliers-routing-module.ts). A manager reads suppliers only through the API (lookup in the
+      // purchase order form, #12); the API checks the roles itself (SuppliersController).
+      {
+        path: 'suppliers',
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAdmin: true }),
+        loadChildren: () =>
+          import('./suppliers/suppliers-module').then(m => m.SuppliersModule),
+      },
+
       // MY PROFILE – every role (page declared in AccountModule)
       {
         path: 'profile',
