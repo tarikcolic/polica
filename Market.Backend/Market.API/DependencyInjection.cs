@@ -109,6 +109,14 @@ public static class DependencyInjection
             o.AddPolicy(PolicyNames.Admin, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim("is_admin", "true"));
+
+            // Polica (#9): [Authorize(Policy = PolicyNames.AdminOrManager)] → 401 without a token, 403 for a
+            // pharmacist. RequireAssertion, because RequireClaim twice would mean "both claims" (AND), not "either".
+            o.AddPolicy(PolicyNames.AdminOrManager, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(ctx =>
+                    ctx.User.HasClaim("is_admin", "true") ||
+                    ctx.User.HasClaim("is_manager", "true")));
         });
 
         // Swagger with Bearer auth

@@ -1,0 +1,84 @@
+// Polica (#9): supplier list. Built from the shared page mixins (../../_admin-page.scss), the same styles as the
+// pharmacy list (#7); only the JIB column style is new.
+@use '../../admin-page';
+
+.suppliers-page {
+  @include admin-page.container(1200px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+// search + city + status side by side; they wrap onto new lines on a narrow screen
+.filters-card {
+  @include admin-page.card;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  flex: 1 1 280px;
+}
+
+.filter-field {
+  width: 200px;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  // "Pokušaj ponovo" on the right side of the banner
+  button {
+    margin-left: auto;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  margin-bottom: 16px;
+}
+
+.name-cell {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+}
+
+// JIB: digits in a fixed-width font, so the 13 digits line up from row to row and are easy to compare
+.tax-number-cell {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  white-space: nowrap;
+  color: admin-page.$primary-dark;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.inactive-row td {
+  opacity: 0.6;
+}
+
+// the action buttons stay fully visible on an inactive row
+.inactive-row td.actions-cell {
+  opacity: 1;
+}
+
+.actions-cell {
+  width: 112px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.deactivate-button {
+  color: #c62828;
+}
+
+@media (max-width: 600px) {
+  .filter-field {
+    width: 100%;
+  }
+}

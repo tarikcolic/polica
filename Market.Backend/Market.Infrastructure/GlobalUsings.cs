@@ -5,4 +5,6 @@ global using Market.Domain.Entities.Identity;
 global using Market.Domain.Entities.CodeLists;
 // Polica (#7): PharmacyEntity for its DbSet, configuration and the demo seeder (City is in CodeLists above)
 global using Market.Domain.Entities.Pharmacies;
+// Polica (#9): SupplierEntity for its DbSet, configuration and the demo seeder
+global using Market.Domain.Entities.Suppliers;
 global using Microsoft.AspNetCore.Identity;

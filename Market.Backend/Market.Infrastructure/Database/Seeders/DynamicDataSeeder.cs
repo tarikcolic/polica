@@ -19,6 +19,7 @@ namespace Market.Infrastructure.Database.Seeders;
 /// Polica (#6): demo manufacturers (code list) are seeded here too.
 /// Polica (#7): three demo pharmacies (AP-01 to AP-03).
 /// Polica (#8): the demo manager and pharmacists are assigned to AP-01.
+/// Polica (#9): two demo suppliers.
 /// Called by <see cref="DatabaseInitializer"/> after migrations, in Development, Testing and IntegrationTests.
 /// </remarks>
 public static class DynamicDataSeeder
@@ -40,6 +41,50 @@ public static class DynamicDataSeeder
         // Polica (#8): put the demo manager and pharmacists into a pharmacy. Runs after BOTH users and pharmacies
         // exist, and also on a database created before #8 (where the users already exist without a pharmacy).
         await AssignDemoStaffToPharmacyAsync(context);
+
+        // Polica (#9): demo suppliers. Needs the cities, like the pharmacies.
+        await SeedSuppliersAsync(context);
+    }
+
+    /// <summary>
+    /// Polica (#9): two demo suppliers, so the supplier list has data and the duplicate-JIB check can be tried
+    /// (type 4200000000012 on the supplier form). Runs only while the table is empty (restart-safe, keeps the
+    /// administrator's own changes). The full demo set comes in #22.
+    /// </summary>
+    /// <remarks>
+    /// The names are made up and the JIBs are placeholders (4 + twelve digits, the shape of a company JIB in BiH),
+    /// not the numbers of real companies. CityId values are the fixed Ids from StaticDataSeeder.SeedCities
+    /// (1 = Sarajevo, 3 = Tuzla).
+    /// </remarks>
+    private static async Task SeedSuppliersAsync(DatabaseContext context)
+    {
+        if (await context.Suppliers.AnyAsync())
+            return;
+
+        context.Suppliers.AddRange(
+            new SupplierEntity
+            {
+                Name = "Medica Distribucija d.o.o.",
+                TaxNumber = "4200000000012",
+                Email = "narudzbe@medica-distribucija.local",
+                Phone = "+387 33 555 100",
+                Address = "Industrijska 5",
+                CityId = 1,
+                IsActive = true
+            },
+            new SupplierEntity
+            {
+                Name = "Farmalogistika d.o.o.",
+                TaxNumber = "4200000000029",
+                Email = "prodaja@farmalogistika.local",
+                Phone = "+387 35 555 200",
+                Address = "Bosne Srebrene 40",
+                CityId = 3,
+                IsActive = true
+            });
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("✅ Dynamic seed: demo suppliers added.");
     }
 
     /// <summary>

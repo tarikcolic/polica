@@ -88,6 +88,7 @@
       "CHAIN": "LANAC",
       "PHARMACIES": "Apoteke",
       "EMPLOYEES": "Zaposleni",
+      "SUPPLIERS": "Dobavljači",
       "CODE_LISTS": "ŠIFARNICI",
       "MANUFACTURERS": "Proizvođači",
       "DOSAGE_FORMS": "Farmaceutski oblici",
@@ -248,6 +249,52 @@
       "MESSAGE": "{{name}} će biti odjavljen sa svih uređaja i više se neće moći prijaviti. Njegovi podaci ostaju sačuvani.",
       "CONFIRM": "Deaktiviraj",
       "SUCCESS": "Zaposleni {{name}} je deaktiviran."
+    }
+  },
+  "SUPPLIERS": {
+    "TITLE": "Dobavljači",
+    "SUBTITLE": "Dobavljači od kojih lanac naručuje lijekove.",
+    "ADD": "Novi dobavljač",
+    "SEARCH": "Pretraži po nazivu ili JIB-u",
+    "CLEAR_SEARCH": "Očisti pretragu",
+    "CLEAR_FILTERS": "Očisti filtere",
+    "ALL_CITIES": "Svi gradovi",
+    "NAME": "Naziv",
+    "TAX_NUMBER": "JIB",
+    "EMAIL": "Email",
+    "PHONE": "Telefon",
+    "ADDRESS": "Adresa",
+    "CITY": "Grad",
+    "STATUS_ACTIVE": "Aktivan",
+    "STATUS_INACTIVE": "Neaktivan",
+    "NO_RESULTS_MESSAGE": "Nijedan dobavljač ne odgovara odabranim filterima.",
+    "EMPTY_TITLE": "Još nema dobavljača",
+    "EMPTY_MESSAGE": "Dodajte prvog dobavljača lanca.",
+    "CREATE_TITLE": "Novi dobavljač",
+    "EDIT_TITLE": "Uredi dobavljača",
+    "BACK_TO_LIST": "Nazad na listu",
+    "CREATED": "Dobavljač \"{{name}}\" je dodan.",
+    "UPDATED": "Dobavljač \"{{name}}\" je sačuvan.",
+    "FORM": {
+      "TAX_NUMBER_HINT": "Tačno {{length}} cifara",
+      "TAX_NUMBER_CHECKING": "Provjera JIB-a…",
+      "TAX_NUMBER_PATTERN": "JIB mora imati tačno 13 cifara (bez slova i razmaka).",
+      "TAX_NUMBER_TAKEN": "Dobavljač sa ovim JIB-om već postoji.",
+      "PHONE_HINT": "Npr. +387 33 123 456",
+      "PHONE_PATTERN": "Telefon može sadržavati samo cifre, razmake i znakove + - / ( ).",
+      "ACTIVE_NOTE": "Novi dobavljač je aktivan. Deaktivirati ga možete na listi dobavljača."
+    },
+    "ACTIVATE": {
+      "TITLE": "Aktivirati dobavljača?",
+      "MESSAGE": "Dobavljač \"{{name}}\" će se ponovo nuditi pri kreiranju narudžbi.",
+      "CONFIRM": "Aktiviraj",
+      "SUCCESS": "Dobavljač \"{{name}}\" je aktiviran."
+    },
+    "DEACTIVATE": {
+      "TITLE": "Deaktivirati dobavljača?",
+      "MESSAGE": "Dobavljač \"{{name}}\" se više neće nuditi pri kreiranju narudžbi. Njegovi podaci i narudžbe ostaju sačuvani.",
+      "CONFIRM": "Deaktiviraj",
+      "SUCCESS": "Dobavljač \"{{name}}\" je deaktiviran."
     }
   },
   "UI_KIT": {

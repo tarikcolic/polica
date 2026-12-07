@@ -1,0 +1,153 @@
+<!-- Polica (#9): create/edit page of a supplier (logic in supplier-upsert.component.ts) -->
+<div class="supplier-upsert-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>local_shipping</mat-icon></div>
+      <div>
+        <h1>{{ (isEditMode ? 'SUPPLIERS.EDIT_TITLE' : 'SUPPLIERS.CREATE_TITLE') | translate }}</h1>
+        @if (model) {
+          <p class="subtitle">{{ model.name }} · {{ model.taxNumber }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="onCancel()">
+        <mat-icon>arrow_back</mat-icon>
+        {{ 'SUPPLIERS.BACK_TO_LIST' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="form-card">
+    @if (isEditMode && !model) {
+      <!-- edit mode: the supplier is still loading -->
+      <div class="page-loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="supplier-form">
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>{{ 'SUPPLIERS.NAME' | translate }}</mat-label>
+            <input matInput formControlName="name" [maxlength]="limits.nameMaxLength" autocomplete="off" />
+            <mat-hint align="end">{{ form.controls.name.value.length }}/{{ limits.nameMaxLength }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.name" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'SUPPLIERS.TAX_NUMBER' | translate }}</mat-label>
+            <!-- inputmode="numeric": a phone or tablet opens the digit keyboard -->
+            <input
+              matInput
+              formControlName="taxNumber"
+              class="tax-number-input"
+              inputmode="numeric"
+              [maxlength]="limits.taxNumberLength"
+              autocomplete="off"
+            />
+            <!-- PENDING = the async validator (uniqueTaxNumberValidator) is waiting for the server.
+                 Spinner and hint are in separate @if blocks: mat-form-field can move a node into its suffix or hint
+                 slot only when it is the only node at the root of its @if. -->
+            @if (form.controls.taxNumber.pending) {
+              <mat-spinner matSuffix diameter="20" class="pending-spinner"></mat-spinner>
+            }
+            @if (form.controls.taxNumber.pending) {
+              <mat-hint>{{ 'SUPPLIERS.FORM.TAX_NUMBER_CHECKING' | translate }}</mat-hint>
+            } @else {
+              <mat-hint>
+                {{ 'SUPPLIERS.FORM.TAX_NUMBER_HINT' | translate: { length: limits.taxNumberLength } }}
+              </mat-hint>
+            }
+            <!-- required / pattern / taxNumberTaken (async validator), or the server's message on save -->
+            <mat-error>
+              <app-fit-field-error
+                [control]="form.controls.taxNumber"
+                [messages]="{
+                  pattern: 'SUPPLIERS.FORM.TAX_NUMBER_PATTERN',
+                  taxNumberTaken: 'SUPPLIERS.FORM.TAX_NUMBER_TAKEN'
+                }"
+              />
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'SUPPLIERS.CITY' | translate }}</mat-label>
+            <mat-select formControlName="cityId">
+              @for (city of cities; track city.id) {
+                <mat-option [value]="city.id">{{ city.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error><app-fit-field-error [control]="form.controls.cityId" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'SUPPLIERS.EMAIL' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="email"
+              type="email"
+              [maxlength]="limits.emailMaxLength"
+              autocomplete="off"
+            />
+            <mat-error><app-fit-field-error [control]="form.controls.email" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'SUPPLIERS.PHONE' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="phone"
+              type="tel"
+              [maxlength]="limits.phoneMaxLength"
+              autocomplete="off"
+            />
+            <mat-hint>{{ 'SUPPLIERS.FORM.PHONE_HINT' | translate }}</mat-hint>
+            <mat-error>
+              <app-fit-field-error
+                [control]="form.controls.phone"
+                [messages]="{ pattern: 'SUPPLIERS.FORM.PHONE_PATTERN' }"
+              />
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>{{ 'SUPPLIERS.ADDRESS' | translate }}</mat-label>
+            <input matInput formControlName="address" [maxlength]="limits.addressMaxLength" autocomplete="off" />
+            <mat-hint align="end">{{ form.controls.address.value.length }}/{{ limits.addressMaxLength }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.address" /></mat-error>
+          </mat-form-field>
+        </div>
+
+        @if (!isEditMode) {
+          <p class="form-note">
+            <mat-icon>info</mat-icon>
+            {{ 'SUPPLIERS.FORM.ACTIVE_NOTE' | translate }}
+          </p>
+        }
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+            {{ 'COMMON.CANCEL' | translate }}
+          </button>
+          <!-- disabled while saving and while the JIB check runs (form.pending); NOT when the form is invalid:
+               a click then shows what is missing (onSubmit marks all fields) -->
+          <button mat-flat-button color="primary" type="submit" [disabled]="isLoading || form.pending">
+            @if (isSaving) {
+              <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+            }
+            {{ 'COMMON.SAVE' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

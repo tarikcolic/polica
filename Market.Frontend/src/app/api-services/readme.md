@@ -67,6 +67,7 @@ Svaki folder predstavlja jedan backend kontroler:
 | `cities/` | `/api/cities` | Polica (#7) gradovi (samo čitanje): `lookup` za dropdown |
 | `pharmacies/` | `/api/pharmacies` | Polica (#7) registar apoteka: lista, `lookup` (samo aktivne), `getById`, `create`, `update`, `activate`, `deactivate` |
 | `employees/` | `/api/employees` | Polica (#8) zaposleni (korisnici iz startera + apoteka): lista, `getById`, `create`, `update`, `activate`, `deactivate` |
+| `suppliers/` | `/api/suppliers` | Polica (#9) registar dobavljača: lista, `lookup` (samo aktivni), `checkTaxNumberAvailable` (async validator JIB-a), `getById`, `create`, `update`, `activate`, `deactivate` |
 
 ---
 
