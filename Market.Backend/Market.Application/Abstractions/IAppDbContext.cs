@@ -24,5 +24,8 @@ public interface IAppDbContext
     // Polica (#10): the medication catalog.
     DbSet<MedicationEntity> Medications { get; }
 
+    // Polica (#11): the one row of business settings. Handlers read it through IAppSettingsService.
+    DbSet<AppSettingsEntity> AppSettings { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

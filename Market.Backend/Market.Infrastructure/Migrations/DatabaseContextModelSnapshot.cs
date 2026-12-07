@@ -587,6 +587,47 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("Pharmacies", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Settings.AppSettingsEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExpiryAlertFirstThresholdDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExpiryAlertSecondThresholdDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinShelfLifeOnReceiptDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TransferSuggestionLookbackDays")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AppSettings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AppSettings_ExpiryAlertThresholds", "[ExpiryAlertSecondThresholdDays] > 0 AND [ExpiryAlertSecondThresholdDays] < [ExpiryAlertFirstThresholdDays] AND [ExpiryAlertFirstThresholdDays] <= 365");
+
+                            t.HasCheckConstraint("CK_AppSettings_MinShelfLifeOnReceiptDays", "[MinShelfLifeOnReceiptDays] > 0 AND [MinShelfLifeOnReceiptDays] <= 1825");
+
+                            t.HasCheckConstraint("CK_AppSettings_SingleRow", "[Id] = 1");
+
+                            t.HasCheckConstraint("CK_AppSettings_TransferSuggestionLookbackDays", "[TransferSuggestionLookbackDays] > 0 AND [TransferSuggestionLookbackDays] <= 365");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ExpiryAlertFirstThresholdDays = 90,
+                            ExpiryAlertSecondThresholdDays = 30,
+                            MinShelfLifeOnReceiptDays = 180,
+                            TransferSuggestionLookbackDays = 30
+                        });
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Suppliers.SupplierEntity", b =>
                 {
                     b.Property<int>("Id")

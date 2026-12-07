@@ -26,6 +26,9 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     // DynamicDataSeeder.
     public DbSet<MedicationEntity> Medications => Set<MedicationEntity>();
 
+    // Polica (#11): table AppSettings, exactly one row (Id = 1), seeded in Configurations/Settings.
+    public DbSet<AppSettingsEntity> AppSettings => Set<AppSettingsEntity>();
+
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
     {

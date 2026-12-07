@@ -108,7 +108,39 @@
   },
   "ADMIN_SETTINGS": {
     "TITLE": "Settings",
-    "EMPTY": "Application settings go here: expiry alert thresholds, minimum remaining shelf life on goods receipt and the transfer suggestion period. Personal data and password are on the “My profile” page."
+    "SUBTITLE": "Business rules of the chain that the administrator changes at runtime. A change applies from the next request.",
+    "DAYS": "days",
+    "SECTIONS": {
+      "EXPIRY": {
+        "TITLE": "Expiry alerts",
+        "DESCRIPTION": "When the daily check flags batches that are close to their expiry date."
+      },
+      "RECEIPT": {
+        "TITLE": "Goods receipt",
+        "DESCRIPTION": "How much shelf life a batch must have to be accepted from a supplier."
+      },
+      "TRANSFERS": {
+        "TITLE": "Transfers",
+        "DESCRIPTION": "Which period the suggestion uses to pick the pharmacy a batch near expiry should move to."
+      }
+    },
+    "FIELDS": {
+      "FIRST_THRESHOLD": "First alert",
+      "SECOND_THRESHOLD": "Second alert",
+      "MIN_SHELF_LIFE": "Minimum remaining shelf life",
+      "LOOKBACK": "Consumption period"
+    },
+    "HINTS": {
+      "FIRST_THRESHOLD": "A batch gets its first alert when this many days or fewer remain until expiry.",
+      "SECOND_THRESHOLD": "The more urgent alert, closer to expiry; must be smaller than the first.",
+      "MIN_SHELF_LIFE": "A batch with less than this left until expiry is rejected on receipt.",
+      "LOOKBACK": "The transfer suggestion looks at dispensing in the last this many days."
+    },
+    "ERRORS": {
+      "SECOND_BELOW_FIRST": "The second alert must be smaller than the first."
+    },
+    "DISCARD": "Discard changes",
+    "SAVED": "Settings have been saved."
   },
   "CODE_LISTS": {
     "NAME": "Name",

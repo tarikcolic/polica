@@ -7,6 +7,7 @@ import {AdminSettingsComponent} from './admin-settings/admin-settings.component'
 import { HomeComponent } from './home/home.component';
 import { UiKitComponent } from './ui-kit/ui-kit.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
+import { unsavedChangesGuard } from '../shared/guards/unsaved-changes.guard';
 
 /**
  * Polica (#4): child routes of the shared staff shell.
@@ -31,12 +32,14 @@ const routes: Routes = [
         pathMatch: 'full',
       },
 
-      // APPLICATION SETTINGS – chain administrator only (real settings come in #11)
+      // APPLICATION SETTINGS (#11) – chain administrator only. canDeactivate: leaving the settings form with unsaved
+      // changes asks for confirmation (AdminSettingsComponent.hasUnsavedChanges).
       {
         path: 'settings',
         component: AdminSettingsComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requireAdmin: true }),
+        canDeactivate: [unsavedChangesGuard],
       },
 
       // UI KIT (#5) – chain administrator only, not in the menu: sample of the regional formats and the

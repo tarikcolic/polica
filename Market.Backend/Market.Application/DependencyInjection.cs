@@ -1,4 +1,5 @@
 ﻿using Market.Application.Common.Behaviors;
+using Market.Application.Modules.Settings.Common;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
@@ -18,6 +19,10 @@ public static class DependencyInjection
 
         // Pipeline behaviors (npr. ValidationBehavior)
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+
+        // Polica (#11): the business settings for the handlers of #13, #16 and #17. Scoped: it uses IAppDbContext,
+        // which is scoped too (one DbContext per request, or per run of the #16 job).
+        services.AddScoped<IAppSettingsService, AppSettingsService>();
 
         // Polica (#5): TimeProvider is no longer registered here. Handlers still inject it; the single
         // registration (AppTimeProvider, system clock + Sarajevo time zone) is in Market.Infrastructure.
