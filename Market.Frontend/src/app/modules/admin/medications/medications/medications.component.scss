@@ -1,0 +1,91 @@
+// Polica (#10): medication catalog. Built from the shared page mixins (../../_admin-page.scss), the same styles as the
+// pharmacy and supplier lists; new are the ATC column and the two-line name cell.
+@use '../../admin-page';
+
+.medications-page {
+  @include admin-page.container(1280px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+// search + four selects; they wrap onto new lines on a narrow screen
+.filters-card {
+  @include admin-page.card;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px 8px;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  flex: 1 1 220px;
+}
+
+// narrower than on the other lists: four selects have to fit next to the search box
+.filter-field {
+  width: 170px;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  // "Pokušaj ponovo" on the right side of the banner
+  button {
+    margin-left: auto;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  margin-bottom: 16px;
+}
+
+// name on the first line, strength (e.g. "500 mg") below it
+.name-cell {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+}
+
+// ATC code in a fixed-width font, so the levels (N 02 BE 01) line up from row to row
+.atc-cell {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  white-space: nowrap;
+  color: admin-page.$primary-dark;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+  font-size: 13px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.inactive-row td {
+  opacity: 0.6;
+}
+
+// the action buttons stay fully visible on an inactive row
+.inactive-row td.actions-cell {
+  opacity: 1;
+}
+
+.actions-cell {
+  width: 112px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.deactivate-button {
+  color: #c62828;
+}
+
+@media (max-width: 600px) {
+  .filter-field {
+    width: 100%;
+  }
+}

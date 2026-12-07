@@ -21,5 +21,8 @@ public interface IAppDbContext
     // Polica (#9): suppliers the chain orders from (purchase orders in #12).
     DbSet<SupplierEntity> Suppliers { get; }
 
+    // Polica (#10): the medication catalog.
+    DbSet<MedicationEntity> Medications { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

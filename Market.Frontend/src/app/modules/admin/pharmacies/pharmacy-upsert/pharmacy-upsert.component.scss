@@ -24,8 +24,11 @@
   grid-column: 1 / -1;
 }
 
-// display only: the value stays as typed, save() sends it in uppercase
-.uppercase {
+// display only: the value stays as typed, save() sends it in uppercase.
+// Fixed in #10: a plain ".uppercase" never applied, because Angular Material resets the input with its own two-class
+// rule (".mat-mdc-form-field-input-control.mat-mdc-form-field-input-control { text-transform: inherit }"). Nested
+// under .form-grid, the selector has two classes plus Angular's [_ngcontent] attributes and wins.
+.form-grid .uppercase {
   text-transform: uppercase;
 }
 

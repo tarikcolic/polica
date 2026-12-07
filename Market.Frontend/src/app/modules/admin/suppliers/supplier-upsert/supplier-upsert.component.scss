@@ -25,8 +25,11 @@
   grid-column: 1 / -1;
 }
 
-// the 13 digits of a JIB are easier to check in a fixed-width font
-.tax-number-input {
+// the 13 digits of a JIB are easier to check in a fixed-width font.
+// Fixed in #10: a plain ".tax-number-input" never applied, because Angular Material resets the input's font with its
+// own two-class rule (".mat-mdc-form-field-input-control.mat-mdc-form-field-input-control { font: inherit }"). Nested
+// under .form-grid, the selector has two classes plus Angular's [_ngcontent] attributes and wins.
+.form-grid .tax-number-input {
   font-family: 'Roboto Mono', Consolas, monospace;
   letter-spacing: 0.5px;
 }
