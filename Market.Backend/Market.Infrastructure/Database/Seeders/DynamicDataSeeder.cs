@@ -20,6 +20,7 @@ namespace Market.Infrastructure.Database.Seeders;
 /// Polica (#7): three demo pharmacies (AP-01 to AP-03).
 /// Polica (#8): the demo manager and pharmacists are assigned to AP-01.
 /// Polica (#9): two demo suppliers.
+/// Polica (#10): ten demo medications.
 /// Called by <see cref="DatabaseInitializer"/> after migrations, in Development, Testing and IntegrationTests.
 /// </remarks>
 public static class DynamicDataSeeder
@@ -44,6 +45,66 @@ public static class DynamicDataSeeder
 
         // Polica (#9): demo suppliers. Needs the cities, like the pharmacies.
         await SeedSuppliersAsync(context);
+
+        // Polica (#10): demo medications. Needs the manufacturers (seeded above) and the dosage forms (migration).
+        await SeedMedicationsAsync(context);
+    }
+
+    /// <summary>
+    /// Polica (#10): ten demo medications, so the catalog has data to search, filter and sort: three of them in the
+    /// ATC group N02 (analgesics), prescription and OTC ones, and every seeded dosage form. Generic names (INN) and
+    /// their real WHO ATC codes; the pairing with a manufacturer is demo data. Runs only while the table is empty.
+    /// The full demo set (about 30, with batches and stock) comes in #22.
+    /// </summary>
+    /// <remarks>
+    /// Manufacturers are found by NAME, not by Id: they are demo rows (SeedManufacturersAsync), so their Ids depend on
+    /// the database, and the administrator may have changed or deleted some. A medication whose manufacturer is
+    /// missing is skipped. Dosage form Ids are fixed (StaticDataSeeder.SeedDosageForms: 1 Tableta, 2 Kapsula,
+    /// 3 Sirup, 4 Mast, 5 Injekcija).
+    /// </remarks>
+    private static async Task SeedMedicationsAsync(DatabaseContext context)
+    {
+        if (await context.Medications.AnyAsync())
+            return;
+
+        var manufacturerIds = await context.Manufacturers.ToDictionaryAsync(x => x.Name, x => x.Id);
+
+        // (name, ATC, strength, pack size, prescription only, min stock in packs, manufacturer, dosage form Id)
+        var demo = new (string Name, string Atc, string Strength, int Pack, bool Rx, int Min, string Manufacturer, int Form)[]
+        {
+            ("Paracetamol", "N02BE01", "500 mg", 20, false, 20, "Bosnalijek", 1),
+            ("Paracetamol", "N02BE01", "120 mg/5 ml", 1, false, 5, "Hemofarm", 3),
+            ("Acetilsalicilna kiselina", "N02BA01", "500 mg", 20, false, 10, "Bosnalijek", 1),
+            ("Ibuprofen", "M01AE01", "400 mg", 30, false, 15, "Galenika", 1),
+            ("Diklofenak", "M02AA15", "10 mg/g", 1, false, 5, "Belupo", 4),
+            ("Amoksicilin", "J01CA04", "500 mg", 16, true, 10, "Pliva", 2),
+            ("Azitromicin", "J01FA10", "500 mg", 3, true, 5, "Pliva", 1),
+            ("Ceftriakson", "J01DD04", "1 g", 1, true, 0, "Galenika", 5),
+            ("Atorvastatin", "C10AA05", "20 mg", 30, true, 10, "Krka", 1),
+            ("Metformin", "A10BA02", "850 mg", 30, true, 10, "Hemofarm", 1)
+        };
+
+        foreach (var m in demo)
+        {
+            if (!manufacturerIds.TryGetValue(m.Manufacturer, out var manufacturerId))
+                continue;
+
+            context.Medications.Add(new MedicationEntity
+            {
+                Name = m.Name,
+                AtcCode = m.Atc,
+                Strength = m.Strength,
+                PackSize = m.Pack,
+                IsPrescriptionOnly = m.Rx,
+                MinStockLevel = m.Min,
+                ManufacturerId = manufacturerId,
+                DosageFormId = m.Form,
+                IsActive = true
+            });
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("✅ Dynamic seed: demo medications added.");
     }
 
     /// <summary>

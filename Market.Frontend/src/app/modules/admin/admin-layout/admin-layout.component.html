@@ -97,6 +97,18 @@
         <mat-divider></mat-divider>
       }
 
+      <!-- CATALOG SECTION (#10) – every role: the medication catalog is read by all, written by the administrator -->
+      <div class="nav-section-title">
+        {{ 'ADMIN_PANEL.MENU.CATALOG' | translate }}
+      </div>
+
+      <a mat-list-item routerLink="/admin/medications" routerLinkActive="active">
+        <mat-icon matListItemIcon>medical_services</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.MEDICATIONS' | translate }}</span>
+      </a>
+
+      <mat-divider></mat-divider>
+
       <!-- CODE LISTS SECTION (#6) – chain administrator only (the route has the same check) -->
       @if (auth.isAdmin()) {
         <div class="nav-section-title">

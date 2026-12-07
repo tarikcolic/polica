@@ -90,6 +90,14 @@ const routes: Routes = [
           import('./suppliers/suppliers-module').then(m => m.SuppliersModule),
       },
 
+      // MEDICATION CATALOG (#10) – EVERY role reads it (issue #10), so no administrator check here: the search page is
+      // open to all logged-in users, and medications-routing-module.ts puts the admin check on /new and /:id/edit.
+      {
+        path: 'medications',
+        loadChildren: () =>
+          import('./medications/medications-module').then(m => m.MedicationsModule),
+      },
+
       // MY PROFILE – every role (page declared in AccountModule)
       {
         path: 'profile',

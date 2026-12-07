@@ -1,0 +1,91 @@
+// Polica (#10): medication create/edit page, built from the shared page mixins (../../_admin-page.scss), the same
+// layout as the pharmacy and supplier forms. New: the ATC input and the prescription toggle.
+@use '../../admin-page';
+
+.medication-upsert-page {
+  @include admin-page.container(900px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.form-card {
+  @include admin-page.section-card;
+}
+
+// two columns on a wide screen, one on a narrow screen; the name takes the whole row
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.span-2 {
+  grid-column: 1 / -1;
+}
+
+// display only: the value stays as typed, save() sends it in uppercase; fixed-width so the 7 characters line up.
+// Nested under .form-grid on purpose: Angular Material resets the input's font and text-transform with its own
+// two-class rule (".mat-mdc-form-field-input-control.mat-mdc-form-field-input-control { text-transform: inherit }"),
+// which beats a single ".atc-input". Two classes plus Angular's [_ngcontent] attributes win over it.
+.form-grid .atc-input {
+  text-transform: uppercase;
+  font-family: 'Roboto Mono', Consolas, monospace;
+  letter-spacing: 0.5px;
+}
+
+// the slide toggle sits in a grid cell like a form field, with its explanation below it
+.toggle-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 4px 22px;
+}
+
+.toggle-hint {
+  font-size: 12px;
+  color: admin-page.$text-secondary;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+}
+
+.page-loading {
+  @include admin-page.state;
+}
+
+.form-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: admin-page.$text-secondary;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@media (max-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

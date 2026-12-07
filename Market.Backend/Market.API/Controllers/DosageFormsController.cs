@@ -79,12 +79,14 @@ public sealed class DosageFormsController(ISender sender) : ControllerBase
 
     /// <summary>
     /// Deletes a dosage form (administrator, soft delete). 204 on success.
+    /// 409 when a medication still uses it (#10).
     /// </summary>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
     public async Task Delete(int id, CancellationToken ct)
     {
         await sender.Send(new DeleteDosageFormCommand { Id = id }, ct);

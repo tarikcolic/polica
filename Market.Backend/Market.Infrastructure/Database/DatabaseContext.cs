@@ -22,6 +22,10 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     // Polica (#9): table Suppliers. Mapping in Configurations/Suppliers; demo suppliers in DynamicDataSeeder.
     public DbSet<SupplierEntity> Suppliers => Set<SupplierEntity>();
 
+    // Polica (#10): table Medications (the catalog). Mapping in Configurations/Medications; demo rows in
+    // DynamicDataSeeder.
+    public DbSet<MedicationEntity> Medications => Set<MedicationEntity>();
+
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
     {

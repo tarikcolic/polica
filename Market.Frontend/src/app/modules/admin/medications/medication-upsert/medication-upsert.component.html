@@ -1,0 +1,137 @@
+<!-- Polica (#10): create/edit page of a medication (logic in medication-upsert.component.ts) -->
+<div class="medication-upsert-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>medical_services</mat-icon></div>
+      <div>
+        <h1>{{ (isEditMode ? 'MEDICATIONS.EDIT_TITLE' : 'MEDICATIONS.CREATE_TITLE') | translate }}</h1>
+        @if (model) {
+          <p class="subtitle">{{ model.name }} {{ model.strength }} · {{ model.atcCode }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="onCancel()">
+        <mat-icon>arrow_back</mat-icon>
+        {{ 'MEDICATIONS.BACK_TO_LIST' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="form-card">
+    @if (isEditMode && !model) {
+      <!-- edit mode: the medication is still loading -->
+      <div class="page-loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="medication-form">
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>{{ 'MEDICATIONS.NAME' | translate }}</mat-label>
+            <input matInput formControlName="name" [maxlength]="limits.nameMaxLength" autocomplete="off" />
+            <mat-hint>{{ 'MEDICATIONS.FORM.NAME_HINT' | translate }}</mat-hint>
+            <!-- required / maxlength, or the server's duplicate message (name + strength + pack + manufacturer) -->
+            <mat-error><app-fit-field-error [control]="form.controls.name" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'MEDICATIONS.ATC_CODE' | translate }}</mat-label>
+            <!-- shown in uppercase while typing (CSS); save() sends it in uppercase -->
+            <input
+              matInput
+              formControlName="atcCode"
+              class="atc-input"
+              [maxlength]="limits.atcCodeLength"
+              autocomplete="off"
+            />
+            <mat-hint>{{ 'MEDICATIONS.FORM.ATC_HINT' | translate }}</mat-hint>
+            <mat-error>
+              <app-fit-field-error
+                [control]="form.controls.atcCode"
+                [messages]="{ pattern: 'MEDICATIONS.FORM.ATC_PATTERN' }"
+              />
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'MEDICATIONS.STRENGTH' | translate }}</mat-label>
+            <input matInput formControlName="strength" [maxlength]="limits.strengthMaxLength" autocomplete="off" />
+            <mat-hint>{{ 'MEDICATIONS.FORM.STRENGTH_HINT' | translate }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.strength" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'MEDICATIONS.DOSAGE_FORM' | translate }}</mat-label>
+            <mat-select formControlName="dosageFormId">
+              @for (dosageForm of dosageForms; track dosageForm.id) {
+                <mat-option [value]="dosageForm.id">{{ dosageForm.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error><app-fit-field-error [control]="form.controls.dosageFormId" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'MEDICATIONS.PACK_SIZE' | translate }}</mat-label>
+            <input matInput formControlName="packSize" type="number" [min]="limits.packSizeMin" step="1" />
+            <mat-hint>{{ 'MEDICATIONS.FORM.PACK_SIZE_HINT' | translate }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.packSize" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'MEDICATIONS.MANUFACTURER' | translate }}</mat-label>
+            <mat-select formControlName="manufacturerId">
+              @for (manufacturer of manufacturers; track manufacturer.id) {
+                <mat-option [value]="manufacturer.id">{{ manufacturer.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error><app-fit-field-error [control]="form.controls.manufacturerId" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'MEDICATIONS.MIN_STOCK' | translate }}</mat-label>
+            <input matInput formControlName="minStockLevel" type="number" [min]="limits.minStockLevelMin" step="1" />
+            <mat-hint>{{ 'MEDICATIONS.FORM.MIN_STOCK_HINT' | translate }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.minStockLevel" /></mat-error>
+          </mat-form-field>
+
+          <div class="toggle-field">
+            <mat-slide-toggle formControlName="isPrescriptionOnly" color="primary">
+              {{ 'MEDICATIONS.FORM.PRESCRIPTION_ONLY' | translate }}
+            </mat-slide-toggle>
+            <span class="toggle-hint">{{ 'MEDICATIONS.FORM.PRESCRIPTION_HINT' | translate }}</span>
+          </div>
+        </div>
+
+        @if (!isEditMode) {
+          <p class="form-note">
+            <mat-icon>info</mat-icon>
+            {{ 'MEDICATIONS.FORM.ACTIVE_NOTE' | translate }}
+          </p>
+        }
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+            {{ 'COMMON.CANCEL' | translate }}
+          </button>
+          <!-- not disabled when the form is invalid: a click shows what is missing (onSubmit marks all fields) -->
+          <button mat-flat-button color="primary" type="submit" [disabled]="isLoading">
+            @if (isSaving) {
+              <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+            }
+            {{ 'COMMON.SAVE' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>
