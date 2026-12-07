@@ -122,6 +122,28 @@ export class AppValidators {
       return password === confirm ? null : { passwordMismatch: true };
     };
   }
+
+  /**
+   * Polica (#11): CROSS-FIELD validator (on the group, like dateRange): the number in smallerKey must be SMALLER than
+   * the number in largerKey, e.g. the second expiry warning (30 days) below the first (90 days).
+   * While either field is empty or not a number → valid (required / min / max catch that), so the user does not see
+   * "must be smaller" next to a field that is itself wrong. Error on the group: { numberNotLess: true }; the field
+   * under smallerKey shows it with CrossFieldErrorStateMatcher('numberNotLess').
+   *
+   * Example:
+   *   new FormGroup({ first: ..., second: ... },
+   *     { validators: AppValidators.numberLessThan('second', 'first') });
+   */
+  static numberLessThan(smallerKey: string, largerKey: string): ValidatorFn {
+    return (group: AbstractControl): ValidationErrors | null => {
+      const smaller = group.get(smallerKey);
+      const larger = group.get(largerKey);
+      if (!smaller || !larger || isEmpty(smaller.value) || isEmpty(larger.value) || larger.invalid) {
+        return null;
+      }
+      return Number(smaller.value) < Number(larger.value) ? null : { numberNotLess: true };
+    };
+  }
 }
 
 /**

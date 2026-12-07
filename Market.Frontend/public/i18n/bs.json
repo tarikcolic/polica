@@ -108,7 +108,39 @@
   },
   "ADMIN_SETTINGS": {
     "TITLE": "Postavke",
-    "EMPTY": "Ovdje dolaze postavke aplikacije: pragovi upozorenja o roku trajanja, minimalni preostali rok pri prijemu robe i period za prijedlog transfera. Lični podaci i lozinka su na stranici „Moj profil”."
+    "SUBTITLE": "Poslovna pravila lanca koja administrator mijenja u radu. Izmjena važi od sljedećeg zahtjeva.",
+    "DAYS": "dana",
+    "SECTIONS": {
+      "EXPIRY": {
+        "TITLE": "Upozorenja o roku trajanja",
+        "DESCRIPTION": "Kada dnevna provjera označava serije kojima se bliži istek roka."
+      },
+      "RECEIPT": {
+        "TITLE": "Prijem robe",
+        "DESCRIPTION": "Koliko roka serija mora imati da bi se primila od dobavljača."
+      },
+      "TRANSFERS": {
+        "TITLE": "Transferi",
+        "DESCRIPTION": "Na osnovu kojeg perioda se predlaže apoteka u koju treba prebaciti seriju pred istekom."
+      }
+    },
+    "FIELDS": {
+      "FIRST_THRESHOLD": "Prvo upozorenje",
+      "SECOND_THRESHOLD": "Drugo upozorenje",
+      "MIN_SHELF_LIFE": "Minimalni preostali rok",
+      "LOOKBACK": "Period potrošnje"
+    },
+    "HINTS": {
+      "FIRST_THRESHOLD": "Serija dobija prvo upozorenje kad joj do isteka ostane ovoliko dana ili manje.",
+      "SECOND_THRESHOLD": "Hitnije upozorenje, bliže isteku; mora biti manje od prvog.",
+      "MIN_SHELF_LIFE": "Serija kojoj je do isteka ostalo manje od ovoga odbija se pri prijemu.",
+      "LOOKBACK": "Prijedlog transfera gleda izdavanja u zadnjih ovoliko dana."
+    },
+    "ERRORS": {
+      "SECOND_BELOW_FIRST": "Drugo upozorenje mora biti manje od prvog."
+    },
+    "DISCARD": "Poništi izmjene",
+    "SAVED": "Postavke su sačuvane."
   },
   "CODE_LISTS": {
     "NAME": "Naziv",

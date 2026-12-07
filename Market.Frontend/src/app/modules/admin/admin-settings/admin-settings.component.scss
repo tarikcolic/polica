@@ -1,20 +1,89 @@
-.admin-settings {
-  padding: 24px;
-  box-sizing: border-box;
+// Polica (#11): settings page, built from the shared page mixins (../_admin-page.scss), so it looks like the other
+// staff pages. New: one card per settings section, with an icon, a title and a short description.
+@use '../admin-page';
+
+.settings-page {
+  @include admin-page.container(900px);
 }
 
-.settings-card {
-  max-width: 720px;
-  border-radius: 16px;
+.header-card {
+  @include admin-page.header-card;
 }
 
-.avatar-icon {
-  font-size: 40px;
-  width: 40px;
-  height: 40px;
-  color: #4a90e2;
+.form-card {
+  @include admin-page.section-card;
 }
 
-mat-card-content p {
-  margin: 16px 0 0;
+.settings-section {
+  margin-bottom: 16px;
+}
+
+// icon + title + one sentence on what the section changes (ui-patterns.com: settings grouped by topic)
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  mat-icon {
+    color: admin-page.$primary-dark;
+    margin-top: 2px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: admin-page.$text-primary;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: admin-page.$text-secondary;
+    font-size: 13px;
+  }
+}
+
+// two fields side by side on a wide screen, one on a narrow screen. The hints are long, so they may wrap: extra room
+// below each field keeps a two-line hint from touching the next row.
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  mat-form-field {
+    margin-bottom: 8px;
+  }
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  // "Pokušaj ponovo" on the right side of the banner
+  button {
+    margin-left: auto;
+  }
+}
+
+.page-loading {
+  @include admin-page.state;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@media (max-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }

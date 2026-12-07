@@ -1,12 +1,160 @@
-<div class="admin-settings">
-  <mat-card class="settings-card">
-    <mat-card-header>
-      <mat-icon mat-card-avatar class="avatar-icon">settings</mat-icon>
-      <mat-card-title>{{ 'ADMIN_SETTINGS.TITLE' | translate }}</mat-card-title>
-    </mat-card-header>
+<!-- Polica (#11): application settings (logic in admin-settings.component.ts). One form, three sections; every field
+     has a hint that says what the value changes. Replaces the starter's empty placeholder page. -->
+<div class="settings-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>settings</mat-icon></div>
+      <div>
+        <h1>{{ 'ADMIN_SETTINGS.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'ADMIN_SETTINGS.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+  </div>
 
-    <mat-card-content>
-      <p>{{ 'ADMIN_SETTINGS.EMPTY' | translate }}</p>
-    </mat-card-content>
-  </mat-card>
+  @if (!model && errorMessage) {
+    <!-- the settings could not be loaded (e.g. the API is not running) -->
+    <div class="error-banner" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage }}</span>
+      <button mat-stroked-button (click)="retry()">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else if (!model) {
+    <div class="form-card">
+      <div class="page-loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      @if (errorMessage) {
+        <div class="error-banner" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <!-- SECTION 1: expiry alerts (used by the daily job, #16) -->
+      <section class="form-card settings-section">
+        <div class="section-header">
+          <mat-icon>notification_important</mat-icon>
+          <div>
+            <h2>{{ 'ADMIN_SETTINGS.SECTIONS.EXPIRY.TITLE' | translate }}</h2>
+            <p>{{ 'ADMIN_SETTINGS.SECTIONS.EXPIRY.DESCRIPTION' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'ADMIN_SETTINGS.FIELDS.FIRST_THRESHOLD' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="expiryAlertFirstThresholdDays"
+              type="number"
+              [min]="limits.minDays"
+              [max]="limits.expiryAlertFirstThresholdMaxDays"
+              step="1"
+            />
+            <span matTextSuffix>{{ 'ADMIN_SETTINGS.DAYS' | translate }}</span>
+            <mat-hint>{{ 'ADMIN_SETTINGS.HINTS.FIRST_THRESHOLD' | translate }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.expiryAlertFirstThresholdDays" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'ADMIN_SETTINGS.FIELDS.SECOND_THRESHOLD' | translate }}</mat-label>
+            <!-- errorStateMatcher: also red when the GROUP says "not below the first threshold" -->
+            <input
+              matInput
+              formControlName="expiryAlertSecondThresholdDays"
+              type="number"
+              [min]="limits.minDays"
+              [max]="limits.expiryAlertFirstThresholdMaxDays"
+              step="1"
+              [errorStateMatcher]="secondThresholdMatcher"
+            />
+            <span matTextSuffix>{{ 'ADMIN_SETTINGS.DAYS' | translate }}</span>
+            <mat-hint>{{ 'ADMIN_SETTINGS.HINTS.SECOND_THRESHOLD' | translate }}</mat-hint>
+            <mat-error>
+              <!-- the field's own error (required, min, max, server) comes first; otherwise the group's error -->
+              @if (form.controls.expiryAlertSecondThresholdDays.invalid) {
+                <app-fit-field-error [control]="form.controls.expiryAlertSecondThresholdDays" />
+              } @else if (form.hasError('numberNotLess')) {
+                {{ 'ADMIN_SETTINGS.ERRORS.SECOND_BELOW_FIRST' | translate }}
+              }
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <!-- SECTION 2: goods receipt (#13) -->
+      <section class="form-card settings-section">
+        <div class="section-header">
+          <mat-icon>inventory</mat-icon>
+          <div>
+            <h2>{{ 'ADMIN_SETTINGS.SECTIONS.RECEIPT.TITLE' | translate }}</h2>
+            <p>{{ 'ADMIN_SETTINGS.SECTIONS.RECEIPT.DESCRIPTION' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'ADMIN_SETTINGS.FIELDS.MIN_SHELF_LIFE' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="minShelfLifeOnReceiptDays"
+              type="number"
+              [min]="limits.minDays"
+              [max]="limits.minShelfLifeOnReceiptMaxDays"
+              step="1"
+            />
+            <span matTextSuffix>{{ 'ADMIN_SETTINGS.DAYS' | translate }}</span>
+            <mat-hint>{{ 'ADMIN_SETTINGS.HINTS.MIN_SHELF_LIFE' | translate }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.minShelfLifeOnReceiptDays" /></mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <!-- SECTION 3: transfers (#17) -->
+      <section class="form-card settings-section">
+        <div class="section-header">
+          <mat-icon>swap_horiz</mat-icon>
+          <div>
+            <h2>{{ 'ADMIN_SETTINGS.SECTIONS.TRANSFERS.TITLE' | translate }}</h2>
+            <p>{{ 'ADMIN_SETTINGS.SECTIONS.TRANSFERS.DESCRIPTION' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'ADMIN_SETTINGS.FIELDS.LOOKBACK' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="transferSuggestionLookbackDays"
+              type="number"
+              [min]="limits.minDays"
+              [max]="limits.transferSuggestionLookbackMaxDays"
+              step="1"
+            />
+            <span matTextSuffix>{{ 'ADMIN_SETTINGS.DAYS' | translate }}</span>
+            <mat-hint>{{ 'ADMIN_SETTINGS.HINTS.LOOKBACK' | translate }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.transferSuggestionLookbackDays" /></mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <!-- back to the last saved values; only useful when something was changed -->
+        <button mat-button type="button" (click)="discardChanges()" [disabled]="!form.dirty || isSaving">
+          {{ 'ADMIN_SETTINGS.DISCARD' | translate }}
+        </button>
+        <!-- not disabled when the form is invalid: a click shows what is wrong (onSubmit marks all fields) -->
+        <button mat-flat-button color="primary" type="submit" [disabled]="isLoading">
+          @if (isSaving) {
+            <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+          }
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  }
 </div>
