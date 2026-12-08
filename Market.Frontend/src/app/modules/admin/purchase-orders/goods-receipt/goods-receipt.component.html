@@ -1,0 +1,187 @@
+<!-- Polica (#13): goods receipt against a purchase order (logic in goods-receipt.component.ts) -->
+<div class="goods-receipt-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>inventory</mat-icon></div>
+      <div>
+        <h1>{{ 'GOODS_RECEIPT.TITLE' | translate }}</h1>
+        @if (order) {
+          <p class="subtitle"><span class="order-number">{{ order.number }}</span> · {{ order.supplierName }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="onCancel()">
+        <mat-icon>arrow_back</mat-icon>
+        {{ 'PURCHASE_ORDERS.BACK_TO_ORDER' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (!order) {
+    <div class="section-card">
+      <div class="page-loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      @if (errorMessage) {
+        <div class="error-banner" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <section class="section-card">
+        <h2>{{ 'GOODS_RECEIPT.DELIVERY' | translate }}</h2>
+        <mat-form-field appearance="outline" class="delivery-note-field">
+          <mat-label>{{ 'GOODS_RECEIPT.DELIVERY_NOTE' | translate }}</mat-label>
+          <input matInput formControlName="deliveryNoteNumber" [maxlength]="limits.deliveryNoteMaxLength" autocomplete="off" />
+          <mat-hint>{{ 'GOODS_RECEIPT.DELIVERY_NOTE_HINT' | translate }}</mat-hint>
+          <mat-error><app-fit-field-error [control]="form.controls.deliveryNoteNumber" /></mat-error>
+        </mat-form-field>
+
+        @if (minShelfLifeDays !== null) {
+          <p class="form-note">
+            <mat-icon>event_available</mat-icon>
+            {{ 'GOODS_RECEIPT.MIN_SHELF_LIFE_NOTE' | translate: { days: minShelfLifeDays } }}
+          </p>
+        }
+      </section>
+
+      <!-- BATCH ROWS: the typed FormArray -->
+      <section class="section-card">
+        <div class="section-header">
+          <h2>{{ 'GOODS_RECEIPT.ROWS' | translate }}</h2>
+          <button mat-stroked-button color="primary" type="button" (click)="addRow()" [disabled]="rows.length >= limits.maxRows">
+            <mat-icon>add</mat-icon>
+            {{ 'GOODS_RECEIPT.ADD_ROW' | translate }}
+          </button>
+        </div>
+
+        <div formArrayName="rows">
+          @for (row of rows.controls; track row; let i = $index) {
+            <div class="receipt-row" [formGroupName]="i">
+              <span class="row-number">{{ i + 1 }}.</span>
+
+              <div class="row-fields">
+                <mat-form-field appearance="outline" class="line-field">
+                  <mat-label>{{ 'GOODS_RECEIPT.LINE' | translate }}</mat-label>
+                  <mat-select formControlName="purchaseOrderItemId">
+                    @for (line of openLines; track line.id) {
+                      <mat-option [value]="line.id">{{ line.medicationName }} {{ line.medicationStrength }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (lineOf(row); as line) {
+                    <mat-hint>
+                      {{ 'GOODS_RECEIPT.LINE_HINT' | translate: { ordered: line.orderedQuantity, remaining: line.orderedQuantity - line.receivedQuantity } }}
+                    </mat-hint>
+                  }
+                  <mat-error><app-fit-field-error [control]="row.controls.purchaseOrderItemId" /></mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'GOODS_RECEIPT.LOT_NUMBER' | translate }}</mat-label>
+                  <input matInput formControlName="lotNumber" class="lot-input" [maxlength]="limits.lotNumberMaxLength" autocomplete="off" />
+                  <mat-error><app-fit-field-error [control]="row.controls.lotNumber" /></mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'GOODS_RECEIPT.MANUFACTURE_DATE' | translate }}</mat-label>
+                  <input matInput [matDatepicker]="manufacturePicker" formControlName="manufactureDate" [max]="today" />
+                  <mat-datepicker-toggle matIconSuffix [for]="manufacturePicker"></mat-datepicker-toggle>
+                  <mat-datepicker #manufacturePicker></mat-datepicker>
+                  <mat-error>
+                    <app-fit-field-error
+                      [control]="row.controls.manufactureDate"
+                      [messages]="{ matDatepickerMax: 'GOODS_RECEIPT.MANUFACTURE_IN_FUTURE' }"
+                    />
+                  </mat-error>
+                </mat-form-field>
+
+                <!-- errorStateMatcher: red also for the ROW's errors (cross-field), not only the field's own -->
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'GOODS_RECEIPT.EXPIRY_DATE' | translate }}</mat-label>
+                  <input
+                    matInput
+                    [matDatepicker]="expiryPicker"
+                    formControlName="expiryDate"
+                    [errorStateMatcher]="expiryMatcher"
+                  />
+                  <mat-datepicker-toggle matIconSuffix [for]="expiryPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #expiryPicker></mat-datepicker>
+                  <mat-error>
+                    <!-- the field's own errors (required, server) first, then the row's cross-field errors -->
+                    @if (row.controls.expiryDate.invalid) {
+                      <app-fit-field-error [control]="row.controls.expiryDate" />
+                    } @else if (row.hasError('expiryNotAfterManufacture')) {
+                      {{ 'GOODS_RECEIPT.EXPIRY_NOT_AFTER_MANUFACTURE' | translate }}
+                    } @else if (row.getError('shelfLifeTooShort'); as error) {
+                      {{ 'GOODS_RECEIPT.SHELF_LIFE_TOO_SHORT' | translate: { days: minShelfLifeDays, earliest: (error.earliest | date) } }}
+                    }
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'PURCHASE_ORDERS.FORM.QUANTITY' | translate }}</mat-label>
+                  <input matInput type="number" formControlName="quantity" min="1" step="1" />
+                  <mat-error><app-fit-field-error [control]="row.controls.quantity" /></mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'GOODS_RECEIPT.UNIT_COST' | translate }}</mat-label>
+                  <input matInput type="number" formControlName="unitCost" min="0" step="0.01" />
+                  <span matTextSuffix>KM</span>
+                  <mat-error><app-fit-field-error [control]="row.controls.unitCost" /></mat-error>
+                </mat-form-field>
+              </div>
+
+              <button
+                mat-icon-button
+                type="button"
+                class="remove-button"
+                (click)="removeRow(i)"
+                [disabled]="rows.length === 1"
+                [matTooltip]="'GOODS_RECEIPT.REMOVE_ROW' | translate"
+                [attr.aria-label]="'GOODS_RECEIPT.REMOVE_ROW' | translate"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- errors of the whole array (receiptRowsValidator) -->
+        @if (rows.getError('overDelivery'); as names) {
+          <p class="array-error">{{ 'GOODS_RECEIPT.OVER_DELIVERY' | translate: { names: names.join(', ') } }}</p>
+        }
+        @if (rows.hasError('duplicateLot')) {
+          <p class="array-error">{{ 'GOODS_RECEIPT.DUPLICATE_LOT' | translate }}</p>
+        }
+        @if (rows.hasError('required') && rows.touched) {
+          <p class="array-error">{{ 'GOODS_RECEIPT.AT_LEAST_ONE_ROW' | translate }}</p>
+        }
+
+        <p class="form-note">
+          <mat-icon>info</mat-icon>
+          {{ 'GOODS_RECEIPT.ALL_OR_NOTHING' | translate }}
+        </p>
+      </section>
+
+      <div class="form-actions">
+        <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="isSaving">
+          @if (isSaving) {
+            <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+          }
+          {{ 'GOODS_RECEIPT.SUBMIT' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

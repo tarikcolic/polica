@@ -55,4 +55,11 @@ public class PurchaseOrderItemEntity
     /// PurchaseOrderEntity.RegisterReceipt, which rejects over-delivery.
     /// </summary>
     public int ReceivedQuantity { get; internal set; }
+
+    /// <summary>
+    /// Polica (#13): SQL Server rowversion, a concurrency token. Two pharmacists receiving the same order at the same
+    /// moment would both read ReceivedQuantity = 0 and both pass the over-delivery check; the second UPDATE then finds a
+    /// changed RowVersion, EF Core throws DbUpdateConcurrencyException (→ 409) and nothing of that receipt is saved.
+    /// </summary>
+    public byte[] RowVersion { get; private set; } = [];
 }

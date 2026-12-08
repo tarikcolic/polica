@@ -15,22 +15,19 @@ public sealed class ListPurchaseOrdersQueryHandler(IAppDbContext ctx, IAppCurren
 
         // Pharmacy scoping (#8), in the handler and not only in the Angular guard:
         //   administrator → the whole chain, optionally one pharmacy (filter);
-        //   manager       → ALWAYS only their own pharmacy, whatever PharmacyId the URL carries;
-        //   anyone else   → 403 (the endpoint's "AdminOrManager" policy already rejects a pharmacist).
+        //   manager or pharmacist → ALWAYS only their own pharmacy, whatever PharmacyId the URL carries
+        //                           (#13: the pharmacist reads the orders to receive goods against them).
         if (currentUser.IsAdmin)
         {
             if (request.PharmacyId is not null)
                 query = query.Where(x => x.PharmacyId == request.PharmacyId);
         }
-        else if (currentUser.IsManager)
+        else
         {
+            // Every non-admin user is a manager or a pharmacist with a pharmacy (#8); null would be broken data.
             var pharmacyId = await currentUser.GetPharmacyIdAsync(ct)
                 ?? throw new MarketForbiddenException("Niste dodijeljeni nijednoj apoteci.");
             query = query.Where(x => x.PharmacyId == pharmacyId);
-        }
-        else
-        {
-            throw new MarketForbiddenException("Nemate pristup narudžbama.");
         }
 
         if (request.Status is not null)

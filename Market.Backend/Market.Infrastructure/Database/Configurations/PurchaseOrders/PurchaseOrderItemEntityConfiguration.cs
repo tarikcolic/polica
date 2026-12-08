@@ -19,6 +19,11 @@ public sealed class PurchaseOrderItemEntityConfiguration : IEntityTypeConfigurat
 
         b.HasKey(x => x.Id);
 
+        // Polica (#13): rowversion concurrency token, so two goods receipts of the same line at the same moment cannot
+        // both raise ReceivedQuantity (see PurchaseOrderItemEntity.RowVersion).
+        b.Property(x => x.RowVersion)
+            .IsRowVersion();
+
         // Issue #12: unique (PurchaseOrderId, MedicationId), one line per medication in an order. Not filtered: lines
         // have no IsDeleted (a removed draft line is really deleted, see PurchaseOrderItemEntity).
         // The index also serves the PurchaseOrderId foreign key (it is the first column).

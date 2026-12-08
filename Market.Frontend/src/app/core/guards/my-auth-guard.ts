@@ -39,9 +39,12 @@ export const myAuthGuard: CanActivateFn = (
   const requireEmployee = authData.requireEmployee === true;
   // Polica (#12): administrator OR manager (the frontend twin of the API's "AdminOrManager" policy)
   const requireAdminOrManager = authData.requireAdminOrManager === true;
+  // Polica (#13): manager OR pharmacist (the frontend twin of the API's "PharmacyStaff" policy)
+  const requirePharmacyStaff = authData.requirePharmacyStaff === true;
   // traženje bilo koje uloge podrazumijeva i prijavu
   const requireAuth =
-    authData.requireAuth === true || requireAdmin || requireManager || requireEmployee || requireAdminOrManager;
+    authData.requireAuth === true || requireAdmin || requireManager || requireEmployee || requireAdminOrManager ||
+    requirePharmacyStaff;
 
   // Ako ne traži auth → pusti (javne rute)
   if (!requireAuth) {
@@ -59,7 +62,8 @@ export const myAuthGuard: CanActivateFn = (
     (requireAdmin && !user.isAdmin) ||
     (requireManager && !user.isManager) ||
     (requireEmployee && !user.isEmployee) ||
-    (requireAdminOrManager && !user.isAdmin && !user.isManager)
+    (requireAdminOrManager && !user.isAdmin && !user.isManager) ||
+    (requirePharmacyStaff && !user.isManager && !user.isEmployee)
   ) {
     return router.createUrlTree([currentUser.getDefaultRoute()]);
   }
@@ -78,6 +82,11 @@ export interface MyAuthRouteData {
    * Used by /admin/purchase-orders: the administrator reads the whole chain, a manager their own pharmacy.
    */
   requireAdminOrManager?: boolean;
+  /**
+   * Polica (#13): the user must work in a pharmacy, as manager OR pharmacist (not the administrator).
+   * Used by the goods receipt page.
+   */
+  requirePharmacyStaff?: boolean;
 }
 
 export function myAuthData(data: MyAuthRouteData): { auth: MyAuthRouteData } {

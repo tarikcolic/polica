@@ -84,6 +84,25 @@ export interface GetPurchaseOrderByIdQueryDto {
   expectedAt: string;
   note: string | null;
   items: GetPurchaseOrderByIdQueryItemDto[];
+  /** Polica (#13): goods receipt rows of this order, newest first (empty until goods arrive) */
+  receipts: GetPurchaseOrderByIdQueryReceiptDto[];
+}
+
+/** Polica (#13): one goods receipt row on the detail page. Corresponds to: GetPurchaseOrderByIdQueryReceiptDto */
+export interface GetPurchaseOrderByIdQueryReceiptDto {
+  id: number;
+  /** UTC timestamp */
+  receivedAt: string;
+  deliveryNoteNumber: string;
+  medicationName: string;
+  medicationStrength: string;
+  lotNumber: string;
+  /** calendar day "yyyy-MM-dd" */
+  expiryDate: string;
+  quantity: number;
+  /** KM per pack */
+  unitCost: number;
+  receivedByName: string;
 }
 
 // === COMMANDS (WRITE: the manager of the order's pharmacy) ===
@@ -106,4 +125,26 @@ export interface PurchaseOrderUpsertCommand {
   note: string | null;
   /** the COMPLETE list of lines (PUT replaces them) */
   items: PurchaseOrderItemInput[];
+}
+
+// === GOODS RECEIPT (#13: a manager or pharmacist of the order's pharmacy) ===
+
+/** One batch row of a receipt. Corresponds to: ReceiveGoodsRowInput (in ReceiveGoodsCommand.cs) */
+export interface ReceiveGoodsRowInput {
+  /** a line of THIS order */
+  purchaseOrderItemId: number;
+  lotNumber: string;
+  /** "yyyy-MM-dd" (toDateOnly) */
+  manufactureDate: string;
+  /** "yyyy-MM-dd"; after the manufacture day and at least MinShelfLifeOnReceiptDays from today */
+  expiryDate: string;
+  quantity: number;
+  /** KM per pack, up to 4 decimals */
+  unitCost: number;
+}
+
+/** Body of POST /api/purchase-orders/{id}/receipts. Corresponds to: ReceiveGoodsCommand.cs */
+export interface ReceiveGoodsCommand {
+  deliveryNoteNumber: string;
+  rows: ReceiveGoodsRowInput[];
 }

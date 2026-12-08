@@ -22,9 +22,15 @@ public sealed class SetPharmacyActiveCommandHandler(IAppDbContext ctx, IAppCurre
         if (pharmacy.IsActive == request.IsActive)
             return Unit.Value;
 
-        // Deferred rule from issue #7, added in #13 together with StockItem: when request.IsActive is false,
-        // deactivation is blocked while the pharmacy holds stock (any StockItem with Quantity > 0), with a
-        // MarketBusinessRuleException (409). Until StockItem exists there is nothing to check.
+        // Polica (#13): deferred rule from issue #7. Deactivation is blocked while the pharmacy holds stock (any
+        // StockItem with Quantity > 0): those packs must first be dispensed, transferred (#18/#19) or written off (#20),
+        // otherwise they would sit in a pharmacy that no screen offers anymore. Activation is never blocked.
+        if (!request.IsActive && await ctx.StockItems.AnyAsync(x => x.PharmacyId == pharmacy.Id && x.Quantity > 0, ct))
+        {
+            throw new MarketBusinessRuleException("pharmacy.deactivate.hasStock",
+                $"Apoteka {pharmacy.Code} se ne može deaktivirati dok ima zalihe. " +
+                "Zalihe se prvo moraju izdati, prebaciti u drugu apoteku ili otpisati.");
+        }
 
         pharmacy.IsActive = request.IsActive;
 

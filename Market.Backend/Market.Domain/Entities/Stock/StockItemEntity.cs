@@ -1,0 +1,94 @@
+using Market.Domain.Common;
+using Market.Domain.Entities.Pharmacies;
+
+namespace Market.Domain.Entities.Stock;
+
+/// <summary>
+/// Polica (#13): the stock of ONE batch in ONE pharmacy (zaliha), e.g. "AP-01 has 40 packs of Paracetamol lot A123,
+/// average cost 2.75 KM per pack".
+/// </summary>
+/// <remarks>
+/// Counted entity (C9 in the ER diagram). Why one row per (pharmacy, batch) and not one per medication: two batches of
+/// the same medication expire on different days, and FEFO (#15), the expiry alerts (#16), transfers (#18/#19) and
+/// write-offs (#20) all need to know WHICH batch the packs are from. Unique (PharmacyId, BatchId) guarantees one row
+/// per pair, so a second receipt of the same lot increases this row instead of creating a second one.
+///
+/// <see cref="Quantity"/> is changed only through methods (here <see cref="Receive"/>; later dispense, transfer and
+/// write-off), and every change gets a <see cref="StockMovementEntity"/> saved in the same SaveChangesAsync.
+/// The database guards it twice: CHECK (Quantity &gt;= 0) and <see cref="RowVersion"/> (optimistic concurrency, used
+/// from #15 on when two pharmacists dispense the same batch at the same time).
+/// A stock item is never deleted; at 0 packs it simply stays with Quantity = 0 and keeps its history.
+/// </remarks>
+public class StockItemEntity : BaseEntity
+{
+    /// <summary>For EF Core only. Code creates stock items with <see cref="Create"/>.</summary>
+    private StockItemEntity() { }
+
+    /// <summary>FK to the pharmacy that holds the packs.</summary>
+    public int PharmacyId { get; private set; }
+
+    /// <summary>Navigation to the pharmacy.</summary>
+    public PharmacyEntity Pharmacy { get; private set; } = null!;
+
+    /// <summary>FK to the batch.</summary>
+    public int BatchId { get; private set; }
+
+    /// <summary>Navigation to the batch (lot number, expiry date, medication).</summary>
+    public BatchEntity Batch { get; private set; } = null!;
+
+    /// <summary>Packs on the shelf. Never negative (CHECK constraint, and the methods never subtract below 0).</summary>
+    public int Quantity { get; private set; }
+
+    /// <summary>
+    /// Weighted average purchase cost per pack in KM, decimal(18,4). Recomputed by <see cref="Receive"/> (and by a
+    /// transfer-in in #19) with <see cref="StockCost.WeightedAverage"/>. Values the stock and the write-off losses.
+    /// </summary>
+    public decimal AverageUnitCost { get; private set; }
+
+    /// <summary>Optional place in the pharmacy, e.g. "Regal B3". Not set by the goods receipt (not part of its input).</summary>
+    public string? ShelfLocation { get; private set; }
+
+    /// <summary>
+    /// SQL Server rowversion: the database changes it on every UPDATE of the row. EF Core adds
+    /// "WHERE RowVersion = @original" to the UPDATE; if someone else changed the row in the meantime, no row matches and
+    /// EF throws DbUpdateConcurrencyException (→ 409) instead of silently overwriting the other change.
+    /// </summary>
+    public byte[] RowVersion { get; private set; } = [];
+
+    /// <summary>
+    /// A new, empty stock item for a pharmacy and a batch (Quantity 0). The caller then calls <see cref="Receive"/>.
+    /// The batch is passed as an object because it may be new itself (not saved, Id still 0): EF Core fills BatchId
+    /// from the navigation when both are saved together.
+    /// </summary>
+    public static StockItemEntity Create(int pharmacyId, BatchEntity batch) => new()
+    {
+        PharmacyId = pharmacyId,
+        Batch = batch,
+        BatchId = batch.Id,
+        Quantity = 0,
+        AverageUnitCost = 0m
+    };
+
+    /// <summary>
+    /// Adds received packs: recomputes the weighted average cost FIRST (it needs the old quantity), then raises the
+    /// quantity. Issue #13: "StockItem exists → increase it and recompute AverageUnitCost".
+    /// </summary>
+    /// <exception cref="MarketDomainException">Quantity or unit cost not positive.</exception>
+    public void Receive(int quantity, decimal unitCost)
+    {
+        if (quantity <= 0)
+            throw new MarketDomainException("Zaprimljena količina mora biti veća od 0.");
+
+        if (unitCost <= 0)
+            throw new MarketDomainException("Nabavna cijena mora biti veća od 0.");
+
+        AverageUnitCost = StockCost.WeightedAverage(Quantity, AverageUnitCost, quantity, unitCost);
+        Quantity += quantity;
+    }
+
+    /// <summary>Limits shared by the EF configuration and the validators.</summary>
+    public static class Constraints
+    {
+        public const int ShelfLocationMaxLength = 50;
+    }
+}

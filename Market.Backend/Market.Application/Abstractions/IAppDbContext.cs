@@ -32,5 +32,11 @@ public interface IAppDbContext
     DbSet<PurchaseOrderEntity> PurchaseOrders { get; }
     DbSet<PurchaseOrderItemEntity> PurchaseOrderItems { get; }
 
+    // Polica (#13): goods receipt rows, batches, stock per pharmacy and batch, and the stock log.
+    DbSet<GoodsReceiptItemEntity> GoodsReceiptItems { get; }
+    DbSet<BatchEntity> Batches { get; }
+    DbSet<StockItemEntity> StockItems { get; }
+    DbSet<StockMovementEntity> StockMovements { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

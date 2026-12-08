@@ -123,6 +123,14 @@ public static class DependencyInjection
             o.AddPolicy(PolicyNames.Manager, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim("is_manager", "true"));
+
+            // Polica (#13): [Authorize(Policy = PolicyNames.PharmacyStaff)] → manager or pharmacist; 403 for the
+            // administrator. RequireAssertion for "either claim", like AdminOrManager.
+            o.AddPolicy(PolicyNames.PharmacyStaff, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(ctx =>
+                    ctx.User.HasClaim("is_manager", "true") ||
+                    ctx.User.HasClaim("is_employee", "true")));
         });
 
         // Swagger with Bearer auth

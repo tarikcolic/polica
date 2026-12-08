@@ -464,6 +464,42 @@
       "NOT_DRAFT": "Order {{number}} is no longer a draft and cannot be changed."
     }
   },
+  "GOODS_RECEIPT": {
+    "ACTION": "Receive goods",
+    "TITLE": "Goods receipt",
+    "DELIVERY": "Delivery note",
+    "DELIVERY_NOTE": "Delivery note number",
+    "DELIVERY_NOTE_HINT": "Number on the supplier's delivery note, e.g. OTP-2026-778",
+    "MIN_SHELF_LIFE_NOTE": "A batch must have at least {{days}} days of shelf life left (Settings).",
+    "ROWS": "Batches",
+    "ADD_ROW": "Add batch",
+    "REMOVE_ROW": "Remove batch",
+    "LINE": "Order line",
+    "LINE_HINT": "Ordered {{ordered}}, remaining {{remaining}}",
+    "LOT_NUMBER": "Batch (lot)",
+    "MANUFACTURE_DATE": "Manufacture date",
+    "EXPIRY_DATE": "Expiry date",
+    "UNIT_COST": "Unit cost",
+    "MANUFACTURE_IN_FUTURE": "The manufacture date cannot be in the future.",
+    "EXPIRY_NOT_AFTER_MANUFACTURE": "The expiry date must be after the manufacture date.",
+    "SHELF_LIFE_TOO_SHORT": "Shelf life too short: at least {{days}} days needed (earliest {{earliest}}).",
+    "OVER_DELIVERY": "The quantity is more than what remains for: {{names}}.",
+    "DUPLICATE_LOT": "The same batch is entered twice for one line; merge the quantities into one row.",
+    "AT_LEAST_ONE_ROW": "A receipt needs at least one batch.",
+    "ALL_OR_NOTHING": "The receipt is saved as a whole: if one row is wrong, nothing is received.",
+    "SUBMIT": "Receive",
+    "REMAINING": "Remaining",
+    "RECEIPTS": "Goods receipts",
+    "RECEIVED_AT": "Received",
+    "RECEIVED_BY": "Received by",
+    "SUCCESS": "The goods for order {{number}} have been received.",
+    "NOT_OPEN": "Goods cannot be received for order {{number}}: it is not sent or already received.",
+    "CONFIRM": {
+      "TITLE": "Receive the goods?",
+      "MESSAGE": "{{rows}} batch row(s), {{packs}} packs in total, are received for order {{number}}. The pharmacy's stock increases immediately.",
+      "CONFIRM": "Receive"
+    }
+  },
   "UI_KIT": {
     "TITLE": "UI kit",
     "SUBTITLE": "Regional formats and the shared components used by every screen. Administrator only.",

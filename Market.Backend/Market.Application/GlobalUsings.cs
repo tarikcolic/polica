@@ -22,4 +22,6 @@ global using Market.Domain.Entities.Medications;
 global using Market.Domain.Entities.Settings;
 // Polica (#12): purchase order entities, the status enum and PurchaseOrderLine used by the PurchaseOrders handlers
 global using Market.Domain.Entities.PurchaseOrders;
+// Polica (#13): Batch, StockItem, StockMovement and StockCost used by the goods receipt handler
+global using Market.Domain.Entities.Stock;
 global using Microsoft.AspNetCore.Identity;

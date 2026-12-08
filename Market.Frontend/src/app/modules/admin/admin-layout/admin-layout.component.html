@@ -109,20 +109,18 @@
 
       <mat-divider></mat-divider>
 
-      <!-- PROCUREMENT SECTION (#12) – the administrator (reads all orders) and a manager (orders of their pharmacy);
-           the route has the same check (requireAdminOrManager) -->
-      @if (auth.isAdmin() || auth.isManager()) {
-        <div class="nav-section-title">
-          {{ 'ADMIN_PANEL.MENU.PROCUREMENT' | translate }}
-        </div>
+      <!-- PROCUREMENT SECTION (#12) – every role: the administrator reads all orders, a manager orders for their
+           pharmacy, and (#13) a pharmacist receives goods against its orders -->
+      <div class="nav-section-title">
+        {{ 'ADMIN_PANEL.MENU.PROCUREMENT' | translate }}
+      </div>
 
-        <a mat-list-item routerLink="/admin/purchase-orders" routerLinkActive="active">
-          <mat-icon matListItemIcon>receipt_long</mat-icon>
-          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.PURCHASE_ORDERS' | translate }}</span>
-        </a>
+      <a mat-list-item routerLink="/admin/purchase-orders" routerLinkActive="active">
+        <mat-icon matListItemIcon>receipt_long</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.PURCHASE_ORDERS' | translate }}</span>
+      </a>
 
-        <mat-divider></mat-divider>
-      }
+      <mat-divider></mat-divider>
 
       <!-- CODE LISTS SECTION (#6) – chain administrator only (the route has the same check) -->
       @if (auth.isAdmin()) {

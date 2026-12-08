@@ -101,13 +101,14 @@ const routes: Routes = [
           import('./medications/medications-module').then(m => m.MedicationsModule),
       },
 
-      // PURCHASE ORDERS (#12) – the administrator (reads the whole chain) and a manager (own pharmacy); a pharmacist
-      // is sent home (requireAdminOrManager). purchase-orders-routing-module.ts adds the manager-only check to the
-      // create and edit pages. The API applies the same rules (PurchaseOrdersController and its handlers).
+      // PURCHASE ORDERS (#12) – every role reads them: the administrator the whole chain, a manager and (since #13,
+      // goods receipt) a pharmacist their own pharmacy. purchase-orders-routing-module.ts adds the role checks of the
+      // create/edit pages (manager) and the receive page (manager or pharmacist). The API applies the same rules
+      // (PurchaseOrdersController and its handlers).
       {
         path: 'purchase-orders',
         canActivate: [myAuthGuard],
-        data: myAuthData({ requireAdminOrManager: true }),
+        data: myAuthData({ requireAuth: true }),
         loadChildren: () =>
           import('./purchase-orders/purchase-orders-module').then(m => m.PurchaseOrdersModule),
       },
