@@ -47,6 +47,10 @@ public static class DependencyInjection
         // Token service (reads JwtOptions via IOptions<JwtOptions>)
         services.AddTransient<IJwtTokenService, JwtTokenService>();
 
+        // Polica (#12): purchase order numbers from the SQL Server sequence. Scoped, like the DatabaseContext it uses.
+        // The integration tests (InMemory database, no sequences) replace it in CustomWebApplicationFactory.
+        services.AddScoped<IPurchaseOrderNumberGenerator, PurchaseOrderNumberGenerator>();
+
         // HttpContext accessor + current user
         services.AddHttpContextAccessor();
         services.AddScoped<IAppCurrentUser, AppCurrentUser>();

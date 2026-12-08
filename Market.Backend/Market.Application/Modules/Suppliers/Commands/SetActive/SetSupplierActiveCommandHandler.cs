@@ -21,10 +21,27 @@ public sealed class SetSupplierActiveCommandHandler(IAppDbContext ctx, IAppCurre
         if (supplier.IsActive == request.IsActive)
             return Unit.Value;
 
-        // Deferred rule from issue #9, added in #12 together with PurchaseOrder: when request.IsActive is false,
-        // deactivation is blocked while the supplier has a purchase order in status Sent or PartiallyReceived
-        // (goods are still expected from it), with a MarketBusinessRuleException (409). Until purchase orders exist
-        // there is nothing to check.
+        // Polica (#12): deferred rule from issue #9. Deactivation is blocked while the supplier has a purchase order in
+        // status Sent or PartiallyReceived: goods are still expected from it, and #13 must be able to receive them.
+        // Drafts do not block it: a draft to an inactive supplier simply cannot be sent (SendPurchaseOrderCommandHandler)
+        // until the manager picks another supplier. Activation is never blocked.
+        if (!request.IsActive)
+        {
+            // One query for the numbers of the open orders (normally none), served by the index (SupplierId, Status).
+            var openOrders = await ctx.PurchaseOrders
+                .Where(x => x.SupplierId == supplier.Id &&
+                            (x.Status == PurchaseOrderStatus.Sent || x.Status == PurchaseOrderStatus.PartiallyReceived))
+                .Select(x => x.Number)
+                .ToListAsync(ct);
+
+            if (openOrders.Count != 0)
+            {
+                // 409 with the order numbers, so the administrator knows which orders to close or cancel first.
+                throw new MarketBusinessRuleException("supplier.deactivate.openPurchaseOrders",
+                    $"Dobavljač {supplier.Name} se ne može deaktivirati dok ima otvorene narudžbe " +
+                    $"({string.Join(", ", openOrders)}). Narudžbe moraju biti zaprimljene ili otkazane.");
+            }
+        }
 
         supplier.IsActive = request.IsActive;
 

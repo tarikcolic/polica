@@ -17,4 +17,12 @@ public static class PolicyNames
     /// orders from (#12). A pharmacist gets 403.
     /// </summary>
     public const string AdminOrManager = "AdminOrManager";
+
+    /// <summary>
+    /// Polica (#12): only a pharmacy manager (claim <c>is_manager</c> = "true"). For actions that belong to one
+    /// pharmacy and that the chain administrator only watches, e.g. creating, editing, sending and cancelling purchase
+    /// orders. The administrator and a pharmacist get 403. The handlers then also check that the record belongs to the
+    /// manager's own pharmacy.
+    /// </summary>
+    public const string Manager = "Manager";
 }

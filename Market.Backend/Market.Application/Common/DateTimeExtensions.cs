@@ -28,4 +28,19 @@ public static class DateTimeExtensions
     /// </summary>
     public static DateOnly GetToday(this TimeProvider timeProvider) =>
         DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+
+    /// <summary>
+    /// Polica (#12): the UTC moment at which a calendar day starts in the application's time zone (Sarajevo).
+    /// Used to filter UTC timestamp columns (e.g. CreatedAtUtc) by a day the user picked in a date filter.
+    /// <para>
+    /// Example: 15.12.2026. starts at 00:00 in Sarajevo = 14.12.2026. 23:00 UTC (winter, UTC+1), so
+    /// "created on or after 15.12." is <c>CreatedAtUtc &gt;= 2026-12-14T23:00Z</c>. Comparing with 2026-12-15T00:00Z
+    /// would leave out the orders created between midnight and 01:00 Sarajevo time.
+    /// </para>
+    /// An inclusive "to" day is filtered as "before the start of the NEXT day":
+    /// <c>CreatedAtUtc &lt; timeProvider.ToUtcStartOfDay(to.AddDays(1))</c>.
+    /// Midnight always exists in Sarajevo (the clocks change at 02:00 / 03:00), so the conversion never fails.
+    /// </summary>
+    public static DateTime ToUtcStartOfDay(this TimeProvider timeProvider, DateOnly date) =>
+        TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(TimeOnly.MinValue), timeProvider.LocalTimeZone);
 }

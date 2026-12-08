@@ -1,0 +1,25 @@
+// Polica (#12): medication autocomplete of a purchase order line (same look as the starter's product autocomplete)
+:host {
+  display: block;
+}
+
+.medication-field {
+  width: 100%;
+}
+
+.search-spinner {
+  margin-right: 12px;
+}
+
+// name on the left, ATC code on the right of each option
+.option {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.option-atc {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  color: #3a5e91;
+  white-space: nowrap;
+}

@@ -25,11 +25,18 @@ import { ErrorDto } from '../models/error-dto';
  *   @if (form.get('name')?.hasError('server')) {
  *     <mat-error>{{ form.get('name')?.getError('server') }}</mat-error>
  *   }
+ *
+ * Polica (#12): `renames` maps the LAST part of a server field name to the form's control name, for a control that
+ * is named differently from the API field. Example: a purchase order line sends "medicationId", but the form's
+ * control is "medication" (it holds the picked autocomplete option), so
+ *   applyServerErrors(this.form, err, this.translate, { medicationId: 'medication' })
+ * puts "items[1].medicationId" under the control "items.1.medication".
  */
 export function applyServerErrors(
   form: FormGroup,
   error: HttpErrorResponse,
-  translate: TranslateService
+  translate: TranslateService,
+  renames: Record<string, string> = {}
 ): string {
   const fieldErrors = (error.error as Partial<ErrorDto> | null)?.errors;
 
@@ -41,7 +48,7 @@ export function applyServerErrors(
       if (!fieldError?.field || !fieldError.message) {
         continue;
       }
-      const path = toControlPath(fieldError.field);
+      const path = renameLastSegment(toControlPath(fieldError.field), renames);
       messagesByPath.set(path, [...(messagesByPath.get(path) ?? []), fieldError.message]);
     }
 
@@ -63,4 +70,15 @@ export function applyServerErrors(
  */
 function toControlPath(field: string): string {
   return field.replace(/\[(\d+)\]/g, '.$1');
+}
+
+/**
+ * Polica (#12): "items.1.medicationId" with { medicationId: 'medication' } → "items.1.medication".
+ * Only the last segment is looked up; a path without a matching entry stays as it is.
+ */
+function renameLastSegment(path: string, renames: Record<string, string>): string {
+  const segments = path.split('.');
+  const last = segments[segments.length - 1];
+  segments[segments.length - 1] = renames[last] ?? last;
+  return segments.join('.');
 }

@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Market.Application.Common.Exceptions;
+using Market.Domain.Common;
 using Market.Shared.Dtos;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
@@ -19,6 +20,7 @@ namespace Market.Infrastructure.Common;
 /// <item>MarketForbiddenException → 403 "auth.forbidden"</item>
 /// <item>MarketNotFoundException → 404 "entity.error"</item>
 /// <item>MarketConflictException / MarketBusinessRuleException → 409 "entity.error"</item>
+/// <item>MarketDomainException (Polica #12, thrown by entity methods such as PurchaseOrderEntity.Send) → 409 "entity.error"</item>
 /// <item>DbUpdateException → 409 "database.error"</item>
 /// <item>anything else → 500 "internal.error"</item>
 /// </list>
@@ -71,6 +73,8 @@ public sealed class MarketExceptionHandler(
         MarketForbiddenException => StatusCodes.Status403Forbidden,
         MarketNotFoundException => StatusCodes.Status404NotFound,
         MarketConflictException or MarketBusinessRuleException => StatusCodes.Status409Conflict,
+        // Polica (#12): a forbidden status transition (e.g. editing a sent order) conflicts with the current state.
+        MarketDomainException => StatusCodes.Status409Conflict,
         DbUpdateException => StatusCodes.Status409Conflict,
         _ => StatusCodes.Status500InternalServerError
     };
@@ -116,6 +120,7 @@ public sealed class MarketExceptionHandler(
             case MarketNotFoundException:
             case MarketConflictException:
             case MarketBusinessRuleException:
+            case MarketDomainException:
                 code = "entity.error";
                 message = ex.Message;
                 break;

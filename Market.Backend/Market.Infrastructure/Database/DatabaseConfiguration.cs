@@ -61,6 +61,12 @@ public partial class DatabaseContext
         // učitaj sve konfiguracije iz Infrastructure.Database.Configurations
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(DatabaseContext).Assembly);
 
+        // Polica (#12): the SQL Server SEQUENCE behind the purchase order numbers (CREATE SEQUENCE in the migration
+        // AddPurchaseOrders; starts at 1, step 1). Declared here and not in PurchaseOrderEntityConfiguration, because a
+        // sequence is an object of the whole database, not a column of one table (an IEntityTypeConfiguration only
+        // gets the builder of its own entity). PurchaseOrderNumberGenerator reads it with NEXT VALUE FOR.
+        modelBuilder.HasSequence<int>(PurchaseOrderNumberGenerator.SequenceName);
+
         ApplyGlobalFielters(modelBuilder);
 
         StaticDataSeeder.Seed(modelBuilder); // static data

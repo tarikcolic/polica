@@ -20,4 +20,6 @@ global using Market.Domain.Entities.Suppliers;
 global using Market.Domain.Entities.Medications;
 // Polica (#11): AppSettingsEntity used by the settings service and handlers
 global using Market.Domain.Entities.Settings;
+// Polica (#12): purchase order entities, the status enum and PurchaseOrderLine used by the PurchaseOrders handlers
+global using Market.Domain.Entities.PurchaseOrders;
 global using Microsoft.AspNetCore.Identity;

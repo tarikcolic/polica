@@ -1,0 +1,96 @@
+// Polica (#12): purchase order list, built from the shared page mixins (../../_admin-page.scss) like the supplier
+// list (#9). New: date filters and clickable rows.
+@use '../../admin-page';
+
+.purchase-orders-page {
+  @include admin-page.container(1200px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+// the filters sit side by side and wrap onto new lines on a narrow screen
+.filters-card {
+  @include admin-page.card;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+}
+
+.filter-field {
+  width: 190px;
+
+  &.wide {
+    width: 240px;
+  }
+}
+
+.date-field {
+  width: 170px;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  // "Pokušaj ponovo" on the right side of the banner
+  button {
+    margin-left: auto;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  margin-bottom: 16px;
+}
+
+// PO number in a fixed-width font, so "PO-2026-00042" lines up from row to row
+.number-cell {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  font-weight: 500;
+  white-space: nowrap;
+  color: admin-page.$primary-dark;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.number-header,
+.count-cell {
+  text-align: right;
+}
+
+// the whole row opens the detail page
+.clickable-row {
+  cursor: pointer;
+
+  &:hover td {
+    background: admin-page.$primary-lighter;
+  }
+}
+
+// a cancelled order is history: greyed out, the badge still says why
+.cancelled-row td {
+  opacity: 0.6;
+}
+
+.cancelled-row td.actions-cell {
+  opacity: 1;
+}
+
+.actions-cell {
+  width: 80px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .filter-field,
+  .filter-field.wide,
+  .date-field {
+    width: 100%;
+  }
+}

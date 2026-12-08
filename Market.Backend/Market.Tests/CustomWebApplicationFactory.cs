@@ -53,6 +53,10 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
         {
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Emails);
+
+            // Polica (#12): the InMemory database has no SQL sequences, so purchase order numbers come from a counter.
+            services.RemoveAll<IPurchaseOrderNumberGenerator>();
+            services.AddSingleton<IPurchaseOrderNumberGenerator, FakePurchaseOrderNumberGenerator>();
         });
     }
 
