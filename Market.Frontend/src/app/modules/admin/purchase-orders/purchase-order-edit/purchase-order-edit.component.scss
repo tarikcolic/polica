@@ -1,0 +1,129 @@
+// Polica (#12): purchase order create/edit page, built from the shared page mixins (../../_admin-page.scss) like the
+// other form pages. New: the rows of the FormArray (medication | quantity | remove).
+@use '../../admin-page';
+
+.purchase-order-edit-page {
+  @include admin-page.container(1000px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.order-number {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  font-weight: 500;
+}
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+// supplier and expected date side by side, the note across the whole width
+.header-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.span-all {
+  grid-column: 1 / -1;
+}
+
+// one row per line: number | medication (takes the free width) | quantity | remove
+.line-row {
+  display: grid;
+  grid-template-columns: 32px minmax(240px, 1fr) 140px auto;
+  align-items: start;
+  gap: 12px;
+  padding-top: 8px;
+  border-bottom: 1px solid admin-page.$border-color;
+}
+
+.line-number {
+  padding-top: 18px;
+  color: admin-page.$text-secondary;
+  text-align: right;
+}
+
+.remove-button {
+  margin-top: 8px;
+  color: #c62828;
+
+  &:disabled {
+    color: rgba(0, 0, 0, 0.26);
+  }
+}
+
+.array-error {
+  margin: 12px 0 0;
+  color: #c62828;
+  font-size: 13px;
+}
+
+.form-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: admin-page.$text-secondary;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+}
+
+.page-loading {
+  @include admin-page.state;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@media (max-width: 700px) {
+  .header-grid {
+    grid-template-columns: 1fr;
+  }
+
+  // the medication gets its own row; quantity and remove share the next one
+  .line-row {
+    grid-template-columns: 32px 1fr auto;
+
+    .medication-cell {
+      grid-column: 2 / -1;
+    }
+
+    .quantity-cell {
+      grid-column: 2;
+    }
+  }
+}

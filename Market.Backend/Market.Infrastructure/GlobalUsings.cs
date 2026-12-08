@@ -11,4 +11,6 @@ global using Market.Domain.Entities.Suppliers;
 global using Market.Domain.Entities.Medications;
 // Polica (#11): AppSettingsEntity for its DbSet and configuration
 global using Market.Domain.Entities.Settings;
+// Polica (#12): PurchaseOrderEntity and PurchaseOrderItemEntity for their DbSets and configurations
+global using Market.Domain.Entities.PurchaseOrders;
 global using Microsoft.AspNetCore.Identity;

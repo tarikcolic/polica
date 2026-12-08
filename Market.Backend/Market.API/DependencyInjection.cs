@@ -117,6 +117,12 @@ public static class DependencyInjection
                 .RequireAssertion(ctx =>
                     ctx.User.HasClaim("is_admin", "true") ||
                     ctx.User.HasClaim("is_manager", "true")));
+
+            // Polica (#12): [Authorize(Policy = PolicyNames.Manager)] → 401 without a token, 403 for the administrator
+            // and a pharmacist. Used where only a pharmacy's manager may act (creating and changing purchase orders).
+            o.AddPolicy(PolicyNames.Manager, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim("is_manager", "true"));
         });
 
         // Swagger with Bearer auth

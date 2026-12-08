@@ -1,0 +1,44 @@
+<!-- Polica (#12): medication of one purchase order line (logic in medication-autocomplete.component.ts) -->
+<mat-form-field appearance="outline" class="medication-field">
+  <mat-label>{{ 'PURCHASE_ORDERS.FORM.MEDICATION' | translate }}</mat-label>
+  <input
+    matInput
+    type="text"
+    [formControl]="control"
+    [matAutocomplete]="auto"
+    [placeholder]="'PURCHASE_ORDERS.FORM.MEDICATION_PLACEHOLDER' | translate"
+  />
+  @if (isSearching) {
+    <mat-spinner matSuffix diameter="18" class="search-spinner"></mat-spinner>
+  } @else {
+    <mat-icon matSuffix>search</mat-icon>
+  }
+
+  <!-- No "requireSelection": with it the control would not get the typed text, so there would be no search.
+       That an option was really picked is checked by medicationSelectedValidator instead. -->
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayWith">
+    <!-- null = no search yet (e.g. an existing line until the user types) → the panel does not open -->
+    @if (options$ | async; as options) {
+      @for (medication of options; track medication.id) {
+        <mat-option [value]="medication">
+          <span class="option">
+            <span class="option-name">{{ medication.name }} {{ medication.strength }}</span>
+            <span class="option-atc">{{ medication.atcCode }}</span>
+          </span>
+        </mat-option>
+      } @empty {
+        @if (!isSearching) {
+          <mat-option disabled>{{ 'PURCHASE_ORDERS.FORM.NO_MEDICATIONS' | translate }}</mat-option>
+        }
+      }
+    }
+  </mat-autocomplete>
+
+  <!-- required, "pick from the list", or the server's message (e.g. the medication was deactivated meanwhile) -->
+  <mat-error>
+    <app-fit-field-error
+      [control]="control"
+      [messages]="{ medicationNotSelected: 'VALIDATION.SELECT_FROM_LIST' }"
+    />
+  </mat-error>
+</mat-form-field>

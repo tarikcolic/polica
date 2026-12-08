@@ -27,5 +27,10 @@ public interface IAppDbContext
     // Polica (#11): the one row of business settings. Handlers read it through IAppSettingsService.
     DbSet<AppSettingsEntity> AppSettings { get; }
 
+    // Polica (#12): purchase orders and their lines. Lines are normally reached through order.Items (Include);
+    // the DbSet is there for queries over lines alone (e.g. the goods receipt in #13).
+    DbSet<PurchaseOrderEntity> PurchaseOrders { get; }
+    DbSet<PurchaseOrderItemEntity> PurchaseOrderItems { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

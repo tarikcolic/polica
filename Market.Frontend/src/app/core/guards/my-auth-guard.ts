@@ -37,9 +37,11 @@ export const myAuthGuard: CanActivateFn = (
   const requireAdmin = authData.requireAdmin === true;
   const requireManager = authData.requireManager === true;
   const requireEmployee = authData.requireEmployee === true;
+  // Polica (#12): administrator OR manager (the frontend twin of the API's "AdminOrManager" policy)
+  const requireAdminOrManager = authData.requireAdminOrManager === true;
   // traženje bilo koje uloge podrazumijeva i prijavu
   const requireAuth =
-    authData.requireAuth === true || requireAdmin || requireManager || requireEmployee;
+    authData.requireAuth === true || requireAdmin || requireManager || requireEmployee || requireAdminOrManager;
 
   // Ako ne traži auth → pusti (javne rute)
   if (!requireAuth) {
@@ -56,7 +58,8 @@ export const myAuthGuard: CanActivateFn = (
   if (
     (requireAdmin && !user.isAdmin) ||
     (requireManager && !user.isManager) ||
-    (requireEmployee && !user.isEmployee)
+    (requireEmployee && !user.isEmployee) ||
+    (requireAdminOrManager && !user.isAdmin && !user.isManager)
   ) {
     return router.createUrlTree([currentUser.getDefaultRoute()]);
   }
@@ -69,6 +72,12 @@ export interface MyAuthRouteData {
   requireAdmin?: boolean;
   requireManager?: boolean;
   requireEmployee?: boolean;
+  /**
+   * Polica (#12): the user must be the administrator OR a manager. The three flags above are combined with AND
+   * (requireAdmin + requireManager would need both roles), so "either of two roles" needs its own option.
+   * Used by /admin/purchase-orders: the administrator reads the whole chain, a manager their own pharmacy.
+   */
+  requireAdminOrManager?: boolean;
 }
 
 export function myAuthData(data: MyAuthRouteData): { auth: MyAuthRouteData } {

@@ -70,6 +70,7 @@ Svaki folder predstavlja jedan backend kontroler:
 | `suppliers/` | `/api/suppliers` | Polica (#9) registar dobavljača: lista, `lookup` (samo aktivni), `checkTaxNumberAvailable` (async validator JIB-a), `getById`, `create`, `update`, `activate`, `deactivate` |
 | `medications/` | `/api/medications` | Polica (#10) katalog lijekova: lista (pretraga, filteri, sortiranje), `search` (autocomplete, samo aktivni), `getById`, `create`, `update`, `activate`, `deactivate` |
 | `settings/` | `/api/settings` | Polica (#11) postavke aplikacije: `get` (sve uloge), `update` (administrator) |
+| `purchase-orders/` | `/api/purchase-orders` | Polica (#12) narudžbe dobavljačima: lista (filteri: status, dobavljač, apoteka, datum kreiranja), `getById` (sa stavkama), `create`, `update` (samo nacrt), `send`, `cancel` (voditelj apoteke) |
 
 ---
 

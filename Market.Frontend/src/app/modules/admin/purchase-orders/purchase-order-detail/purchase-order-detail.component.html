@@ -1,0 +1,136 @@
+<!-- Polica (#12): read-only view of one purchase order with its status actions (logic in
+     purchase-order-detail.component.ts) -->
+<div class="purchase-order-detail-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>receipt_long</mat-icon></div>
+      <div>
+        <h1 class="order-number">{{ order?.number ?? ('PURCHASE_ORDERS.DETAIL_TITLE' | translate) }}</h1>
+        @if (order) {
+          <p class="subtitle">{{ order.pharmacyName }} → {{ order.supplierName }}</p>
+        }
+      </div>
+      @if (order) {
+        <app-fit-status-badge [tone]="statusLook(order.status).tone" [icon]="statusLook(order.status).icon">
+          {{ statusLook(order.status).labelKey | translate }}
+        </app-fit-status-badge>
+      }
+    </div>
+
+    <div class="actions">
+      <a mat-stroked-button routerLink="/admin/purchase-orders">
+        <mat-icon>arrow_back</mat-icon>
+        {{ 'PURCHASE_ORDERS.BACK_TO_LIST' | translate }}
+      </a>
+
+      <!-- manager only, and only in the statuses that allow the action (the API checks the same rules) -->
+      @if (canEdit) {
+        <a mat-stroked-button color="primary" routerLink="edit" [class.disabled-link]="isWorking">
+          <mat-icon>edit</mat-icon>
+          {{ 'COMMON.EDIT' | translate }}
+        </a>
+      }
+      @if (canCancel) {
+        <button mat-stroked-button class="cancel-button" (click)="onCancelOrder()" [disabled]="isWorking">
+          <mat-icon>block</mat-icon>
+          {{ 'PURCHASE_ORDERS.CANCEL.CONFIRM' | translate }}
+        </button>
+      }
+      @if (canEdit) {
+        <button mat-flat-button color="primary" (click)="onSend()" [disabled]="isWorking">
+          @if (isWorking) {
+            <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+          } @else {
+            <mat-icon>send</mat-icon>
+          }
+          {{ 'PURCHASE_ORDERS.SEND.CONFIRM' | translate }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (!order) {
+    <!-- first load (an error sends the user back to the list) -->
+    <div class="section-card">
+      <div class="page-loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <!-- HEADER (master) -->
+    <div class="section-card">
+      <h2>{{ 'PURCHASE_ORDERS.DETAILS' | translate }}</h2>
+      <dl class="info-grid">
+        <div>
+          <dt>{{ 'PURCHASE_ORDERS.PHARMACY' | translate }}</dt>
+          <dd>{{ order.pharmacyName }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'PURCHASE_ORDERS.SUPPLIER' | translate }}</dt>
+          <dd>{{ order.supplierName }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'PURCHASE_ORDERS.CREATED_BY' | translate }}</dt>
+          <dd>{{ order.createdByName }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'PURCHASE_ORDERS.CREATED_AT' | translate }}</dt>
+          <dd>{{ order.createdAtUtc | date: dateTimeFormat }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'PURCHASE_ORDERS.ORDERED_AT' | translate }}</dt>
+          <!-- null while it is a draft -->
+          <dd>{{ order.orderedAt ? (order.orderedAt | date: dateTimeFormat) : ('PURCHASE_ORDERS.NOT_SENT' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'PURCHASE_ORDERS.EXPECTED_AT' | translate }}</dt>
+          <dd>{{ order.expectedAt | date }}</dd>
+        </div>
+        <div class="span-all">
+          <dt>{{ 'PURCHASE_ORDERS.NOTE' | translate }}</dt>
+          <dd class="note">{{ order.note || '–' }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- LINES (detail) -->
+    <div class="table-card">
+      <h2>{{ 'PURCHASE_ORDERS.LINES' | translate }}</h2>
+      <table mat-table [dataSource]="order.items">
+        <ng-container matColumnDef="medication">
+          <th mat-header-cell *matHeaderCellDef>{{ 'PURCHASE_ORDERS.FORM.MEDICATION' | translate }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.medicationName }} {{ item.medicationStrength }}</td>
+          <td mat-footer-cell *matFooterCellDef>{{ 'PURCHASE_ORDERS.TOTAL_PACKS' | translate }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="atcCode">
+          <th mat-header-cell *matHeaderCellDef>{{ 'PURCHASE_ORDERS.ATC_CODE' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="atc-cell">{{ item.atcCode }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <ng-container matColumnDef="orderedQuantity">
+          <th mat-header-cell *matHeaderCellDef class="quantity-cell">{{ 'PURCHASE_ORDERS.ORDERED_QUANTITY' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="quantity-cell">{{ item.orderedQuantity }}</td>
+          <td mat-footer-cell *matFooterCellDef class="quantity-cell">{{ totalOrdered }}</td>
+        </ng-container>
+
+        <!-- 0 until goods arrive (#13) -->
+        <ng-container matColumnDef="receivedQuantity">
+          <th mat-header-cell *matHeaderCellDef class="quantity-cell">{{ 'PURCHASE_ORDERS.RECEIVED_QUANTITY' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="quantity-cell">{{ item.receivedQuantity }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let item; columns: displayedColumns"></tr>
+        <tr mat-footer-row *matFooterRowDef="displayedColumns"></tr>
+      </table>
+      <p class="unit-note">
+        <mat-icon>info</mat-icon>
+        {{ 'PURCHASE_ORDERS.UNIT_NOTE' | translate }}
+      </p>
+    </div>
+  }
+</div>

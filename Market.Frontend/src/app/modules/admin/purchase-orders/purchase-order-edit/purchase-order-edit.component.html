@@ -1,0 +1,171 @@
+<!-- Polica (#12): create/edit page of a draft purchase order (logic in purchase-order-edit.component.ts).
+     Master (header fields) and detail (the FormArray of lines) in one reactive form. -->
+<div class="purchase-order-edit-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>receipt_long</mat-icon></div>
+      <div>
+        <h1>{{ (isEditMode ? 'PURCHASE_ORDERS.EDIT_TITLE' : 'PURCHASE_ORDERS.CREATE_TITLE') | translate }}</h1>
+        <p class="subtitle">
+          @if (model) {
+            <span class="order-number">{{ model.number }}</span> ·
+          }
+          {{ 'PURCHASE_ORDERS.FORM.SUBTITLE' | translate }}
+        </p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="onCancel()">
+        <mat-icon>arrow_back</mat-icon>
+        {{ (isEditMode ? 'PURCHASE_ORDERS.BACK_TO_ORDER' : 'PURCHASE_ORDERS.BACK_TO_LIST') | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (isEditMode && !model) {
+    <!-- edit mode: the order is still loading -->
+    <div class="section-card">
+      <div class="page-loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      @if (errorMessage) {
+        <div class="error-banner" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <!-- HEADER (master) -->
+      <section class="section-card">
+        <h2>{{ 'PURCHASE_ORDERS.DETAILS' | translate }}</h2>
+        <div class="header-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'PURCHASE_ORDERS.SUPPLIER' | translate }}</mat-label>
+            <mat-select formControlName="supplierId">
+              @for (supplier of suppliers; track supplier.id) {
+                <mat-option [value]="supplier.id">{{ supplier.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ 'PURCHASE_ORDERS.FORM.SUPPLIER_HINT' | translate }}</mat-hint>
+            <!-- required, or the server's "supplier deactivated" -->
+            <mat-error><app-fit-field-error [control]="form.controls.supplierId" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'PURCHASE_ORDERS.EXPECTED_AT' | translate }}</mat-label>
+            <!-- [min]: days before today cannot be picked, and a typed past day gets the "matDatepickerMin" error -->
+            <input matInput [matDatepicker]="expectedPicker" formControlName="expectedAt" [min]="today" />
+            <mat-datepicker-toggle matIconSuffix [for]="expectedPicker"></mat-datepicker-toggle>
+            <mat-datepicker #expectedPicker></mat-datepicker>
+            <mat-hint>{{ 'PURCHASE_ORDERS.FORM.EXPECTED_HINT' | translate }}</mat-hint>
+            <mat-error>
+              <app-fit-field-error
+                [control]="form.controls.expectedAt"
+                [messages]="{ matDatepickerMin: 'PURCHASE_ORDERS.FORM.EXPECTED_IN_PAST' }"
+              />
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="span-all">
+            <mat-label>{{ 'PURCHASE_ORDERS.NOTE' | translate }}</mat-label>
+            <textarea matInput formControlName="note" rows="2" [maxlength]="limits.noteMaxLength"></textarea>
+            <mat-hint align="end">{{ form.controls.note.value.length }}/{{ limits.noteMaxLength }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.note" /></mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <!-- LINES (detail): the typed FormArray -->
+      <section class="section-card">
+        <div class="section-header">
+          <h2>{{ 'PURCHASE_ORDERS.LINES' | translate }}</h2>
+          <button
+            mat-stroked-button
+            color="primary"
+            type="button"
+            (click)="addLine()"
+            [disabled]="items.length >= limits.maxLines"
+          >
+            <mat-icon>add</mat-icon>
+            {{ 'PURCHASE_ORDERS.FORM.ADD_LINE' | translate }}
+          </button>
+        </div>
+
+        <!-- formArrayName + [formGroupName]="i" connect each row to items.at(i) -->
+        <div formArrayName="items" class="lines">
+          @for (line of items.controls; track line; let i = $index) {
+            <div class="line-row" [formGroupName]="i">
+              <span class="line-number">{{ i + 1 }}.</span>
+
+              <app-medication-autocomplete class="medication-cell" [control]="line.controls.medication" />
+
+              <mat-form-field appearance="outline" class="quantity-cell">
+                <mat-label>{{ 'PURCHASE_ORDERS.FORM.QUANTITY' | translate }}</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  formControlName="orderedQuantity"
+                  [min]="limits.quantityMin"
+                  [max]="limits.quantityMax"
+                  step="1"
+                />
+                <mat-error><app-fit-field-error [control]="line.controls.orderedQuantity" /></mat-error>
+              </mat-form-field>
+
+              <!-- the last line cannot be removed: an order needs at least one -->
+              <button
+                mat-icon-button
+                type="button"
+                class="remove-button"
+                (click)="removeLine(i)"
+                [disabled]="items.length === 1"
+                [matTooltip]="'PURCHASE_ORDERS.FORM.REMOVE_LINE' | translate"
+                [attr.aria-label]="'PURCHASE_ORDERS.FORM.REMOVE_LINE' | translate"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- errors of the whole array (validators on the FormArray, not on one control) -->
+        @if (items.hasError('duplicateMedication')) {
+          <p class="array-error">{{ 'PURCHASE_ORDERS.FORM.DUPLICATE_MEDICATION' | translate }}</p>
+        }
+        @if (items.hasError('required') && items.touched) {
+          <p class="array-error">{{ 'PURCHASE_ORDERS.FORM.AT_LEAST_ONE_LINE' | translate }}</p>
+        }
+
+        <p class="form-note">
+          <mat-icon>info</mat-icon>
+          {{ 'PURCHASE_ORDERS.UNIT_NOTE' | translate }}
+        </p>
+      </section>
+
+      @if (!isEditMode) {
+        <p class="form-note">
+          <mat-icon>edit_note</mat-icon>
+          {{ 'PURCHASE_ORDERS.FORM.DRAFT_NOTE' | translate }}
+        </p>
+      }
+
+      <div class="form-actions">
+        <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <!-- not disabled when the form is invalid: a click shows what is missing (onSubmit marks all fields) -->
+        <button mat-flat-button color="primary" type="submit" [disabled]="isLoading">
+          @if (isSaving) {
+            <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+          }
+          {{ 'PURCHASE_ORDERS.FORM.SAVE_DRAFT' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

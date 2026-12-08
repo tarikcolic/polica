@@ -29,6 +29,11 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     // Polica (#11): table AppSettings, exactly one row (Id = 1), seeded in Configurations/Settings.
     public DbSet<AppSettingsEntity> AppSettings => Set<AppSettingsEntity>();
 
+    // Polica (#12): tables PurchaseOrders and PurchaseOrderItems. Mapping in Configurations/PurchaseOrders; the number
+    // sequence is declared in DatabaseConfiguration.OnModelCreating.
+    public DbSet<PurchaseOrderEntity> PurchaseOrders => Set<PurchaseOrderEntity>();
+    public DbSet<PurchaseOrderItemEntity> PurchaseOrderItems => Set<PurchaseOrderItemEntity>();
+
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
     {
