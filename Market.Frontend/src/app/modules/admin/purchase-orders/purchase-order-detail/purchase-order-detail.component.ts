@@ -30,7 +30,8 @@ type OrderAction = 'SEND' | 'CANCEL';
  *   Cancel → Draft, or Sent             (confirm modal with a red button, then POST .../cancel)
  * and only for a manager (the administrator reads the whole chain but changes nothing). Hiding a button is only
  * comfort: the API checks the same rules and answers 403 / 409, which this page shows as a snackbar.
- * In #13 a "Receive goods" action for Sent / PartiallyReceived orders is added here.
+ * Polica (#13): "Zaprimi robu" → the goods receipt page, for a manager or pharmacist, while the order is Sent or
+ * PartiallyReceived; the lines show what is still to come, and a second table lists the receipts.
  */
 @Component({
   selector: 'app-purchase-order-detail',
@@ -47,14 +48,19 @@ export class PurchaseOrderDetailComponent extends BaseComponent implements OnIni
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** From the decoded JWT; only a manager sees the action buttons. */
-  readonly isManager = inject(CurrentUserService).isManager;
+  /** From the decoded JWT; only a manager sees the status buttons, a manager or pharmacist the receive button. */
+  private readonly currentUser = inject(CurrentUserService);
+  readonly isManager = this.currentUser.isManager;
+  readonly isPharmacist = this.currentUser.isEmployee;
 
   protected readonly statusLook = statusLook;
   protected readonly dateTimeFormat = APP_DATE_TIME_FORMAT;
 
   /** Columns of the lines table. */
-  readonly displayedColumns = ['medication', 'atcCode', 'orderedQuantity', 'receivedQuantity'];
+  readonly displayedColumns = ['medication', 'atcCode', 'orderedQuantity', 'receivedQuantity', 'remainingQuantity'];
+
+  /** Polica (#13): columns of the receipts table. */
+  readonly receiptColumns = ['receivedAt', 'deliveryNote', 'medication', 'lot', 'expiryDate', 'quantity', 'unitCost', 'receivedBy'];
 
   orderId!: number;
 
@@ -76,6 +82,23 @@ export class PurchaseOrderDetailComponent extends BaseComponent implements OnIni
   get canCancel(): boolean {
     const status = this.order?.status;
     return this.isManager() && (status === PurchaseOrderStatus.Draft || status === PurchaseOrderStatus.Sent);
+  }
+
+  /**
+   * Polica (#13): Sent or PartiallyReceived → a manager or pharmacist of the pharmacy may receive goods (the API
+   * also checks that it is their own pharmacy).
+   */
+  get canReceive(): boolean {
+    const status = this.order?.status;
+    return (
+      (this.isManager() || this.isPharmacist()) &&
+      (status === PurchaseOrderStatus.Sent || status === PurchaseOrderStatus.PartiallyReceived)
+    );
+  }
+
+  /** Polica (#13): total packs still to come, for the summary under the lines. */
+  get totalRemaining(): number {
+    return this.order?.items.reduce((sum, item) => sum + item.orderedQuantity - item.receivedQuantity, 0) ?? 0;
   }
 
   /** Total ordered packs over all lines, for the summary under the table. */

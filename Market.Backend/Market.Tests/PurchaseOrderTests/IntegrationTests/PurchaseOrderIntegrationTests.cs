@@ -213,14 +213,24 @@ public class PurchaseOrderIntegrationTests(CustomWebApplicationFactory<Program> 
     }
 
     [Fact]
-    public async Task Pharmacist_GetsForbidden()
+    public async Task Pharmacist_ReadsOwnPharmacyOrders_ButCannotCreate()
     {
+        var manager = await ManagerAsync(); // AP-01, like the seeded pharmacist
         var pharmacist = await factory.GetAuthenticatedClientAsync(
             CustomWebApplicationFactory<Program>.EmployeeEmail,
             CustomWebApplicationFactory<Program>.EmployeePassword);
+        var (supplierId, m) = await PickSupplierAndMedicationsAsync(manager, medicationCount: 1);
+        var id = await CreateDraftAsync(manager, supplierId, (m[0], 1));
 
-        // Pharmacists get read access in #13 (goods receipt); in #12 the policy is "AdminOrManager".
-        Assert.Equal(HttpStatusCode.Forbidden, (await pharmacist.GetAsync(Url)).StatusCode);
+        // Polica (#13): the pharmacist reads the orders of their own pharmacy (to receive goods against them)...
+        Assert.Equal(HttpStatusCode.OK, (await pharmacist.GetAsync($"{Url}/{id}")).StatusCode);
+        var list = await pharmacist.GetFromJsonAsync<PageResultDto<ListPurchaseOrdersQueryDto>>($"{Url}?paging.pageSize=1000");
+        Assert.Contains(list!.Items, x => x.Id == id);
+
+        // ...but creating, editing, sending and cancelling stay with the manager ("Manager" policy).
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await pharmacist.PostAsJsonAsync(Url, OrderBody(supplierId, NextWeek, null, (m[0], 1)))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await pharmacist.PostAsync($"{Url}/{id}/send", null)).StatusCode);
     }
 
     // === Deferred rule from #9 ===

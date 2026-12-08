@@ -125,6 +125,13 @@ public sealed class MarketExceptionHandler(
                 message = ex.Message;
                 break;
 
+            // Polica (#13): DbUpdateConcurrencyException derives from DbUpdateException, so it must come first.
+            // A RowVersion check failed: someone else changed the same row (e.g. received the same order) meanwhile.
+            case DbUpdateConcurrencyException:
+                code = "database.concurrency";
+                message = "Podatke je u međuvremenu promijenio drugi korisnik. Osvježite stranicu i pokušajte ponovo.";
+                break;
+
             case DbUpdateException:
                 // Never send SQL details to the client (they are logged, and shown in Details only in Development).
                 code = "database.error";

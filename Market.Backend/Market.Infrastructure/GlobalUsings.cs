@@ -13,4 +13,6 @@ global using Market.Domain.Entities.Medications;
 global using Market.Domain.Entities.Settings;
 // Polica (#12): PurchaseOrderEntity and PurchaseOrderItemEntity for their DbSets and configurations
 global using Market.Domain.Entities.PurchaseOrders;
+// Polica (#13): Batch, StockItem and StockMovement for their DbSets and configurations
+global using Market.Domain.Entities.Stock;
 global using Microsoft.AspNetCore.Identity;

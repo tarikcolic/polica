@@ -25,4 +25,11 @@ public static class PolicyNames
     /// manager's own pharmacy.
     /// </summary>
     public const string Manager = "Manager";
+
+    /// <summary>
+    /// Polica (#13): a pharmacy employee, manager OR pharmacist (claim <c>is_manager</c> or <c>is_employee</c> = "true").
+    /// For work done inside a pharmacy, e.g. receiving goods. The administrator (no pharmacy) gets 403; the handlers
+    /// then check that the record belongs to the user's own pharmacy.
+    /// </summary>
+    public const string PharmacyStaff = "PharmacyStaff";
 }

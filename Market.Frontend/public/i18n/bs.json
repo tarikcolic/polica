@@ -464,6 +464,42 @@
       "NOT_DRAFT": "Narudžba {{number}} više nije nacrt i ne može se mijenjati."
     }
   },
+  "GOODS_RECEIPT": {
+    "ACTION": "Zaprimi robu",
+    "TITLE": "Prijem robe",
+    "DELIVERY": "Otpremnica",
+    "DELIVERY_NOTE": "Broj otpremnice",
+    "DELIVERY_NOTE_HINT": "Broj sa otpremnice dobavljača, npr. OTP-2026-778",
+    "MIN_SHELF_LIFE_NOTE": "Serija mora imati još najmanje {{days}} dana roka trajanja (Postavke).",
+    "ROWS": "Serije",
+    "ADD_ROW": "Dodaj seriju",
+    "REMOVE_ROW": "Ukloni seriju",
+    "LINE": "Stavka narudžbe",
+    "LINE_HINT": "Naručeno {{ordered}}, preostalo {{remaining}}",
+    "LOT_NUMBER": "Serija (lot)",
+    "MANUFACTURE_DATE": "Datum proizvodnje",
+    "EXPIRY_DATE": "Rok trajanja",
+    "UNIT_COST": "Nabavna cijena",
+    "MANUFACTURE_IN_FUTURE": "Datum proizvodnje ne može biti u budućnosti.",
+    "EXPIRY_NOT_AFTER_MANUFACTURE": "Rok trajanja mora biti nakon datuma proizvodnje.",
+    "SHELF_LIFE_TOO_SHORT": "Rok je prekratak: potrebno najmanje {{days}} dana (najranije {{earliest}}).",
+    "OVER_DELIVERY": "Količina je veća od preostale za: {{names}}.",
+    "DUPLICATE_LOT": "Ista serija je upisana dvaput za istu stavku; spojite količine u jedan red.",
+    "AT_LEAST_ONE_ROW": "Prijem mora imati bar jednu seriju.",
+    "ALL_OR_NOTHING": "Prijem se čuva u cijelosti: ako jedan red nije ispravan, ništa se ne zaprima.",
+    "SUBMIT": "Zaprimi",
+    "REMAINING": "Preostalo",
+    "RECEIPTS": "Prijemi robe",
+    "RECEIVED_AT": "Zaprimljeno",
+    "RECEIVED_BY": "Zaprimio/la",
+    "SUCCESS": "Roba za narudžbu {{number}} je zaprimljena.",
+    "NOT_OPEN": "Na narudžbu {{number}} se roba ne može zaprimiti: nije poslana ili je već zaprimljena.",
+    "CONFIRM": {
+      "TITLE": "Zaprimiti robu?",
+      "MESSAGE": "Za narudžbu {{number}} se zaprima {{rows}} serija/e, ukupno {{packs}} pakovanja. Zaliha apoteke se odmah povećava.",
+      "CONFIRM": "Zaprimi"
+    }
+  },
   "UI_KIT": {
     "TITLE": "UI komponente",
     "SUBTITLE": "Regionalni formati i zajedničke komponente koje koriste svi ekrani. Stranica je samo za administratora.",

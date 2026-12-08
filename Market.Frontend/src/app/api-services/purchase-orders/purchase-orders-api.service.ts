@@ -9,14 +9,15 @@ import {
   ListPurchaseOrdersRequest,
   ListPurchaseOrdersResponse,
   PurchaseOrderUpsertCommand,
+  ReceiveGoodsCommand,
 } from './purchase-orders-api.model';
 
 /**
  * Polica (#12): thin HTTP client for PurchaseOrdersController (one method per endpoint, no state, no UI logic; see
  * api-services/readme.md).
  *
- * list/getById work for the administrator (whole chain) and a manager (own pharmacy); create/update/send/cancel need
- * the manager of the order's pharmacy. Anyone else gets 403, and errorLoggingInterceptor shows that message by itself.
+ * list/getById work for every role (administrator: whole chain; manager and, since #13, pharmacist: own pharmacy);
+ * create/update/send/cancel need the manager of the order's pharmacy; receive (#13) a manager or pharmacist. Anyone else gets 403, and errorLoggingInterceptor shows that message by itself.
  * A forbidden status transition (e.g. editing a sent order) comes back as 409 with the reason in ErrorDto.message.
  */
 @Injectable({
@@ -56,5 +57,14 @@ export class PurchaseOrdersApiService {
   /** POST /api/purchase-orders/{id}/cancel → 204 (no body): from Draft, or from Sent while nothing was received. */
   cancel(id: number): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${id}/cancel`, null);
+  }
+
+  /**
+   * Polica (#13): POST /api/purchase-orders/{id}/receipts → 204. A goods receipt (one delivery note, batch rows).
+   * 400 with field errors such as "rows[1].expiryDate"; 409 when the order is not open or someone received it at the
+   * same moment. Nothing is saved unless every row is accepted.
+   */
+  receive(id: number, payload: ReceiveGoodsCommand): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/receipts`, payload);
   }
 }

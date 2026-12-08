@@ -33,6 +33,36 @@ public sealed class GetPurchaseOrderByIdQueryDto
 
     /// <summary>The lines, in the order they were added.</summary>
     public required List<GetPurchaseOrderByIdQueryItemDto> Items { get; init; }
+
+    /// <summary>
+    /// Polica (#13): the goods receipt rows of this order, newest first; empty until something arrives. Filled by the
+    /// handler with a second query (set, not init, for that reason).
+    /// </summary>
+    public List<GetPurchaseOrderByIdQueryReceiptDto> Receipts { get; set; } = [];
+}
+
+/// <summary>
+/// Polica (#13): one goods receipt row shown on the order's detail page: which lot arrived, when, how much, at what
+/// price and who received it.
+/// </summary>
+public sealed class GetPurchaseOrderByIdQueryReceiptDto
+{
+    public required int Id { get; init; }
+
+    /// <summary>UTC.</summary>
+    public required DateTime ReceivedAt { get; init; }
+
+    public required string DeliveryNoteNumber { get; init; }
+    public required string MedicationName { get; init; }
+    public required string MedicationStrength { get; init; }
+    public required string LotNumber { get; init; }
+    public required DateOnly ExpiryDate { get; init; }
+    public required int Quantity { get; init; }
+
+    /// <summary>KM per pack.</summary>
+    public required decimal UnitCost { get; init; }
+
+    public required string ReceivedByName { get; init; }
 }
 
 /// <summary>

@@ -1,0 +1,127 @@
+// Polica (#13): goods receipt page, built from the shared page mixins (../../_admin-page.scss) like the order form.
+// New: a batch row with six fields in a grid.
+@use '../../admin-page';
+
+.goods-receipt-page {
+  @include admin-page.container(1100px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.order-number {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  font-weight: 500;
+}
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.delivery-note-field {
+  width: 320px;
+  max-width: 100%;
+}
+
+// number | the six fields | remove
+.receipt-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding-top: 12px;
+  border-bottom: 1px solid admin-page.$border-color;
+}
+
+// line (wide), lot, then dates, quantity and cost; wraps to fewer columns on narrower screens
+.row-fields {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(150px, 1fr));
+  gap: 4px 12px;
+}
+
+.row-number {
+  padding-top: 18px;
+  color: admin-page.$text-secondary;
+  text-align: right;
+}
+
+// lot number shown in uppercase while typing (it is stored that way), in a fixed-width font
+.row-fields .lot-input {
+  text-transform: uppercase;
+  font-family: 'Roboto Mono', Consolas, monospace;
+}
+
+.remove-button {
+  margin-top: 8px;
+  color: #c62828;
+
+  &:disabled {
+    color: rgba(0, 0, 0, 0.26);
+  }
+}
+
+.array-error {
+  margin: 12px 0 0;
+  color: #c62828;
+  font-size: 13px;
+}
+
+.form-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: admin-page.$text-secondary;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+}
+
+.page-loading {
+  @include admin-page.state;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@media (max-width: 800px) {
+  .row-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .line-field {
+    grid-column: 1 / -1;
+  }
+}

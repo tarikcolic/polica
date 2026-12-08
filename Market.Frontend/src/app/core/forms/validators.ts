@@ -156,14 +156,22 @@ export class AppValidators {
  *          [errorStateMatcher]="dateRangeMatcher" />
  */
 export class CrossFieldErrorStateMatcher implements ErrorStateMatcher {
-  constructor(private readonly groupErrorKey: string) {}
+  /**
+   * Polica (#13): one or MORE group error keys (rest parameter), e.g. the expiry date of a goods receipt row is in
+   * error for 'expiryNotAfterManufacture' and for 'shelfLifeTooShort'. Existing calls with one key work unchanged.
+   */
+  private readonly groupErrorKeys: string[];
+
+  constructor(...groupErrorKeys: string[]) {
+    this.groupErrorKeys = groupErrorKeys;
+  }
 
   isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {
     if (!control) {
       return false;
     }
     const shown = control.touched || !!form?.submitted;
-    const groupError = !!control.parent?.hasError(this.groupErrorKey);
+    const groupError = this.groupErrorKeys.some((key) => !!control.parent?.hasError(key));
     return shown && (control.invalid || groupError);
   }
 }

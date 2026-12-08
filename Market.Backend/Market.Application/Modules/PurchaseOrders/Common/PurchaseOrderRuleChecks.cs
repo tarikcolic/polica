@@ -31,6 +31,22 @@ public static class PurchaseOrderRuleChecks
     }
 
     /// <summary>
+    /// Polica (#13): the PharmacyId of a pharmacy EMPLOYEE (manager or pharmacist), read from the database for this
+    /// request. Used where issue #13 says "user belongs to the PO's pharmacy" (goods receipt): both roles work in the
+    /// pharmacy, the administrator does not (no pharmacy).
+    /// </summary>
+    /// <exception cref="MarketForbiddenException">The administrator, or a user without a pharmacy.</exception>
+    public static async Task<int> GetPharmacyStaffPharmacyIdAsync(this IAppCurrentUser currentUser, CancellationToken ct)
+    {
+        // Defense in depth: the endpoint has the "PharmacyStaff" policy.
+        if (!currentUser.IsManager && !currentUser.IsEmployee)
+            throw new MarketForbiddenException("Robu zaprimaju zaposleni apoteke (voditelj ili farmaceut).");
+
+        return await currentUser.GetPharmacyIdAsync(ct)
+            ?? throw new MarketForbiddenException("Niste dodijeljeni nijednoj apoteci.");
+    }
+
+    /// <summary>
     /// Loads an order WITH its lines and TRACKED (the handler changes it and saves), after checking that it belongs to
     /// <paramref name="pharmacyId"/>.
     /// </summary>

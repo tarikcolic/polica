@@ -34,6 +34,13 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<PurchaseOrderEntity> PurchaseOrders => Set<PurchaseOrderEntity>();
     public DbSet<PurchaseOrderItemEntity> PurchaseOrderItems => Set<PurchaseOrderItemEntity>();
 
+    // Polica (#13): goods receipts and the stock model (batches, stock per pharmacy and batch, the stock log).
+    // Mapping in Configurations/PurchaseOrders and Configurations/Stock.
+    public DbSet<GoodsReceiptItemEntity> GoodsReceiptItems => Set<GoodsReceiptItemEntity>();
+    public DbSet<BatchEntity> Batches => Set<BatchEntity>();
+    public DbSet<StockItemEntity> StockItems => Set<StockItemEntity>();
+    public DbSet<StockMovementEntity> StockMovements => Set<StockMovementEntity>();
+
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
     {
