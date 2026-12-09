@@ -48,6 +48,10 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
         builder.UseSetting("Jwt:Key", TestJwtKey);
         builder.UseSetting("Frontend:BaseUrl", FrontendBaseUrl);
 
+        // Polica (#16): the expiry alert job must not run by itself in the tests (it would add alerts to the shared
+        // InMemory database at random moments). The tests trigger a run through POST api/expiry-alerts/run instead.
+        builder.UseSetting("ExpiryAlertJob:Enabled", "false");
+
         // ConfigureTestServices runs after Program.cs registrations, so it replaces LoggingEmailSender.
         builder.ConfigureTestServices(services =>
         {

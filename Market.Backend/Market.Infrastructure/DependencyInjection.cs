@@ -1,4 +1,5 @@
 ﻿using Market.Application.Abstractions;
+using Market.Infrastructure.BackgroundJobs;
 using Market.Infrastructure.Common;
 using Market.Infrastructure.Database;
 using Market.Infrastructure.Email;
@@ -74,6 +75,15 @@ public static class DependencyInjection
             new AppTimeProvider(sp.GetRequiredService<IOptions<RegionalOptions>>().Value.TimeZoneId));
 
         AddEmail(services, configuration, env);
+
+        // Polica (#16): the expiry alert job ("ExpiryAlertJob" section: Enabled, Interval). ValidateOnStart stops the API
+        // at startup with a clear message for an interval that is not positive (PeriodicTimer would throw later).
+        // AddHostedService registers ExpiryAlertJob as a singleton that the host starts and stops with the application.
+        services.AddOptions<ExpiryAlertJobOptions>()
+            .Bind(configuration.GetSection(ExpiryAlertJobOptions.SectionName))
+            .Validate(o => o.Interval > TimeSpan.Zero, "ExpiryAlertJob:Interval mora biti veći od 0 (npr. \"01:00:00\").")
+            .ValidateOnStart();
+        services.AddHostedService<ExpiryAlertJob>();
 
         return services;
     }

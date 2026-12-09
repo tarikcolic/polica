@@ -74,6 +74,14 @@ $sidebar-width: 280px;
         color: #ffffff;
         font-size: 20px;
         font-weight: 600;
+
+        // Polica (#16): the expiry alerts bell, pushed to the right end of the brand row (margin-left: auto in a flex
+        // row takes all free space), white like the brand text; the red count comes from matBadge.
+        .alerts-bell {
+          margin-left: auto;
+          color: #ffffff;
+          background: rgba(255, 255, 255, 0.15);
+        }
       }
 
       // User Info

@@ -46,6 +46,9 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<DispenseEntity> Dispenses => Set<DispenseEntity>();
     public DbSet<DispenseItemEntity> DispenseItems => Set<DispenseItemEntity>();
 
+    // Polica (#16): table ExpiryAlerts, filled by the expiry alert job. Mapping in Configurations/Stock.
+    public DbSet<ExpiryAlertEntity> ExpiryAlerts => Set<ExpiryAlertEntity>();
+
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
     {

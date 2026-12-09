@@ -135,6 +135,17 @@ const routes: Routes = [
           import('./dispenses/dispenses-module').then(m => m.DispensesModule),
       },
 
+      // EXPIRY ALERTS (#16) – every role: a manager or pharmacist sees and acknowledges their own pharmacy's alerts, the
+      // administrator reads the whole chain and can run the job on demand. The API checks the roles itself
+      // (ExpiryAlertsController and its handlers).
+      {
+        path: 'expiry-alerts',
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true }),
+        loadChildren: () =>
+          import('./expiry-alerts/expiry-alerts-module').then(m => m.ExpiryAlertsModule),
+      },
+
       // MY PROFILE – every role (page declared in AccountModule)
       {
         path: 'profile',
