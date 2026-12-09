@@ -97,6 +97,47 @@ export interface ListLowStockQueryDto {
 /** Paged response of GET /api/stock/low-stock. */
 export type ListLowStockResponse = PageResult<ListLowStockQueryDto>;
 
+// === TRANSFER SUGGESTIONS (#17: manager of the source pharmacy or administrator) ===
+
+/**
+ * Response of GET /api/stock/{id}/transfer-suggestions. Corresponds to: GetTransferSuggestionsQueryDto.cs
+ * The header fields describe the SOURCE batch; suggestions = the other active pharmacies that sold its medication in
+ * the last lookbackDays days, highest consumption first, at most 5. Empty = no demand elsewhere.
+ */
+export interface GetTransferSuggestionsQueryDto {
+  stockItemId: number;
+  /** the source pharmacy (where the batch is now) */
+  pharmacyId: number;
+  /** "AP-01 Apoteka Centar" */
+  pharmacyName: string;
+  medicationId: number;
+  medicationName: string;
+  medicationStrength: string;
+  lotNumber: string;
+  /** calendar day "yyyy-MM-dd" */
+  expiryDate: string;
+  /** days until expiry today: 0 = today, negative = expired (a transfer needs more than 0) */
+  daysUntilExpiry: number;
+  /** packs of this batch on the source shelf now (the default quantity to move) */
+  quantity: number;
+  /** TransferSuggestionLookbackDays from Settings, e.g. 30 */
+  lookbackDays: number;
+  suggestions: GetTransferSuggestionsQueryItemDto[];
+}
+
+/** One suggested destination. Corresponds to: GetTransferSuggestionsQueryItemDto (GetTransferSuggestionsQueryDto.cs) */
+export interface GetTransferSuggestionsQueryItemDto {
+  pharmacyId: number;
+  /** "AP-03 Apoteka Ilidža" */
+  pharmacyName: string;
+  /** packs of this medication it dispensed in the last lookbackDays days */
+  consumption: number;
+  /** usable packs (not expired, not recalled) of this medication it holds now */
+  currentStock: number;
+  /** packs it is expected to sell before the batch expires: consumption / lookbackDays * daysUntilExpiry, rounded down */
+  estimatedSellThrough: number;
+}
+
 // === COMMANDS (WRITE: manager or pharmacist of the pharmacy) ===
 
 /** Body of PUT /api/stock/{id}/shelf-location. Corresponds to: UpdateShelfLocationCommand.cs */

@@ -1,0 +1,108 @@
+// Polica (#17): transfer suggestion panel. No card of its own, so it fits both in a dialog (alert row, #16) and in a
+// stepper step (#18). Colours from the shared page variables (../../../_admin-page.scss).
+@use '../../../admin-page';
+
+.suggestions-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// the source batch above the table
+.source-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.source-name {
+  font-weight: 600;
+  color: admin-page.$text-primary;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+  font-size: 13px;
+}
+
+.mono {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  color: admin-page.$primary-dark;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  button {
+    margin-left: auto;
+  }
+}
+
+// expired batch: amber, not red; it is not an error of the page, just the reason a transfer is not possible
+.warning-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff8e1;
+  color: #8a5a00;
+
+  .write-off-link {
+    margin-left: auto;
+  }
+}
+
+.suggestions-table {
+  width: 100%;
+  border: 1px solid admin-page.$border-color;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.name-cell {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+}
+
+.number-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.estimate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// the mark of issue #17: this pharmacy is expected to sell all packs being moved before they expire
+.covers-icon {
+  color: #2e7d32;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+
+  &.small {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    vertical-align: text-bottom;
+  }
+}
+
+.covers-row td {
+  background: #f1f8e9;
+}
+
+.legend {
+  margin: 0;
+  font-size: 12px;
+  color: admin-page.$text-secondary;
+}
+
+// the wrapper carries the tooltip of the disabled button (a disabled button gets no mouse events)
+.write-off-link {
+  display: inline-block;
+}

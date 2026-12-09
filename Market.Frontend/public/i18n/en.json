@@ -661,11 +661,28 @@
     "ACKNOWLEDGE": "Acknowledge",
     "ACKNOWLEDGED_BY": "Acknowledged by {{name}}",
     "ACKNOWLEDGED": "The alert for batch {{lot}} was acknowledged.",
+    "TRANSFER_SUGGESTIONS": "Transfer suggestion",
     "RESOLUTION": {
       "SOLD_OUT": "Sold out",
       "TRANSFERRED": "Transferred",
       "WRITTEN_OFF": "Written off"
     }
+  },
+  "TRANSFER_SUGGESTIONS": {
+    "TITLE": "Transfer destination suggestion",
+    "INTRO": "Pharmacies that sell this medication fastest, and how many packs they could sell before the batch expires.",
+    "TO_MOVE": "moving {{quantity}} of {{available}} packs",
+    "PHARMACY": "Pharmacy",
+    "CONSUMPTION": "Consumption ({{days}} days)",
+    "CURRENT_STOCK": "Current stock",
+    "ESTIMATE": "Estimated sales before expiry",
+    "COVERS_TOOLTIP": "Can sell all {{quantity}} packs before expiry",
+    "LEGEND": "= the estimate is at least {{quantity}} packs (the quantity to move). Estimate = consumption ÷ {{days}} days × days until expiry, rounded down. At most 5 pharmacies are shown.",
+    "EMPTY_TITLE": "No demand in other pharmacies",
+    "EMPTY_MESSAGE": "No other active pharmacy dispensed this medication in the consumption period. If the batch cannot be sold before it expires, propose a write-off.",
+    "EXPIRED": "The batch has expired, so it cannot be transferred. Propose a write-off.",
+    "PROPOSE_WRITE_OFF": "Propose write-off",
+    "WRITE_OFF_SOON": "Batch write-off is not available yet (it comes in the next step)."
   },
   "UI_KIT": {
     "TITLE": "UI kit",
