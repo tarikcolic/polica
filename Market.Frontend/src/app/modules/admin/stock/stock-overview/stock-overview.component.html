@@ -1,0 +1,43 @@
+<!-- Polica (#14): stock overview page = header + two tabs (logic in stock-overview.component.ts) -->
+<div class="stock-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>inventory_2</mat-icon></div>
+      <div>
+        <h1>{{ 'STOCK.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ (isAdmin() ? 'STOCK.SUBTITLE_ADMIN' : 'STOCK.SUBTITLE') | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- [selectedIndex] comes from the URL; a click goes to the URL first (onTabChange) and comes back from there.
+       animationDuration 0: the lists are big, a sliding animation only delays them. -->
+  <mat-tab-group
+    [selectedIndex]="selectedTab"
+    (selectedIndexChange)="onTabChange($event)"
+    animationDuration="0ms"
+    mat-stretch-tabs="false"
+    class="stock-tabs"
+  >
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">inventory</mat-icon>
+        {{ 'STOCK.TAB_BATCHES' | translate }}
+      </ng-template>
+      <!-- matTabContent: created only while this tab is shown -->
+      <ng-template matTabContent>
+        <div class="tab-body"><app-stock-batches /></div>
+      </ng-template>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">production_quantity_limits</mat-icon>
+        {{ 'STOCK.TAB_LOW_STOCK' | translate }}
+      </ng-template>
+      <ng-template matTabContent>
+        <div class="tab-body"><app-low-stock /></div>
+      </ng-template>
+    </mat-tab>
+  </mat-tab-group>
+</div>

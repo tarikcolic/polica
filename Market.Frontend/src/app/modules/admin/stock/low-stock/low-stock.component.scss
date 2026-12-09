@@ -1,0 +1,92 @@
+// Polica (#14): the low stock tab, built from the shared page mixins (../../_admin-page.scss).
+@use '../../admin-page';
+
+.filters-card {
+  @include admin-page.card;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  flex: 1 1 260px;
+}
+
+.filter-field {
+  width: 240px;
+}
+
+// the rule of the list in one line, under the filters
+.rule-hint {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: admin-page.$text-secondary;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  button {
+    margin-left: auto;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  margin-bottom: 16px;
+}
+
+.name-cell {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+}
+
+.mono-cell {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  white-space: nowrap;
+  color: admin-page.$primary-dark;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+  font-size: 13px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.number-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+// not a single usable pack: the most urgent case
+.none {
+  color: #b71c1c;
+  font-weight: 600;
+}
+
+.shortage-cell {
+  font-weight: 600;
+  color: #9a3d00;
+}
+
+@media (max-width: 600px) {
+  .filter-field {
+    width: 100%;
+  }
+}

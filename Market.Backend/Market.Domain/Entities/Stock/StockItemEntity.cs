@@ -45,7 +45,10 @@ public class StockItemEntity : BaseEntity
     /// </summary>
     public decimal AverageUnitCost { get; private set; }
 
-    /// <summary>Optional place in the pharmacy, e.g. "Regal B3". Not set by the goods receipt (not part of its input).</summary>
+    /// <summary>
+    /// Optional place in the pharmacy, e.g. "Regal B3". Not set by the goods receipt (not part of its input); set
+    /// afterwards from the stock overview (#14) with <see cref="SetShelfLocation"/>.
+    /// </summary>
     public string? ShelfLocation { get; private set; }
 
     /// <summary>
@@ -84,6 +87,29 @@ public class StockItemEntity : BaseEntity
 
         AverageUnitCost = StockCost.WeightedAverage(Quantity, AverageUnitCost, quantity, unitCost);
         Quantity += quantity;
+    }
+
+    /// <summary>
+    /// Polica (#14): sets or clears where the packs are kept, e.g. "Regal B3" (the "Uredi lokaciju" dialog of the stock
+    /// overview). Trimmed; null, empty or only spaces clears it (stored as NULL, shown as "—").
+    /// </summary>
+    /// <remarks>
+    /// Only the location changes: quantity and cost are untouched, so no StockMovement is written (a movement records a
+    /// change in packs). The UPDATE still changes <see cref="RowVersion"/>, so if a dispense (#15) changed this row
+    /// between loading and saving, EF answers with a concurrency conflict (409) instead of overwriting it.
+    /// The validator (UpdateShelfLocationCommandValidator) gives the readable 400 for a too long text first; the check
+    /// here is the entity's own last guard.
+    /// </remarks>
+    /// <exception cref="MarketDomainException">Longer than <see cref="Constraints.ShelfLocationMaxLength"/>.</exception>
+    public void SetShelfLocation(string? shelfLocation)
+    {
+        var trimmed = shelfLocation?.Trim();
+
+        if (trimmed is { Length: > Constraints.ShelfLocationMaxLength })
+            throw new MarketDomainException(
+                $"Lokacija na polici može imati najviše {Constraints.ShelfLocationMaxLength} znakova.");
+
+        ShelfLocation = string.IsNullOrEmpty(trimmed) ? null : trimmed;
     }
 
     /// <summary>Limits shared by the EF configuration and the validators.</summary>

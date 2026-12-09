@@ -109,6 +109,19 @@
 
       <mat-divider></mat-divider>
 
+      <!-- STOCK SECTION (#14) – every role: own pharmacy for a manager or pharmacist, the whole chain for the
+           administrator (the API scopes the data) -->
+      <div class="nav-section-title">
+        {{ 'ADMIN_PANEL.MENU.STOCK_SECTION' | translate }}
+      </div>
+
+      <a mat-list-item routerLink="/admin/stock" routerLinkActive="active">
+        <mat-icon matListItemIcon>inventory_2</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.STOCK' | translate }}</span>
+      </a>
+
+      <mat-divider></mat-divider>
+
       <!-- PROCUREMENT SECTION (#12) – every role: the administrator reads all orders, a manager orders for their
            pharmacy, and (#13) a pharmacist receives goods against its orders -->
       <div class="nav-section-title">
