@@ -91,6 +91,8 @@
       "SUPPLIERS": "Suppliers",
       "CATALOG": "CATALOG",
       "MEDICATIONS": "Medications",
+      "STOCK_SECTION": "STOCK",
+      "STOCK": "Stock overview",
       "PROCUREMENT": "PROCUREMENT",
       "PURCHASE_ORDERS": "Purchase orders",
       "CODE_LISTS": "CODE LISTS",
@@ -498,6 +500,64 @@
       "TITLE": "Receive the goods?",
       "MESSAGE": "{{rows}} batch row(s), {{packs}} packs in total, are received for order {{number}}. The pharmacy's stock increases immediately.",
       "CONFIRM": "Receive"
+    }
+  },
+  "STOCK": {
+    "TITLE": "Stock overview",
+    "SUBTITLE": "Every batch on the shelves of your pharmacy, with the days left until expiry.",
+    "SUBTITLE_ADMIN": "Batches in all pharmacies of the chain (read-only).",
+    "TAB_BATCHES": "Batches",
+    "TAB_LOW_STOCK": "Low stock",
+    "SEARCH": "Search",
+    "SEARCH_HINT": "Medication name, start of the ATC code or lot number",
+    "CLEAR_SEARCH": "Clear search",
+    "EXPIRY_TO": "Expires by",
+    "ALERT_LEVEL": "Alert level",
+    "ALL_LEVELS": "All levels",
+    "PHARMACY": "Pharmacy",
+    "ALL_PHARMACIES": "All pharmacies",
+    "INCLUDE_ZERO": "Show empty stock too",
+    "LEVEL": {
+      "NONE": "No alert",
+      "FIRST": "First alert threshold",
+      "SECOND": "Second alert threshold",
+      "EXPIRED": "Expired"
+    },
+    "LEVEL_OPTION": {
+      "FIRST": "First threshold ({{afterSecond}}–{{first}} days)",
+      "SECOND": "Second threshold (1–{{second}} days)",
+      "EXPIRED": "Expired (0 days or less)"
+    },
+    "NO_RESULTS_MESSAGE": "No batch matches the selected filters.",
+    "EMPTY_TITLE": "No stock yet",
+    "EMPTY_MESSAGE": "Batches appear here after goods are received against a purchase order.",
+    "MEDICATION": "Medication",
+    "ATC_CODE": "ATC",
+    "LOT_NUMBER": "Lot",
+    "EXPIRY_DATE": "Expiry date",
+    "DAYS_LEFT_HEADER": "Until expiry",
+    "DAYS_LEFT": "{{days}} d",
+    "EXPIRES_TODAY": "Expires today",
+    "EXPIRED": "Expired",
+    "QUANTITY": "Quantity",
+    "AVERAGE_COST": "Avg. purchase cost",
+    "VALUE": "Value",
+    "SHELF_LOCATION": "Shelf location",
+    "EDIT_SHELF_LOCATION": "Edit location",
+    "SHELF_DIALOG": {
+      "TITLE": "Shelf location",
+      "HINT": "E.g. Shelf B3. An empty field clears the location.",
+      "SAVED": "The location of lot {{lot}} was saved."
+    },
+    "LOW_STOCK": {
+      "SEARCH": "Search medication",
+      "HINT": "Only batches that have not expired and are not recalled are counted. Quantities are in packs.",
+      "NO_RESULTS_MESSAGE": "No low-stock medication matches the search.",
+      "EMPTY_TITLE": "No medication is below its minimum",
+      "EMPTY_MESSAGE": "All stock is above the minimum quantities from the medication catalog.",
+      "AVAILABLE": "Available",
+      "MINIMUM": "Minimum",
+      "SHORTAGE": "Missing"
     }
   },
   "UI_KIT": {

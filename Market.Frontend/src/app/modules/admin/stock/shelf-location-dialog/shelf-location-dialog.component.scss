@@ -1,0 +1,15 @@
+// Polica (#14): the same dialog layout as the code list dialogs (#6, ../../code-lists/_code-list-page.scss), plus the
+// line that names the edited row.
+@use '../../admin-page';
+@use '../../code-lists/code-list-page';
+
+@include code-list-page.upsert-dialog;
+
+.dialog-subject {
+  margin: 0 0 8px;
+  color: admin-page.$text-primary;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+}

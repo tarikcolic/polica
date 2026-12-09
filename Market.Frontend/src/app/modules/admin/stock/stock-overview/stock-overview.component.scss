@@ -1,0 +1,19 @@
+// Polica (#14): the frame of the stock overview (header + tabs), from the shared page mixins.
+@use '../../admin-page';
+
+.stock-page {
+  @include admin-page.container(1320px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.tab-icon {
+  margin-right: 8px;
+}
+
+// space between the tab bar and the filters of the open tab
+.tab-body {
+  padding-top: 16px;
+}

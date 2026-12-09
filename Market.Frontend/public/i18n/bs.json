@@ -91,6 +91,8 @@
       "SUPPLIERS": "Dobavljači",
       "CATALOG": "KATALOG",
       "MEDICATIONS": "Lijekovi",
+      "STOCK_SECTION": "ZALIHE",
+      "STOCK": "Pregled zaliha",
       "PROCUREMENT": "NABAVKA",
       "PURCHASE_ORDERS": "Narudžbe",
       "CODE_LISTS": "ŠIFARNICI",
@@ -498,6 +500,64 @@
       "TITLE": "Zaprimiti robu?",
       "MESSAGE": "Za narudžbu {{number}} se zaprima {{rows}} serija/e, ukupno {{packs}} pakovanja. Zaliha apoteke se odmah povećava.",
       "CONFIRM": "Zaprimi"
+    }
+  },
+  "STOCK": {
+    "TITLE": "Pregled zaliha",
+    "SUBTITLE": "Sve serije na policama vaše apoteke, s brojem dana do isteka roka.",
+    "SUBTITLE_ADMIN": "Serije u svim apotekama lanca (samo pregled).",
+    "TAB_BATCHES": "Serije",
+    "TAB_LOW_STOCK": "Niska zaliha",
+    "SEARCH": "Pretraga",
+    "SEARCH_HINT": "Naziv lijeka, početak ATC šifre ili broja serije",
+    "CLEAR_SEARCH": "Očisti pretragu",
+    "EXPIRY_TO": "Rok trajanja do",
+    "ALERT_LEVEL": "Nivo upozorenja",
+    "ALL_LEVELS": "Svi nivoi",
+    "PHARMACY": "Apoteka",
+    "ALL_PHARMACIES": "Sve apoteke",
+    "INCLUDE_ZERO": "Prikaži i nulte zalihe",
+    "LEVEL": {
+      "NONE": "Bez upozorenja",
+      "FIRST": "Prvi prag upozorenja",
+      "SECOND": "Drugi prag upozorenja",
+      "EXPIRED": "Istekla"
+    },
+    "LEVEL_OPTION": {
+      "FIRST": "Prvi prag ({{afterSecond}}–{{first}} dana)",
+      "SECOND": "Drugi prag (1–{{second}} dana)",
+      "EXPIRED": "Istekle (0 dana i manje)"
+    },
+    "NO_RESULTS_MESSAGE": "Nijedna serija ne odgovara odabranim filterima.",
+    "EMPTY_TITLE": "Još nema zaliha",
+    "EMPTY_MESSAGE": "Serije se pojavljuju ovdje nakon prijema robe po narudžbi.",
+    "MEDICATION": "Lijek",
+    "ATC_CODE": "ATC",
+    "LOT_NUMBER": "Serija",
+    "EXPIRY_DATE": "Rok trajanja",
+    "DAYS_LEFT_HEADER": "Do isteka",
+    "DAYS_LEFT": "{{days}} d.",
+    "EXPIRES_TODAY": "Ističe danas",
+    "EXPIRED": "Istekla",
+    "QUANTITY": "Količina",
+    "AVERAGE_COST": "Prosj. nabavna cijena",
+    "VALUE": "Vrijednost",
+    "SHELF_LOCATION": "Lokacija na polici",
+    "EDIT_SHELF_LOCATION": "Uredi lokaciju",
+    "SHELF_DIALOG": {
+      "TITLE": "Lokacija na polici",
+      "HINT": "Npr. Regal B3. Prazno polje briše lokaciju.",
+      "SAVED": "Lokacija serije {{lot}} je sačuvana."
+    },
+    "LOW_STOCK": {
+      "SEARCH": "Pretraga lijeka",
+      "HINT": "Računaju se samo serije kojima rok nije istekao i koje nisu povučene. Količine su u pakovanjima.",
+      "NO_RESULTS_MESSAGE": "Nijedan lijek s niskom zalihom ne odgovara pretrazi.",
+      "EMPTY_TITLE": "Nijedan lijek nije ispod minimuma",
+      "EMPTY_MESSAGE": "Sve zalihe su iznad minimalnih količina iz kataloga lijekova.",
+      "AVAILABLE": "Raspoloživo",
+      "MINIMUM": "Minimum",
+      "SHORTAGE": "Nedostaje"
     }
   },
   "UI_KIT": {

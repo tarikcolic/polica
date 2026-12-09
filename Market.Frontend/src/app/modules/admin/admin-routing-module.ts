@@ -113,6 +113,17 @@ const routes: Routes = [
           import('./purchase-orders/purchase-orders-module').then(m => m.PurchaseOrdersModule),
       },
 
+      // STOCK OVERVIEW (#14) – every role: a manager or pharmacist sees the own pharmacy's stock, the administrator the
+      // whole chain with a pharmacy filter. The API decides what each user gets (StockController and its handlers);
+      // editing the shelf location is offered only to pharmacy staff (the "PharmacyStaff" policy on the API).
+      {
+        path: 'stock',
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true }),
+        loadChildren: () =>
+          import('./stock/stock-module').then(m => m.StockModule),
+      },
+
       // MY PROFILE – every role (page declared in AccountModule)
       {
         path: 'profile',
