@@ -690,7 +690,7 @@
   },
   "TRANSFERS": {
     "TITLE": "Transferi",
-    "SUBTITLE": "Premještanje pakovanja serije između apoteka: odlazni zahtjevi vaše apoteke i dolazni zahtjevi koje odobravate ili odbijate.",
+    "SUBTITLE": "Premještanje pakovanja serije između apoteka: odlazni transferi vaše apoteke (zahtjev i otprema) i dolazni (odobrenje i prijem).",
     "SUBTITLE_ADMIN": "Transferi između svih apoteka lanca (samo pregled).",
     "ADD": "Zatraži transfer",
     "TAB_OUTGOING": "Odlazni",
@@ -705,7 +705,7 @@
     "EMPTY_OUTGOING_TITLE": "Nema odlaznih transfera",
     "EMPTY_OUTGOING_MESSAGE": "Seriju kojoj se bliži istek roka možete premjestiti u apoteku koja je brže prodaje: sa liste upozorenja, iz pregleda zaliha ili ovdje.",
     "EMPTY_INCOMING_TITLE": "Nema dolaznih transfera",
-    "EMPTY_INCOMING_MESSAGE": "Kada druga apoteka zatraži da vam pošalje seriju, zahtjev će se pojaviti ovdje na odobrenje.",
+    "EMPTY_INCOMING_MESSAGE": "Kada druga apoteka zatraži da vam pošalje seriju, zahtjev će se pojaviti ovdje na odobrenje, a nakon otpreme i za prijem.",
     "QUANTITY": "Količina",
     "FROM": "Iz apoteke",
     "TO": "U apoteku",
@@ -713,6 +713,9 @@
     "REQUESTED": "Zatraženo",
     "APPROVED_BY": "Odobrio/la {{name}}",
     "REJECTED_BY": "Odbio/la {{name}}",
+    "SHIPPED_BY": "Otpremio/la {{name}}",
+    "RECEIVED_BY": "Zaprimio/la {{name}}",
+    "IN_TRANSIT_HINT": "Roba je na putu: potvrdite prijem kada stigne.",
     "STATUS": {
       "REQUESTED": "Zatražen",
       "APPROVED": "Odobren",
@@ -744,6 +747,20 @@
       "MESSAGE": "Zahtjev da se {{quantity}} pak. lijeka {{medication}} (serija {{lot}}) premjesti u {{to}} bit će otkazan. Ovo se ne može poništiti.",
       "CONFIRM": "Otkaži transfer",
       "SUCCESS": "Transfer #{{id}} je otkazan."
+    },
+    "SHIP": {
+      "BUTTON": "Otpremi",
+      "TITLE": "Otpremiti transfer #{{id}}?",
+      "MESSAGE": "{{quantity}} pak. lijeka {{medication}} (serija {{lot}}) odmah se skida sa zaliha vaše apoteke i šalje u {{to}}. Pakovanja više neće biti dostupna za izdavanje, a transfer se više ne može otkazati.",
+      "CONFIRM": "Otpremi",
+      "SUCCESS": "Transfer #{{id}} je otpremljen: {{quantity}} pak. skinuto je sa zaliha."
+    },
+    "RECEIVE": {
+      "BUTTON": "Zaprimi",
+      "TITLE": "Zaprimiti transfer #{{id}}?",
+      "MESSAGE": "Potvrdite da je stiglo {{quantity}} pak. lijeka {{medication}} (serija {{lot}}) iz apoteke {{from}}. Pakovanja se dodaju na zalihe vaše apoteke po nabavnoj cijeni izvorne apoteke.",
+      "CONFIRM": "Zaprimi",
+      "SUCCESS": "Transfer #{{id}} je zaprimljen: {{quantity}} pak. dodano je na zalihe."
     },
     "NEW": {
       "TITLE": "Zahtjev za transfer",

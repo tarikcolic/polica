@@ -1,7 +1,9 @@
 using Market.Application.Modules.Transfers.Commands.Approve;
 using Market.Application.Modules.Transfers.Commands.Cancel;
+using Market.Application.Modules.Transfers.Commands.Receive;
 using Market.Application.Modules.Transfers.Commands.Reject;
 using Market.Application.Modules.Transfers.Commands.Request;
+using Market.Application.Modules.Transfers.Commands.Ship;
 using Market.Application.Modules.Transfers.Queries.List;
 using Market.Application.Modules.Transfers.Queries.Source;
 using Market.Shared.Constants;
@@ -11,7 +13,7 @@ namespace Market.API.Controllers;
 
 /// <summary>
 /// Polica (#18): transfers of packs of one batch between pharmacies (transferi): the request, the destination's decision
-/// and the cancellation. Shipping and receipt (stock really moving) are added in #19.
+/// and the cancellation (#18), then shipping and receipt, the moment the stock really moves (#19).
 /// </summary>
 /// <remarks>
 /// No logic here: every action builds a command or query and sends it through MediatR (ISender), which runs the
@@ -23,8 +25,10 @@ namespace Market.API.Controllers;
 /// <item>Source (step 1 of the stepper), request and cancel: "Manager"; the handlers also check that the batch belongs to
 /// the manager's own pharmacy (the SOURCE).</item>
 /// <item>Approve and reject: "Manager"; the handlers also check that the manager's pharmacy is the DESTINATION.</item>
+/// <item>Ship (#19): "PharmacyStaff" (manager or pharmacist); the handler checks the pharmacy is the SOURCE.</item>
+/// <item>Receive (#19): "PharmacyStaff"; the handler checks the pharmacy is the DESTINATION.</item>
 /// </list>
-/// Status transitions are separate POST actions (…/approve, …/reject, …/cancel), as for purchase orders (#12): each one
+/// Status transitions are separate POST actions (…/approve, …/reject, …/cancel, …/ship, …/receive), as for purchase orders (#12): each one
 /// has its own rules, and a client can never jump to a status of its choice. There is no DELETE: a transfer is cancelled.
 /// </remarks>
 [ApiController]
@@ -129,5 +133,37 @@ public sealed class TransfersController(ISender sender) : ControllerBase
     public async Task Cancel(int id, CancellationToken ct)
     {
         await sender.Send(new CancelStockTransferCommand { Id = id }, ct);
+    }
+
+    /// <summary>
+    /// Polica (#19): a manager or pharmacist of the SOURCE ships an approved transfer (Approved → Shipped): the packs
+    /// leave the source stock at once (TransferOut). 204 on success; 403 for anyone else; 409 when it is not Approved,
+    /// the batch expired or was recalled, the shelf no longer has the packs, or the stock changed at the same moment.
+    /// </summary>
+    [HttpPost("{id:int}/ship")]
+    [Authorize(Policy = PolicyNames.PharmacyStaff)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task Ship(int id, CancellationToken ct)
+    {
+        await sender.Send(new ShipStockTransferCommand { Id = id }, ct);
+    }
+
+    /// <summary>
+    /// Polica (#19): a manager or pharmacist of the DESTINATION receives a shipped transfer (Shipped → Received): the packs
+    /// are added to the destination's stock of the same batch at the snapshot cost (TransferIn). 204 on success; 403 for
+    /// anyone else; 409 when it is not Shipped or the rows changed at the same moment.
+    /// </summary>
+    [HttpPost("{id:int}/receive")]
+    [Authorize(Policy = PolicyNames.PharmacyStaff)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task Receive(int id, CancellationToken ct)
+    {
+        await sender.Send(new ReceiveStockTransferCommand { Id = id }, ct);
     }
 }

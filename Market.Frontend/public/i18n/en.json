@@ -690,7 +690,7 @@
   },
   "TRANSFERS": {
     "TITLE": "Transfers",
-    "SUBTITLE": "Moving packs of a batch between pharmacies: your pharmacy's outgoing requests and the incoming ones you approve or reject.",
+    "SUBTITLE": "Moving packs of a batch between pharmacies: your pharmacy's outgoing transfers (request and shipment) and the incoming ones (approval and receipt).",
     "SUBTITLE_ADMIN": "Transfers between all pharmacies of the chain (read-only).",
     "ADD": "Request transfer",
     "TAB_OUTGOING": "Outgoing",
@@ -705,7 +705,7 @@
     "EMPTY_OUTGOING_TITLE": "No outgoing transfers",
     "EMPTY_OUTGOING_MESSAGE": "A batch close to expiry can be moved to a pharmacy that sells it faster: from the alert list, the stock overview or here.",
     "EMPTY_INCOMING_TITLE": "No incoming transfers",
-    "EMPTY_INCOMING_MESSAGE": "When another pharmacy asks to send you a batch, the request will appear here for approval.",
+    "EMPTY_INCOMING_MESSAGE": "When another pharmacy asks to send you a batch, the request will appear here for approval, and after shipment for receipt.",
     "QUANTITY": "Quantity",
     "FROM": "From pharmacy",
     "TO": "To pharmacy",
@@ -713,6 +713,9 @@
     "REQUESTED": "Requested",
     "APPROVED_BY": "Approved by {{name}}",
     "REJECTED_BY": "Rejected by {{name}}",
+    "SHIPPED_BY": "Shipped by {{name}}",
+    "RECEIVED_BY": "Received by {{name}}",
+    "IN_TRANSIT_HINT": "On the way: confirm the receipt when it arrives.",
     "STATUS": {
       "REQUESTED": "Requested",
       "APPROVED": "Approved",
@@ -744,6 +747,20 @@
       "MESSAGE": "The request to move {{quantity}} packs of {{medication}} (lot {{lot}}) to {{to}} will be cancelled. This cannot be undone.",
       "CONFIRM": "Cancel transfer",
       "SUCCESS": "Transfer #{{id}} cancelled."
+    },
+    "SHIP": {
+      "BUTTON": "Ship",
+      "TITLE": "Ship transfer #{{id}}?",
+      "MESSAGE": "{{quantity}} packs of {{medication}} (lot {{lot}}) are taken off your pharmacy's stock at once and sent to {{to}}. They can no longer be dispensed, and the transfer can no longer be cancelled.",
+      "CONFIRM": "Ship",
+      "SUCCESS": "Transfer #{{id}} shipped: {{quantity}} packs taken off the stock."
+    },
+    "RECEIVE": {
+      "BUTTON": "Receive",
+      "TITLE": "Receive transfer #{{id}}?",
+      "MESSAGE": "Confirm that {{quantity}} packs of {{medication}} (lot {{lot}}) arrived from {{from}}. They are added to your pharmacy's stock at the source pharmacy's cost.",
+      "CONFIRM": "Receive",
+      "SUCCESS": "Transfer #{{id}} received: {{quantity}} packs added to the stock."
     },
     "NEW": {
       "TITLE": "Transfer request",

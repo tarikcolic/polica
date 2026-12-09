@@ -1070,6 +1070,9 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("StockItemId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("StockTransferId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
@@ -1085,6 +1088,10 @@ namespace Market.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.HasIndex("StockItemId", "OccurredAt");
+
+                    b.HasIndex("StockTransferId", "Type")
+                        .IsUnique()
+                        .HasFilter("[StockTransferId] IS NOT NULL");
 
                     b.ToTable("StockMovements", null, t =>
                         {
@@ -1243,7 +1250,11 @@ namespace Market.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_StockTransfers_Quantity", "[Quantity] > 0");
 
+                            t.HasCheckConstraint("CK_StockTransfers_Receipt", "([ReceivedAt] IS NULL AND [ReceivedById] IS NULL) OR ([ReceivedAt] IS NOT NULL AND [ReceivedById] IS NOT NULL AND [ShippedAt] IS NOT NULL)");
+
                             t.HasCheckConstraint("CK_StockTransfers_RejectionNote", "[Status] <> 3 OR [RejectionNote] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_StockTransfers_Shipment", "([ShippedAt] IS NULL AND [ShippedById] IS NULL AND [UnitCostSnapshot] IS NULL) OR ([ShippedAt] IS NOT NULL AND [ShippedById] IS NOT NULL AND [UnitCostSnapshot] IS NOT NULL)");
                         });
                 });
 
@@ -1486,6 +1497,11 @@ namespace Market.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Market.Domain.Entities.Transfers.StockTransferEntity", "StockTransfer")
+                        .WithMany()
+                        .HasForeignKey("StockTransferId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Market.Domain.Entities.Identity.MarketUserEntity", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -1497,6 +1513,8 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("GoodsReceiptItem");
 
                     b.Navigation("StockItem");
+
+                    b.Navigation("StockTransfer");
 
                     b.Navigation("User");
                 });

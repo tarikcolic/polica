@@ -1,5 +1,6 @@
 using FluentValidation.Results;
 using Market.Application.Modules.Dispensing.Common;
+using Market.Application.Modules.ExpiryAlerts.Common;
 using Market.Application.Modules.Stock.Common;
 
 namespace Market.Application.Modules.Dispensing.Commands.Create;
@@ -102,20 +103,8 @@ public sealed class CreateDispenseCommandHandler(
         // Polica (#16): a stock item this dispense emptied has nothing left to warn about. Its OPEN expiry alerts get
         // Resolution = SoldOut (issue #16: "set by #15 when the stock item reaches zero by that route"), so they leave
         // the header badge. One query for all emptied stock items; saved in the same SaveChangesAsync as the dispense.
-        var emptiedStockItemIds = plan.StockItems.Values
-            .Where(x => x.Quantity == 0)
-            .Select(x => x.Id)
-            .ToList();
-
-        if (emptiedStockItemIds.Count != 0)
-        {
-            var openAlerts = await ctx.ExpiryAlerts
-                .Where(x => emptiedStockItemIds.Contains(x.StockItemId) && x.Resolution == ExpiryAlertResolution.None)
-                .ToListAsync(ct);
-
-            foreach (var alert in openAlerts)
-                alert.Resolve(ExpiryAlertResolution.SoldOut);
-        }
+        // (#19 moved the code into ExpiryAlertResolver, shared with the transfer shipment.)
+        await ctx.ResolveAlertsOfEmptiedStockAsync(plan.StockItems.Values, ExpiryAlertResolution.SoldOut, ct);
 
         try
         {
@@ -129,9 +118,10 @@ public sealed class CreateDispenseCommandHandler(
             // RowVersion no longer matched, nothing of this dispense was written. The allocation was based on old
             // numbers, so the pharmacist has to look at the new preview and confirm again. 409, with the original
             // exception kept as InnerException for the log.
+            // (#19: the other change may also be a transfer shipped from the same batch.)
             throw new MarketBusinessRuleException("dispense.stockChanged",
-                "Zaliha se u međuvremenu promijenila (drugi korisnik je izdao isti lijek). Ništa nije izdano; " +
-                "pregledajte raspodjelu ponovo i potvrdite.", ex);
+                "Zaliha se u međuvremenu promijenila (drugi korisnik je izdao ili otpremio isti lijek). Ništa nije " +
+                "izdano; pregledajte raspodjelu ponovo i potvrdite.", ex);
         }
 
         return dispense.Id;

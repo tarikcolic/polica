@@ -68,7 +68,12 @@ public sealed class ListStockTransfersQueryHandler(
                 ApprovedAt = x.ApprovedAt,
                 // LEFT JOIN to Users: null while nobody has decided.
                 ApprovedByName = x.ApprovedBy == null ? null : x.ApprovedBy.Firstname + " " + x.ApprovedBy.Lastname,
-                RejectionNote = x.RejectionNote
+                RejectionNote = x.RejectionNote,
+                // Polica (#19): two more LEFT JOINs to Users, null until the step has happened.
+                ShippedAt = x.ShippedAt,
+                ShippedByName = x.ShippedBy == null ? null : x.ShippedBy.Firstname + " " + x.ShippedBy.Lastname,
+                ReceivedAt = x.ReceivedAt,
+                ReceivedByName = x.ReceivedBy == null ? null : x.ReceivedBy.Firstname + " " + x.ReceivedBy.Lastname
             });
 
         var page = await PageResult<ListStockTransfersQueryDto>.FromQueryableAsync(projected, request.Paging, ct);
