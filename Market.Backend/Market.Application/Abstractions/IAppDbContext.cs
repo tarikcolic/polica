@@ -43,5 +43,8 @@ public interface IAppDbContext
     DbSet<DispenseEntity> Dispenses { get; }
     DbSet<DispenseItemEntity> DispenseItems { get; }
 
+    // Polica (#16): expiry alerts raised by the daily job (one per stock item and level).
+    DbSet<ExpiryAlertEntity> ExpiryAlerts { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

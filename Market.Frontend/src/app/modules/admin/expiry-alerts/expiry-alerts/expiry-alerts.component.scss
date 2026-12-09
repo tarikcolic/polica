@@ -1,0 +1,101 @@
+// Polica (#16): expiry alert list, built from the shared page mixins (../../_admin-page.scss) like the stock overview
+// (#14), with the same level pill (../../stock/_expiry-badge.scss) and a marker for new alerts.
+@use '../../admin-page';
+@use '../../stock/expiry-badge';
+
+@include expiry-badge.styles;
+
+.expiry-alerts-page {
+  @include admin-page.container(1300px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+// the filters sit side by side and wrap onto new lines on a narrow screen
+.filters-card {
+  @include admin-page.card;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px 8px;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  flex: 1 1 260px;
+}
+
+.filter-field {
+  width: 190px;
+
+  &.wide {
+    width: 240px;
+  }
+}
+
+.resolved-toggle {
+  margin: 0 8px 8px;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  button {
+    margin-left: auto;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  margin-bottom: 16px;
+}
+
+.name-cell {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+  font-size: 13px;
+}
+
+.mono {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  color: admin-page.$primary-dark;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.number-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+// a new alert: amber edge on the left of the row, so it stands out from the acknowledged ones
+.new-row td:first-child {
+  box-shadow: inset 4px 0 0 #f59e0b;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+  .filter-field,
+  .filter-field.wide {
+    width: 100%;
+  }
+}

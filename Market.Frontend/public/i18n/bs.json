@@ -94,6 +94,7 @@
       "STOCK_SECTION": "ZALIHE",
       "STOCK": "Pregled zaliha",
       "DISPENSES": "Izdavanje",
+      "EXPIRY_ALERTS": "Upozorenja o roku",
       "PROCUREMENT": "NABAVKA",
       "PURCHASE_ORDERS": "Narudžbe",
       "CODE_LISTS": "ŠIFARNICI",
@@ -631,6 +632,39 @@
       "NOT_COVERED": "Nedovoljno zalihe: dostupno je samo {{available}} pakovanja.",
       "SUMMARY": "Izdaje se {{lines}} lijek(a), ukupno {{packs}} pakovanja. Zaliha se odmah smanjuje.",
       "CONFIRM": "Potvrdi izdavanje"
+    }
+  },
+  "EXPIRY_ALERTS": {
+    "BELL_TOOLTIP": "Upozorenja o roku trajanja: {{count}} nepotvrđenih",
+    "TITLE": "Upozorenja o roku trajanja",
+    "SUBTITLE": "Serije vaše apoteke koje su dostigle prag upozorenja. Potvrdite da ste ih vidjeli.",
+    "SUBTITLE_ADMIN": "Upozorenja u svim apotekama lanca (samo pregled). Provjera se pokreće automatski svakih sat vremena.",
+    "RUN": "Pokreni provjeru",
+    "RUN_RESULT": "Provjereno serija: {{checked}}. Novih upozorenja: {{created}}.",
+    "SEARCH": "Pretraga",
+    "SEARCH_HINT": "Naziv lijeka, početak ATC šifre ili broja serije",
+    "LEVEL": "Nivo upozorenja",
+    "ALL_LEVELS": "Svi nivoi",
+    "ACKNOWLEDGED_FILTER": "Potvrda",
+    "ACK_NO": "Nepotvrđena",
+    "ACK_YES": "Potvrđena",
+    "ACK_ALL": "Sva",
+    "PHARMACY": "Apoteka",
+    "ALL_PHARMACIES": "Sve apoteke",
+    "INCLUDE_RESOLVED": "Prikaži i zatvorena",
+    "NO_RESULTS_MESSAGE": "Nijedno upozorenje ne odgovara odabranim filterima.",
+    "RESET_FILTERS": "Vrati zadane filtere",
+    "EMPTY_TITLE": "Nema novih upozorenja",
+    "EMPTY_MESSAGE": "Sva upozorenja su potvrđena ili nijedna serija nije blizu isteka roka.",
+    "CREATED_AT": "Upozorenje od",
+    "NEW": "Novo",
+    "ACKNOWLEDGE": "Potvrdi",
+    "ACKNOWLEDGED_BY": "Potvrdio/la {{name}}",
+    "ACKNOWLEDGED": "Upozorenje za seriju {{lot}} je potvrđeno.",
+    "RESOLUTION": {
+      "SOLD_OUT": "Rasprodano",
+      "TRANSFERRED": "Premješteno",
+      "WRITTEN_OFF": "Otpisano"
     }
   },
   "UI_KIT": {

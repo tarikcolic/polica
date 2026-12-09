@@ -7,6 +7,22 @@
       <div class="brand">
         <mat-icon>local_pharmacy</mat-icon>
         <span>Polica</span>
+
+        <!-- Polica (#16): expiry alerts bell with the number of unacknowledged, open alerts (ExpiryAlertBadgeService).
+             matBadgeHidden: no badge at 0. Default (medium) size on purpose: in Material 3 a "small" badge is only a dot
+             and hides the number. A click opens the alert list. -->
+        <a
+          mat-icon-button
+          class="alerts-bell"
+          routerLink="/admin/expiry-alerts"
+          [matBadge]="alertBadge.count()"
+          [matBadgeHidden]="alertBadge.count() === 0"
+          matBadgeColor="warn"
+          [matTooltip]="'EXPIRY_ALERTS.BELL_TOOLTIP' | translate: { count: alertBadge.count() }"
+          [attr.aria-label]="'EXPIRY_ALERTS.BELL_TOOLTIP' | translate: { count: alertBadge.count() }"
+        >
+          <mat-icon>notifications</mat-icon>
+        </a>
       </div>
 
       <!-- User Info -->
@@ -125,6 +141,12 @@
       <a mat-list-item routerLink="/admin/dispenses" routerLinkActive="active">
         <mat-icon matListItemIcon>local_pharmacy</mat-icon>
         <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.DISPENSES' | translate }}</span>
+      </a>
+
+      <!-- Polica (#16): expiry alerts – every role (own pharmacy for staff, whole chain for the administrator) -->
+      <a mat-list-item routerLink="/admin/expiry-alerts" routerLinkActive="active">
+        <mat-icon matListItemIcon>notification_important</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.EXPIRY_ALERTS' | translate }}</span>
       </a>
 
       <mat-divider></mat-divider>

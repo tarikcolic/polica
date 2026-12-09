@@ -94,6 +94,7 @@
       "STOCK_SECTION": "STOCK",
       "STOCK": "Stock overview",
       "DISPENSES": "Dispensing",
+      "EXPIRY_ALERTS": "Expiry alerts",
       "PROCUREMENT": "PROCUREMENT",
       "PURCHASE_ORDERS": "Purchase orders",
       "CODE_LISTS": "CODE LISTS",
@@ -631,6 +632,39 @@
       "NOT_COVERED": "Not enough stock: only {{available}} packs are available.",
       "SUMMARY": "Dispensing {{lines}} medication(s), {{packs}} packs in total. The stock decreases immediately.",
       "CONFIRM": "Confirm dispense"
+    }
+  },
+  "EXPIRY_ALERTS": {
+    "BELL_TOOLTIP": "Expiry alerts: {{count}} unacknowledged",
+    "TITLE": "Expiry alerts",
+    "SUBTITLE": "Batches of your pharmacy that reached an alert threshold. Acknowledge that you have seen them.",
+    "SUBTITLE_ADMIN": "Alerts in all pharmacies of the chain (read-only). The check runs automatically every hour.",
+    "RUN": "Run check",
+    "RUN_RESULT": "Batches checked: {{checked}}. New alerts: {{created}}.",
+    "SEARCH": "Search",
+    "SEARCH_HINT": "Medication name, start of the ATC code or batch number",
+    "LEVEL": "Alert level",
+    "ALL_LEVELS": "All levels",
+    "ACKNOWLEDGED_FILTER": "Acknowledgement",
+    "ACK_NO": "Not acknowledged",
+    "ACK_YES": "Acknowledged",
+    "ACK_ALL": "All",
+    "PHARMACY": "Pharmacy",
+    "ALL_PHARMACIES": "All pharmacies",
+    "INCLUDE_RESOLVED": "Show closed too",
+    "NO_RESULTS_MESSAGE": "No alert matches the selected filters.",
+    "RESET_FILTERS": "Reset filters",
+    "EMPTY_TITLE": "No new alerts",
+    "EMPTY_MESSAGE": "All alerts are acknowledged, or no batch is close to its expiry date.",
+    "CREATED_AT": "Alert raised",
+    "NEW": "New",
+    "ACKNOWLEDGE": "Acknowledge",
+    "ACKNOWLEDGED_BY": "Acknowledged by {{name}}",
+    "ACKNOWLEDGED": "The alert for batch {{lot}} was acknowledged.",
+    "RESOLUTION": {
+      "SOLD_OUT": "Sold out",
+      "TRANSFERRED": "Transferred",
+      "WRITTEN_OFF": "Written off"
     }
   },
   "UI_KIT": {

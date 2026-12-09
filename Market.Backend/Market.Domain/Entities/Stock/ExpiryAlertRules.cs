@@ -95,6 +95,39 @@ public static class ExpiryAlertRules
     }
 
     /// <summary>
+    /// Polica (#16): the level the daily job must RAISE an alert for now, or null = nothing to do. It is the current
+    /// level (<see cref="GetLevel"/>), but only if the stock item has no alert for that level yet.
+    /// </summary>
+    /// <remarks>
+    /// Rules of issue #16 that this one function decides, so the unit tests can check them without a database:
+    /// <list type="bullet">
+    /// <item>no duplicates: running the job twice raises nothing the second time (the level is already in
+    /// <paramref name="existingLevels"/>; the unique index (StockItemId, Level) is the database's guard on top);</item>
+    /// <item>only the CURRENT level, no backfill: a batch that is already at Second when it is first seen (e.g. the job
+    /// was off for weeks) gets only a Second alert, not also the First one it skipped;</item>
+    /// <item>changed thresholds count from the next run on, and never remove an alert: the job only ever adds.</item>
+    /// </list>
+    /// Example with 90 / 30: 75 days left and no alerts → First; 75 days and [First] → null; 20 days and [First] →
+    /// Second; 20 days and [] → Second (First is not backfilled); 200 days → null.
+    /// </remarks>
+    /// <param name="expiryDate">Expiry day of the stock item's batch.</param>
+    /// <param name="today">Today in Sarajevo.</param>
+    /// <param name="firstThresholdDays">From Settings (#11).</param>
+    /// <param name="secondThresholdDays">From Settings (#11).</param>
+    /// <param name="existingLevels">The levels this stock item already has an alert for (any state).</param>
+    public static ExpiryAlertLevel? LevelToRaise(
+        DateOnly expiryDate,
+        DateOnly today,
+        int firstThresholdDays,
+        int secondThresholdDays,
+        IReadOnlyCollection<ExpiryAlertLevel> existingLevels)
+    {
+        var level = GetLevel(expiryDate, today, firstThresholdDays, secondThresholdDays);
+
+        return level is { } current && !existingLevels.Contains(current) ? current : null;
+    }
+
+    /// <summary>
     /// The Settings validator (#11) already enforces 0 &lt; second &lt; first; this is the function's own guard, so a
     /// wrong call (e.g. the two thresholds swapped) fails loudly instead of quietly giving wrong levels.
     /// </summary>

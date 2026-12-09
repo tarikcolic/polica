@@ -99,9 +99,28 @@ public sealed class CreateDispenseCommandHandler(
             }
         }
 
+        // Polica (#16): a stock item this dispense emptied has nothing left to warn about. Its OPEN expiry alerts get
+        // Resolution = SoldOut (issue #16: "set by #15 when the stock item reaches zero by that route"), so they leave
+        // the header badge. One query for all emptied stock items; saved in the same SaveChangesAsync as the dispense.
+        var emptiedStockItemIds = plan.StockItems.Values
+            .Where(x => x.Quantity == 0)
+            .Select(x => x.Id)
+            .ToList();
+
+        if (emptiedStockItemIds.Count != 0)
+        {
+            var openAlerts = await ctx.ExpiryAlerts
+                .Where(x => emptiedStockItemIds.Contains(x.StockItemId) && x.Resolution == ExpiryAlertResolution.None)
+                .ToListAsync(ct);
+
+            foreach (var alert in openAlerts)
+                alert.Resolve(ExpiryAlertResolution.SoldOut);
+        }
+
         try
         {
-            // ONE SaveChangesAsync = one transaction: the dispense, its rows, the stock decrements and the movements.
+            // ONE SaveChangesAsync = one transaction: the dispense, its rows, the stock decrements and the movements
+            // (and, since #16, the alerts resolved above).
             await ctx.SaveChangesAsync(ct);
         }
         catch (DbUpdateConcurrencyException ex)

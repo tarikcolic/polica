@@ -1,6 +1,7 @@
 // Polica (#14): the batch list of the stock overview, built from the shared page mixins (../../_admin-page.scss) like
 // the catalog (#10) and the purchase orders (#12). New: the "days left" badge coloured by the alert level.
 @use '../../admin-page';
+@use '../expiry-badge';
 
 // the filters sit side by side and wrap onto new lines on a narrow screen
 .filters-card {
@@ -90,55 +91,8 @@
 }
 
 // === "Days left" badge (expiry-badge.ts) ===
-// A pill like fit-status-badge (#5): light background + dark text of the same hue, every text colour with a contrast of
-// at least 4.5 : 1 against its background (WCAG AA). Four levels instead of the five shared tones, because amber
-// (first threshold) and orange (second threshold) must be told apart; the text and the icon also say the level.
-.days-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 20px;
-  white-space: nowrap;
-}
-
-.badge-icon {
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
-}
-
-// no warning yet (further away than the first threshold)
-.level-ok {
-  background: #e8f5e9;
-  color: #2e7d32;
-  border-color: rgba(46, 125, 50, 0.2);
-}
-
-// first threshold (e.g. ≤ 90 days)
-.level-first {
-  background: #fff8e1;
-  color: #7a5c00;
-  border-color: rgba(122, 92, 0, 0.25);
-}
-
-// second threshold (e.g. ≤ 30 days)
-.level-second {
-  background: #fff3e0;
-  color: #9a3d00;
-  border-color: rgba(154, 61, 0, 0.25);
-}
-
-// expired (0 days or less)
-.level-expired {
-  background: #ffebee;
-  color: #b71c1c;
-  border-color: rgba(183, 28, 28, 0.25);
-}
+// Polica (#16): the rules moved to ../_expiry-badge.scss, so the expiry alert list draws the same pill.
+@include expiry-badge.styles;
 
 @media (max-width: 600px) {
   .filter-field,
