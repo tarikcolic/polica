@@ -46,5 +46,8 @@ public interface IAppDbContext
     // Polica (#16): expiry alerts raised by the daily job (one per stock item and level).
     DbSet<ExpiryAlertEntity> ExpiryAlerts { get; }
 
+    // Polica (#18): transfers of packs of one batch between pharmacies (request and decision in #18, ship/receive in #19).
+    DbSet<StockTransferEntity> StockTransfers { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

@@ -48,6 +48,24 @@
       </app-fit-empty-state>
     } @else {
       <table mat-table [dataSource]="result.suggestions" class="suggestions-table">
+        <!-- Polica (#18): picker column, only in the stepper ([selectable]="true") -->
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef class="select-cell"></th>
+          <td mat-cell *matCellDef="let row" class="select-cell">
+            <button
+              mat-icon-button
+              type="button"
+              color="primary"
+              (click)="$event.stopPropagation(); choose(row)"
+              [matTooltip]="'TRANSFER_SUGGESTIONS.CHOOSE' | translate"
+              [attr.aria-label]="'TRANSFER_SUGGESTIONS.CHOOSE' | translate"
+              [attr.aria-pressed]="row.pharmacyId === selectedPharmacyId"
+            >
+              <mat-icon>{{ row.pharmacyId === selectedPharmacyId ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
         <ng-container matColumnDef="pharmacy">
           <th mat-header-cell *matHeaderCellDef>{{ 'TRANSFER_SUGGESTIONS.PHARMACY' | translate }}</th>
           <td mat-cell *matCellDef="let row" class="name-cell">{{ row.pharmacyName }}</td>
@@ -85,7 +103,14 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns" [class.covers-row]="coversQuantity(row)"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          [class.covers-row]="coversQuantity(row)"
+          [class.selectable-row]="selectable"
+          [class.selected-row]="selectable && row.pharmacyId === selectedPharmacyId"
+          (click)="choose(row)"
+        ></tr>
       </table>
 
       <!-- how to read the table: what the mark and the estimate mean -->

@@ -207,5 +207,12 @@
       <mat-icon>edit_location</mat-icon>
       <span>{{ 'STOCK.EDIT_SHELF_LOCATION' | translate }}</span>
     </button>
+    <!-- Polica (#18): manager only, while the batch has packs and has not expired -->
+    @if (canRequestTransfer(row)) {
+      <button mat-menu-item (click)="onRequestTransfer(row)">
+        <mat-icon>local_shipping</mat-icon>
+        <span>{{ 'STOCK.REQUEST_TRANSFER' | translate }}</span>
+      </button>
+    }
   </ng-template>
 </mat-menu>

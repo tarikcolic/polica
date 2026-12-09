@@ -1,0 +1,157 @@
+// Polica (#18): transfer request stepper, built from the shared page mixins (../../_admin-page.scss) like the dispense
+// page (#15), with the step layout of the starter's checkout (step actions at the bottom right, summary as a <dl>).
+@use '../../admin-page';
+
+.transfer-new-page {
+  @include admin-page.container(1000px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.step-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.quantity-field {
+  width: 220px;
+}
+
+.destination-field {
+  width: 360px;
+  max-width: 100%;
+}
+
+.field-spinner {
+  margin-right: 12px;
+}
+
+// one autocomplete option = two lines: medication + lot, then packs + expiry
+.batch-option {
+  line-height: 1.3;
+}
+
+.option-main {
+  font-weight: 500;
+}
+
+.option-sub {
+  font-size: 12px;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+}
+
+.mono {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  color: admin-page.$primary-dark;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.expired-text {
+  color: #c62828;
+  font-weight: 500;
+}
+
+.field-error {
+  margin-top: -8px;
+  font-size: 12px;
+  color: #c62828;
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+  margin-bottom: 12px;
+}
+
+// the chosen batch (step 1) and the summary (step 3): label / value in two columns
+.source-card,
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid admin-page.$border-color;
+  border-radius: 8px;
+  background: #fafcff;
+
+  dt {
+    color: admin-page.$text-secondary;
+  }
+
+  dd {
+    margin: 0;
+    color: admin-page.$text-primary;
+  }
+}
+
+.summary {
+  margin-top: 8px;
+}
+
+// the batch cannot be moved: amber, like the expired banner of the suggestion panel (#17)
+.warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff8e1;
+  color: #8a5a00;
+}
+
+.section-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: admin-page.$text-primary;
+}
+
+.info-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: admin-page.$text-secondary;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+  .quantity-field,
+  .destination-field {
+    width: 100%;
+  }
+}

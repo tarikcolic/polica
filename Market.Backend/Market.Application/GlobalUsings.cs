@@ -26,4 +26,6 @@ global using Market.Domain.Entities.PurchaseOrders;
 global using Market.Domain.Entities.Stock;
 // Polica (#15): Dispense, DispenseItem and DispenseType used by the Dispensing handlers
 global using Market.Domain.Entities.Dispensing;
+// Polica (#18): StockTransferEntity and its status enum used by the Transfers handlers
+global using Market.Domain.Entities.Transfers;
 global using Microsoft.AspNetCore.Identity;

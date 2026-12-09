@@ -146,6 +146,17 @@ const routes: Routes = [
           import('./expiry-alerts/expiry-alerts-module').then(m => m.ExpiryAlertsModule),
       },
 
+      // TRANSFERS (#18) – every role reads them (a manager or pharmacist the transfers from or to their own pharmacy, the
+      // administrator the whole chain); transfers-routing-module.ts adds the manager check to the request stepper (/new).
+      // The API applies the same rules (TransfersController and its handlers).
+      {
+        path: 'transfers',
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true }),
+        loadChildren: () =>
+          import('./transfers/transfers-module').then(m => m.TransfersModule),
+      },
+
       // MY PROFILE – every role (page declared in AccountModule)
       {
         path: 'profile',

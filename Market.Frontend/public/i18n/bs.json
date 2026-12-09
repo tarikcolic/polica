@@ -95,6 +95,7 @@
       "STOCK": "Pregled zaliha",
       "DISPENSES": "Izdavanje",
       "EXPIRY_ALERTS": "Upozorenja o roku",
+      "TRANSFERS": "Transferi",
       "PROCUREMENT": "NABAVKA",
       "PURCHASE_ORDERS": "Narudžbe",
       "CODE_LISTS": "ŠIFARNICI",
@@ -560,7 +561,8 @@
       "AVAILABLE": "Raspoloživo",
       "MINIMUM": "Minimum",
       "SHORTAGE": "Nedostaje"
-    }
+    },
+    "REQUEST_TRANSFER": "Zatraži transfer"
   },
   "DISPENSES": {
     "TITLE": "Izdavanje",
@@ -666,7 +668,8 @@
       "SOLD_OUT": "Rasprodano",
       "TRANSFERRED": "Premješteno",
       "WRITTEN_OFF": "Otpisano"
-    }
+    },
+    "REQUEST_TRANSFER": "Zatraži transfer ove serije"
   },
   "TRANSFER_SUGGESTIONS": {
     "TITLE": "Prijedlog odredišta za transfer",
@@ -682,7 +685,95 @@
     "EMPTY_MESSAGE": "Nijedna druga aktivna apoteka nije izdavala ovaj lijek u periodu potrošnje. Ako se serija ne može prodati prije isteka, predložite otpis.",
     "EXPIRED": "Serija je istekla, pa transfer nije moguć. Predložite otpis.",
     "PROPOSE_WRITE_OFF": "Predloži otpis",
-    "WRITE_OFF_SOON": "Otpis serija još nije dostupan (uvodi se u sljedećem koraku)."
+    "WRITE_OFF_SOON": "Otpis serija još nije dostupan (uvodi se u sljedećem koraku).",
+    "CHOOSE": "Odaberi kao odredište"
+  },
+  "TRANSFERS": {
+    "TITLE": "Transferi",
+    "SUBTITLE": "Premještanje pakovanja serije između apoteka: odlazni zahtjevi vaše apoteke i dolazni zahtjevi koje odobravate ili odbijate.",
+    "SUBTITLE_ADMIN": "Transferi između svih apoteka lanca (samo pregled).",
+    "ADD": "Zatraži transfer",
+    "TAB_OUTGOING": "Odlazni",
+    "TAB_INCOMING": "Dolazni",
+    "ALL_STATUSES": "Svi statusi",
+    "PHARMACY": "Apoteka",
+    "ALL_PHARMACIES": "Sve apoteke",
+    "NO_RESULTS_MESSAGE": "Nijedan transfer ne odgovara odabranim filterima.",
+    "CLEAR_FILTERS": "Očisti filtere",
+    "EMPTY_TITLE": "Još nema transfera",
+    "EMPTY_MESSAGE_ADMIN": "Kada voditelj apoteke zatraži transfer, pojavit će se ovdje.",
+    "EMPTY_OUTGOING_TITLE": "Nema odlaznih transfera",
+    "EMPTY_OUTGOING_MESSAGE": "Seriju kojoj se bliži istek roka možete premjestiti u apoteku koja je brže prodaje: sa liste upozorenja, iz pregleda zaliha ili ovdje.",
+    "EMPTY_INCOMING_TITLE": "Nema dolaznih transfera",
+    "EMPTY_INCOMING_MESSAGE": "Kada druga apoteka zatraži da vam pošalje seriju, zahtjev će se pojaviti ovdje na odobrenje.",
+    "QUANTITY": "Količina",
+    "FROM": "Iz apoteke",
+    "TO": "U apoteku",
+    "REASON": "Razlog",
+    "REQUESTED": "Zatraženo",
+    "APPROVED_BY": "Odobrio/la {{name}}",
+    "REJECTED_BY": "Odbio/la {{name}}",
+    "STATUS": {
+      "REQUESTED": "Zatražen",
+      "APPROVED": "Odobren",
+      "REJECTED": "Odbijen",
+      "SHIPPED": "Otpremljen",
+      "RECEIVED": "Zaprimljen",
+      "CANCELLED": "Otkazan"
+    },
+    "APPROVE": {
+      "BUTTON": "Odobri",
+      "TITLE": "Odobriti transfer #{{id}}?",
+      "MESSAGE": "Vaša apoteka prihvata {{quantity}} pak. lijeka {{medication}} (serija {{lot}}) iz apoteke {{from}}. Zalihe se mijenjaju tek kada izvorna apoteka otpremi robu.",
+      "CONFIRM": "Odobri transfer",
+      "SUCCESS": "Transfer #{{id}} je odobren."
+    },
+    "REJECT": {
+      "BUTTON": "Odbij",
+      "TITLE": "Odbij transfer",
+      "MESSAGE": "Odbijate {{quantity}} pak. lijeka {{medication}} (serija {{lot}}) iz apoteke {{from}}.",
+      "NOTE": "Napomena o odbijanju",
+      "NOTE_PLACEHOLDER": "npr. Imamo dovoljno zalihe do kraja roka",
+      "NOTE_HINT": "Obavezno. Izvorna apoteka vidi napomenu uz transfer.",
+      "CONFIRM": "Odbij transfer",
+      "SUCCESS": "Transfer #{{id}} je odbijen."
+    },
+    "CANCEL": {
+      "BUTTON": "Otkaži",
+      "TITLE": "Otkazati transfer #{{id}}?",
+      "MESSAGE": "Zahtjev da se {{quantity}} pak. lijeka {{medication}} (serija {{lot}}) premjesti u {{to}} bit će otkazan. Ovo se ne može poništiti.",
+      "CONFIRM": "Otkaži transfer",
+      "SUCCESS": "Transfer #{{id}} je otkazan."
+    },
+    "NEW": {
+      "TITLE": "Zahtjev za transfer",
+      "SUBTITLE": "Premjestite dio serije u apoteku koja će ga prodati prije isteka roka. Voditelj odredišne apoteke odobrava zahtjev.",
+      "STEP_BATCH": "Serija i količina",
+      "STEP_DESTINATION": "Odredište",
+      "STEP_CONFIRM": "Razlog i potvrda",
+      "BATCH": "Serija",
+      "BATCH_PLACEHOLDER": "Naziv lijeka, ATC šifra ili broj serije",
+      "BATCH_HINT": "Serije vaše apoteke koje imaju pakovanja na stanju; istekle se ne mogu odabrati.",
+      "PACKS": "{{count}} pak.",
+      "ON_SHELF": "Na stanju",
+      "IN_OPEN_TRANSFERS": "U otvorenim transferima",
+      "AVAILABLE": "Dostupno za transfer",
+      "CANNOT_RECALLED": "Serija je povučena i ne može se premjestiti.",
+      "CANNOT_EXPIRED": "Serija je istekla i ne može se premjestiti. Predložite otpis.",
+      "CANNOT_NOTHING_AVAILABLE": "Sva pakovanja ove serije su već u otvorenim transferima.",
+      "QUANTITY_HINT": "Najviše {{available}} pak.",
+      "BACK_TO_LIST": "Nazad na transfere",
+      "NEXT": "Dalje",
+      "BACK": "Nazad",
+      "DESTINATION_HINT": "Aktivna apoteka različita od vaše. Možete je odabrati i iz prijedloga ispod.",
+      "SUGGESTIONS_TITLE": "Prijedlog: gdje se ovaj lijek najbrže prodaje",
+      "REASON_PLACEHOLDER": "npr. Rok ističe za 25 dana, a AP-03 ovaj lijek prodaje tri puta brže",
+      "REASON_HINT": "Obavezno. Voditelj odredišne apoteke vidi razlog kada odlučuje.",
+      "STOCK_NOTE": "Zalihe se ne mijenjaju slanjem zahtjeva: pakovanja napuštaju vašu apoteku tek kada se transfer otpremi.",
+      "SUBMIT": "Pošalji zahtjev",
+      "SUBMITTING": "Šaljem...",
+      "SUCCESS": "Zatražen transfer {{quantity}} pak. serije {{lot}} u {{to}}."
+    }
   },
   "UI_KIT": {
     "TITLE": "UI komponente",

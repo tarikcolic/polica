@@ -149,6 +149,13 @@
         <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.EXPIRY_ALERTS' | translate }}</span>
       </a>
 
+      <!-- Polica (#18): transfers between pharmacies – every role reads them (own pharmacy for staff, whole chain for the
+           administrator); a manager requests, approves, rejects and cancels -->
+      <a mat-list-item routerLink="/admin/transfers" routerLinkActive="active">
+        <mat-icon matListItemIcon>swap_horiz</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.TRANSFERS' | translate }}</span>
+      </a>
+
       <mat-divider></mat-divider>
 
       <!-- PROCUREMENT SECTION (#12) – every role: the administrator reads all orders, a manager orders for their

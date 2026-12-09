@@ -1,0 +1,30 @@
+// Polica (#18): the same dialog layout as the code list and shelf location dialogs (#6, #14), plus the lines that name
+// the transfer being rejected.
+@use '../../admin-page';
+@use '../../code-lists/code-list-page';
+
+@include code-list-page.upsert-dialog;
+
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-icon {
+  color: #c62828;
+}
+
+.dialog-subject {
+  margin: 0 0 4px;
+  color: admin-page.$text-primary;
+}
+
+.reason {
+  margin: 0 0 12px;
+  white-space: pre-line;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+}

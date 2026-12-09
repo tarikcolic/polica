@@ -1,0 +1,63 @@
+<!-- Polica (#18): reject transfer dialog (logic in transfer-reject-dialog.component.ts) -->
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon class="title-icon">thumb_down</mat-icon>
+  {{ 'TRANSFERS.REJECT.TITLE' | translate }}
+</h2>
+
+<mat-dialog-content>
+  <!-- what is being refused: medication, lot, packs, from which pharmacy -->
+  <p class="dialog-subject">
+    {{
+      'TRANSFERS.REJECT.MESSAGE'
+        | translate
+          : {
+              quantity: data.quantity,
+              medication: data.medicationName + ' ' + data.medicationStrength,
+              lot: data.lotNumber,
+              from: data.fromPharmacyName,
+            }
+    }}
+  </p>
+  <p class="reason muted">{{ 'TRANSFERS.REASON' | translate }}: {{ data.reason }}</p>
+
+  <!-- id="transfer-reject-form" connects the Reject button below (outside the <form>) to this form -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" id="transfer-reject-form" class="dialog-form">
+    @if (errorMessage) {
+      <div class="error-banner" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'TRANSFERS.REJECT.NOTE' | translate }}</mat-label>
+      <textarea
+        matInput
+        formControlName="rejectionNote"
+        rows="3"
+        [maxlength]="maxLength"
+        [placeholder]="'TRANSFERS.REJECT.NOTE_PLACEHOLDER' | translate"
+        cdkFocusInitial
+      ></textarea>
+      <mat-hint>{{ 'TRANSFERS.REJECT.NOTE_HINT' | translate }}</mat-hint>
+      <mat-hint align="end">{{ form.controls.rejectionNote.value.length }}/{{ maxLength }}</mat-hint>
+      <!-- required / maxlength from the validators, or the server's message -->
+      <mat-error><app-fit-field-error [control]="form.controls.rejectionNote" /></mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <!-- red: rejecting ends the transfer for good -->
+  <button mat-flat-button color="warn" type="submit" form="transfer-reject-form" [disabled]="isLoading">
+    @if (isLoading) {
+      <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+    } @else {
+      <mat-icon>thumb_down</mat-icon>
+    }
+    {{ 'TRANSFERS.REJECT.CONFIRM' | translate }}
+  </button>
+</mat-dialog-actions>

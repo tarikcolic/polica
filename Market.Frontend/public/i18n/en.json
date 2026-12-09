@@ -95,6 +95,7 @@
       "STOCK": "Stock overview",
       "DISPENSES": "Dispensing",
       "EXPIRY_ALERTS": "Expiry alerts",
+      "TRANSFERS": "Transfers",
       "PROCUREMENT": "PROCUREMENT",
       "PURCHASE_ORDERS": "Purchase orders",
       "CODE_LISTS": "CODE LISTS",
@@ -560,7 +561,8 @@
       "AVAILABLE": "Available",
       "MINIMUM": "Minimum",
       "SHORTAGE": "Missing"
-    }
+    },
+    "REQUEST_TRANSFER": "Request transfer"
   },
   "DISPENSES": {
     "TITLE": "Dispensing",
@@ -666,7 +668,8 @@
       "SOLD_OUT": "Sold out",
       "TRANSFERRED": "Transferred",
       "WRITTEN_OFF": "Written off"
-    }
+    },
+    "REQUEST_TRANSFER": "Request a transfer of this batch"
   },
   "TRANSFER_SUGGESTIONS": {
     "TITLE": "Transfer destination suggestion",
@@ -682,7 +685,95 @@
     "EMPTY_MESSAGE": "No other active pharmacy dispensed this medication in the consumption period. If the batch cannot be sold before it expires, propose a write-off.",
     "EXPIRED": "The batch has expired, so it cannot be transferred. Propose a write-off.",
     "PROPOSE_WRITE_OFF": "Propose write-off",
-    "WRITE_OFF_SOON": "Batch write-off is not available yet (it comes in the next step)."
+    "WRITE_OFF_SOON": "Batch write-off is not available yet (it comes in the next step).",
+    "CHOOSE": "Choose as destination"
+  },
+  "TRANSFERS": {
+    "TITLE": "Transfers",
+    "SUBTITLE": "Moving packs of a batch between pharmacies: your pharmacy's outgoing requests and the incoming ones you approve or reject.",
+    "SUBTITLE_ADMIN": "Transfers between all pharmacies of the chain (read-only).",
+    "ADD": "Request transfer",
+    "TAB_OUTGOING": "Outgoing",
+    "TAB_INCOMING": "Incoming",
+    "ALL_STATUSES": "All statuses",
+    "PHARMACY": "Pharmacy",
+    "ALL_PHARMACIES": "All pharmacies",
+    "NO_RESULTS_MESSAGE": "No transfer matches the selected filters.",
+    "CLEAR_FILTERS": "Clear filters",
+    "EMPTY_TITLE": "No transfers yet",
+    "EMPTY_MESSAGE_ADMIN": "When a pharmacy manager requests a transfer, it will appear here.",
+    "EMPTY_OUTGOING_TITLE": "No outgoing transfers",
+    "EMPTY_OUTGOING_MESSAGE": "A batch close to expiry can be moved to a pharmacy that sells it faster: from the alert list, the stock overview or here.",
+    "EMPTY_INCOMING_TITLE": "No incoming transfers",
+    "EMPTY_INCOMING_MESSAGE": "When another pharmacy asks to send you a batch, the request will appear here for approval.",
+    "QUANTITY": "Quantity",
+    "FROM": "From pharmacy",
+    "TO": "To pharmacy",
+    "REASON": "Reason",
+    "REQUESTED": "Requested",
+    "APPROVED_BY": "Approved by {{name}}",
+    "REJECTED_BY": "Rejected by {{name}}",
+    "STATUS": {
+      "REQUESTED": "Requested",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "SHIPPED": "Shipped",
+      "RECEIVED": "Received",
+      "CANCELLED": "Cancelled"
+    },
+    "APPROVE": {
+      "BUTTON": "Approve",
+      "TITLE": "Approve transfer #{{id}}?",
+      "MESSAGE": "Your pharmacy accepts {{quantity}} packs of {{medication}} (lot {{lot}}) from {{from}}. Stock changes only when the source pharmacy ships the goods.",
+      "CONFIRM": "Approve transfer",
+      "SUCCESS": "Transfer #{{id}} approved."
+    },
+    "REJECT": {
+      "BUTTON": "Reject",
+      "TITLE": "Reject transfer",
+      "MESSAGE": "You are rejecting {{quantity}} packs of {{medication}} (lot {{lot}}) from {{from}}.",
+      "NOTE": "Rejection note",
+      "NOTE_PLACEHOLDER": "e.g. We have enough stock until the expiry date",
+      "NOTE_HINT": "Required. The source pharmacy sees the note on the transfer.",
+      "CONFIRM": "Reject transfer",
+      "SUCCESS": "Transfer #{{id}} rejected."
+    },
+    "CANCEL": {
+      "BUTTON": "Cancel",
+      "TITLE": "Cancel transfer #{{id}}?",
+      "MESSAGE": "The request to move {{quantity}} packs of {{medication}} (lot {{lot}}) to {{to}} will be cancelled. This cannot be undone.",
+      "CONFIRM": "Cancel transfer",
+      "SUCCESS": "Transfer #{{id}} cancelled."
+    },
+    "NEW": {
+      "TITLE": "Transfer request",
+      "SUBTITLE": "Move part of a batch to a pharmacy that will sell it before it expires. The destination pharmacy's manager approves the request.",
+      "STEP_BATCH": "Batch and quantity",
+      "STEP_DESTINATION": "Destination",
+      "STEP_CONFIRM": "Reason and confirmation",
+      "BATCH": "Batch",
+      "BATCH_PLACEHOLDER": "Medication name, ATC code or lot number",
+      "BATCH_HINT": "Batches of your pharmacy with packs in stock; expired ones cannot be chosen.",
+      "PACKS": "{{count}} packs",
+      "ON_SHELF": "In stock",
+      "IN_OPEN_TRANSFERS": "In open transfers",
+      "AVAILABLE": "Available for transfer",
+      "CANNOT_RECALLED": "The batch was recalled and cannot be moved.",
+      "CANNOT_EXPIRED": "The batch has expired and cannot be moved. Propose a write-off.",
+      "CANNOT_NOTHING_AVAILABLE": "All packs of this batch are already in open transfers.",
+      "QUANTITY_HINT": "At most {{available}} packs.",
+      "BACK_TO_LIST": "Back to transfers",
+      "NEXT": "Next",
+      "BACK": "Back",
+      "DESTINATION_HINT": "An active pharmacy other than yours. You can also pick it from the suggestion below.",
+      "SUGGESTIONS_TITLE": "Suggestion: where this medication sells fastest",
+      "REASON_PLACEHOLDER": "e.g. Expires in 25 days, and AP-03 sells this medication three times faster",
+      "REASON_HINT": "Required. The destination pharmacy's manager sees the reason when deciding.",
+      "STOCK_NOTE": "Sending the request does not change stock: the packs leave your pharmacy only when the transfer is shipped.",
+      "SUBMIT": "Send request",
+      "SUBMITTING": "Sending...",
+      "SUCCESS": "Requested a transfer of {{quantity}} packs of lot {{lot}} to {{to}}."
+    }
   },
   "UI_KIT": {
     "TITLE": "UI kit",

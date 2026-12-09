@@ -96,6 +96,29 @@
   background: #f1f8e9;
 }
 
+// Polica (#18): the panel as a destination picker (stepper step 2)
+.select-cell {
+  width: 48px;
+  padding-right: 0;
+}
+
+.selectable-row {
+  cursor: pointer;
+
+  &:hover td {
+    background: admin-page.$primary-lighter;
+  }
+}
+
+// the chosen destination: a coloured left edge and a light background (stronger than the green "covers" row)
+.selected-row td {
+  background: admin-page.$primary-lighter;
+}
+
+.selected-row td:first-child {
+  box-shadow: inset 4px 0 0 admin-page.$primary-color;
+}
+
 .legend {
   margin: 0;
   font-size: 12px;
