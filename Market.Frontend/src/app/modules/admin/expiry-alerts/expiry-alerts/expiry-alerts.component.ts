@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map, Subscription } from 'rxjs';
 import {
@@ -41,6 +42,7 @@ type AcknowledgedFilter = 'no' | 'yes' | 'all';
  * The backend scopes the data and checks the roles (ExpiryAlertsController and its handlers).
  * Polica (#17): a manager and the administrator also get "Prijedlog transfera" on every row whose batch is still on the
  * shelf; it opens the transfer suggestion dialog (TransferSuggestionsModule).
+ * Polica (#18): a manager also gets "Zatraži transfer", which opens the transfer stepper with the batch prefilled.
  *
  * The default view is "not acknowledged" with resolved alerts hidden: exactly what the bell in the header counts
  * (ExpiryAlertBadgeService), so the number on the bell and the number of rows here agree. After an acknowledge or a run
@@ -64,6 +66,7 @@ export class ExpiryAlertsComponent
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
 
   /** Signals from the decoded JWT; they only choose what the page shows (the API checks the roles again). */
   private readonly currentUser = inject(CurrentUserService);
@@ -76,6 +79,9 @@ export class ExpiryAlertsComponent
    * (#18). The API checks the same rule (GET api/stock/{id}/transfer-suggestions, 403 otherwise).
    */
   readonly canSeeTransferSuggestions = computed(() => this.currentUser.isAdmin() || this.currentUser.isManager());
+
+  /** Polica (#18): only a manager requests a transfer (the API's "Manager" policy on POST api/transfers). */
+  readonly isManager = this.currentUser.isManager;
 
   /** Used by the template: the level pill (shared with the stock overview, #14), resolution badge, level options. */
   protected readonly expiryBadge = expiryBadge;
@@ -121,6 +127,7 @@ export class ExpiryAlertsComponent
       columns.unshift('pharmacy');
     }
     if (this.isStaff() || this.canSeeTransferSuggestions()) {
+      // also covers the transfer request of #18 (manager = staff)
       columns.push('actions');
     }
     return columns;
@@ -132,6 +139,23 @@ export class ExpiryAlertsComponent
    */
   canSuggestTransfer(row: ListExpiryAlertsQueryDto): boolean {
     return this.canSeeTransferSuggestions() && row.resolution === ExpiryAlertResolution.None && row.quantity > 0;
+  }
+
+  /**
+   * Polica (#18): "Zatraži transfer" is offered to a manager while the batch can still be moved: an open alert with packs
+   * left and NOT expired (days left > 0; an expired batch is written off instead, #20). The stepper and the API check the
+   * same rules (plus the packs already promised to other transfers).
+   */
+  canRequestTransfer(row: ListExpiryAlertsQueryDto): boolean {
+    return this.isManager() && row.resolution === ExpiryAlertResolution.None && row.quantity > 0 && row.daysLeft > 0;
+  }
+
+  /**
+   * Polica (#18): opens the transfer stepper with this alert's batch already chosen (acceptance criterion of #18:
+   * "request from an alert row prefills the batch"). The stock item travels in the URL, so the stepper loads it itself.
+   */
+  requestTransfer(row: ListExpiryAlertsQueryDto): void {
+    this.router.navigate(['/admin/transfers/new'], { queryParams: { stockItemId: row.stockItemId } });
   }
 
   /**

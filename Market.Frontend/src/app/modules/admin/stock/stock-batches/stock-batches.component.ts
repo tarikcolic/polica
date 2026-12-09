@@ -78,6 +78,8 @@ export class StockBatchesComponent extends BaseListPagedComponent<ListStockQuery
   readonly isAdmin = this.currentUser.isAdmin;
   /** Manager or pharmacist: works in the pharmacy, so may change the shelf location (the "PharmacyStaff" policy). */
   readonly isStaff = computed(() => this.currentUser.isManager() || this.currentUser.isEmployee());
+  /** Polica (#18): only a manager requests a transfer (the API's "Manager" policy on POST api/transfers). */
+  readonly isManager = this.currentUser.isManager;
 
   readonly alertLevels = EXPIRY_ALERT_LEVELS;
   readonly expiryBadge = expiryBadge;
@@ -255,8 +257,8 @@ export class StockBatchesComponent extends BaseListPagedComponent<ListStockQuery
 
   /**
    * Opens the shelf location dialog. On save the dialog closes with true; the list is reloaded so the row shows the
-   * stored (trimmed) value. Later issues add their actions to the same row menu: request transfer (#18, manager) and
-   * propose write-off (#20).
+   * stored (trimmed) value. Later issues add their actions to the same row menu: request transfer (#18, manager, below)
+   * and propose write-off (#20).
    */
   onEditShelfLocation(row: ListStockQueryDto): void {
     this.dialog
@@ -276,6 +278,21 @@ export class StockBatchesComponent extends BaseListPagedComponent<ListStockQuery
           this.loadPagedData();
         }
       });
+  }
+
+  // === Row action: request transfer (manager, #18) ===
+
+  /**
+   * Polica (#18): "Zatraži transfer" is offered while the batch can still be moved: packs on the shelf and NOT expired
+   * (days left > 0). The stepper and the API check the same rules (plus the packs already promised to other transfers).
+   */
+  canRequestTransfer(row: ListStockQueryDto): boolean {
+    return this.isManager() && row.quantity > 0 && row.daysLeft > 0;
+  }
+
+  /** Polica (#18): opens the transfer stepper with this batch already chosen (?stockItemId=…). */
+  onRequestTransfer(row: ListStockQueryDto): void {
+    this.router.navigate(['/admin/transfers/new'], { queryParams: { stockItemId: row.id } });
   }
 
   // === Helpers ===

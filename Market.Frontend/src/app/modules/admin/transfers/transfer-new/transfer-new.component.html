@@ -1,0 +1,266 @@
+<!-- Polica (#18): transfer request stepper (logic in transfer-new.component.ts), following the starter's checkout:
+     a linear mat-stepper, one form per step ([stepControl]), the last step shows a summary and sends. -->
+<div class="transfer-new-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>local_shipping</mat-icon></div>
+      <div>
+        <h1>{{ 'TRANSFERS.NEW.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'TRANSFERS.NEW.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <mat-stepper linear labelPosition="bottom">
+      <!-- STEP 1: batch and quantity ([stepControl]: a movable batch is chosen and the quantity fits) -->
+      <mat-step [stepControl]="batchForm" [editable]="!isLoading">
+        <ng-template matStepLabel>{{ 'TRANSFERS.NEW.STEP_BATCH' | translate }}</ng-template>
+
+        <form [formGroup]="batchForm" class="step-form">
+          <!-- the batch: search the own pharmacy's stock; prefilled when the page was opened from an alert or a stock row -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'TRANSFERS.NEW.BATCH' | translate }}</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input
+              matInput
+              [formControl]="batchSearch"
+              [matAutocomplete]="batchAuto"
+              [placeholder]="'TRANSFERS.NEW.BATCH_PLACEHOLDER' | translate"
+              autocomplete="off"
+            />
+            @if (searchingBatches || loadingSource) {
+              <mat-spinner matSuffix diameter="18" class="field-spinner"></mat-spinner>
+            }
+            <mat-hint>{{ 'TRANSFERS.NEW.BATCH_HINT' | translate }}</mat-hint>
+          </mat-form-field>
+
+          <mat-autocomplete #batchAuto="matAutocomplete" [displayWith]="displayBatch" (optionSelected)="onBatchPicked($event.option.value)">
+            @for (row of batchOptions; track row.id) {
+              <!-- an expired batch is listed but cannot be picked (no transfer of an expired batch, issue #18) -->
+              <mat-option [value]="row" [disabled]="row.daysLeft <= 0" class="batch-option">
+                <div class="option-main">
+                  {{ row.medicationName }} {{ row.medicationStrength }}
+                  <span class="muted">· {{ 'STOCK.LOT_NUMBER' | translate }} <span class="mono">{{ row.lotNumber }}</span></span>
+                </div>
+                <div class="option-sub muted">
+                  {{ 'TRANSFERS.NEW.PACKS' | translate: { count: row.quantity } }} ·
+                  {{ row.expiryDate | date }}
+                  @if (row.daysLeft > 0) {
+                    ({{ 'STOCK.DAYS_LEFT' | translate: { days: row.daysLeft } }})
+                  } @else {
+                    ({{ 'STOCK.EXPIRED' | translate }})
+                  }
+                </div>
+              </mat-option>
+            }
+          </mat-autocomplete>
+
+          <!-- the server's error about the batch (it has no field of its own: the search field stands for it) -->
+          @if (batchForm.controls.stockItemId.getError('server'); as serverError) {
+            <div class="field-error" role="alert">{{ serverError }}</div>
+          }
+
+          @if (sourceError) {
+            <div class="error-banner" role="alert">
+              <mat-icon>error_outline</mat-icon>
+              <span>{{ sourceError }}</span>
+            </div>
+          }
+
+          @if (source) {
+            <!-- the chosen batch: where it is, how long it lasts, how many packs can still be promised -->
+            <dl class="source-card">
+              <dt>{{ 'TRANSFERS.FROM' | translate }}</dt>
+              <dd>{{ source.pharmacyName }}</dd>
+              <dt>{{ 'STOCK.MEDICATION' | translate }}</dt>
+              <dd>
+                {{ source.medicationName }} {{ source.medicationStrength }}
+                <span class="muted mono">{{ source.atcCode }}</span>
+              </dd>
+              <dt>{{ 'STOCK.LOT_NUMBER' | translate }}</dt>
+              <dd class="mono">{{ source.lotNumber }}</dd>
+              <dt>{{ 'STOCK.EXPIRY_DATE' | translate }}</dt>
+              <dd>
+                {{ source.expiryDate | date }}
+                <span class="muted" [class.expired-text]="source.daysLeft <= 0">
+                  @if (source.daysLeft > 0) {
+                    ({{ 'STOCK.DAYS_LEFT' | translate: { days: source.daysLeft } }})
+                  } @else if (source.daysLeft === 0) {
+                    ({{ 'STOCK.EXPIRES_TODAY' | translate }})
+                  } @else {
+                    ({{ 'STOCK.EXPIRED' | translate }})
+                  }
+                </span>
+              </dd>
+              <dt>{{ 'TRANSFERS.NEW.ON_SHELF' | translate }}</dt>
+              <dd>{{ source.quantity }}</dd>
+              <dt>{{ 'TRANSFERS.NEW.IN_OPEN_TRANSFERS' | translate }}</dt>
+              <dd>{{ source.openTransferQuantity }}</dd>
+              <dt>{{ 'TRANSFERS.NEW.AVAILABLE' | translate }}</dt>
+              <dd class="strong">{{ source.availableQuantity }}</dd>
+            </dl>
+
+            @if (!source.canBeMoved) {
+              <!-- why this batch cannot be moved (the API refuses it too) -->
+              <div class="warning-banner" role="status">
+                <mat-icon>block</mat-icon>
+                <span>
+                  @if (source.isRecalled) {
+                    {{ 'TRANSFERS.NEW.CANNOT_RECALLED' | translate }}
+                  } @else if (source.daysLeft <= 0) {
+                    {{ 'TRANSFERS.NEW.CANNOT_EXPIRED' | translate }}
+                  } @else {
+                    {{ 'TRANSFERS.NEW.CANNOT_NOTHING_AVAILABLE' | translate }}
+                  }
+                </span>
+              </div>
+            } @else {
+              <mat-form-field appearance="outline" class="quantity-field">
+                <mat-label>{{ 'TRANSFERS.QUANTITY' | translate }}</mat-label>
+                <input matInput type="number" formControlName="quantity" min="1" [max]="source.availableQuantity" />
+                <mat-hint>{{ 'TRANSFERS.NEW.QUANTITY_HINT' | translate: { available: source.availableQuantity } }}</mat-hint>
+                <!-- required / min / max / integer from the validators, or the server's message -->
+                <mat-error><app-fit-field-error [control]="batchForm.controls.quantity" /></mat-error>
+              </mat-form-field>
+            }
+          }
+        </form>
+
+        <div class="step-actions">
+          <a mat-button routerLink="/admin/transfers">
+            <mat-icon>arrow_back</mat-icon>
+            {{ 'TRANSFERS.NEW.BACK_TO_LIST' | translate }}
+          </a>
+          <button mat-flat-button type="button" matStepperNext (click)="batchForm.markAllAsTouched()">
+            {{ 'TRANSFERS.NEW.NEXT' | translate }}
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </mat-step>
+
+      <!-- STEP 2: destination, with the suggestion of #17 for this batch and quantity -->
+      <mat-step [stepControl]="destinationForm" [editable]="!isLoading">
+        <ng-template matStepLabel>{{ 'TRANSFERS.NEW.STEP_DESTINATION' | translate }}</ng-template>
+
+        <!-- matStepContent: the step's content (and the suggestion panel's request) is created only when the step is first
+             opened, when the batch and quantity of step 1 are known -->
+        <ng-template matStepContent>
+          <form [formGroup]="destinationForm" class="step-form">
+            <!-- every active pharmacy except our own (lookup of #7) -->
+            <!-- subscriptSizing="dynamic": the two-line hint pushes the suggestion heading down instead of overlapping it -->
+            <mat-form-field appearance="outline" class="destination-field" subscriptSizing="dynamic">
+              <mat-label>{{ 'TRANSFERS.TO' | translate }}</mat-label>
+              <mat-select formControlName="toPharmacyId">
+                @for (pharmacy of destinations; track pharmacy.id) {
+                  <mat-option [value]="pharmacy.id">{{ pharmacy.code }} {{ pharmacy.name }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint>{{ 'TRANSFERS.NEW.DESTINATION_HINT' | translate }}</mat-hint>
+              <mat-error><app-fit-field-error [control]="destinationForm.controls.toPharmacyId" /></mat-error>
+            </mat-form-field>
+          </form>
+
+          <!-- the suggestion of #17 for this batch and quantity; a click on a row picks that pharmacy above -->
+          @if (source) {
+            <h3 class="section-subtitle">
+              <mat-icon>insights</mat-icon>
+              {{ 'TRANSFERS.NEW.SUGGESTIONS_TITLE' | translate }}
+            </h3>
+            <app-transfer-suggestions-panel
+              [stockItemId]="source.stockItemId"
+              [quantityToMove]="quantity"
+              [selectable]="true"
+              [selectedPharmacyId]="destinationForm.controls.toPharmacyId.value"
+              (pharmacySelected)="onSuggestionPicked($event)"
+            ></app-transfer-suggestions-panel>
+          }
+
+          <div class="step-actions">
+            <button mat-button type="button" matStepperPrevious>
+              <mat-icon>arrow_back</mat-icon>
+              {{ 'TRANSFERS.NEW.BACK' | translate }}
+            </button>
+            <button mat-flat-button type="button" matStepperNext (click)="destinationForm.markAllAsTouched()">
+              {{ 'TRANSFERS.NEW.NEXT' | translate }}
+              <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </ng-template>
+      </mat-step>
+
+      <!-- STEP 3: reason, summary and sending -->
+      <mat-step [stepControl]="reasonForm">
+        <ng-template matStepLabel>{{ 'TRANSFERS.NEW.STEP_CONFIRM' | translate }}</ng-template>
+
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <form [formGroup]="reasonForm" class="step-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'TRANSFERS.REASON' | translate }}</mat-label>
+            <textarea
+              matInput
+              formControlName="reason"
+              rows="3"
+              [maxlength]="reasonMaxLength"
+              [placeholder]="'TRANSFERS.NEW.REASON_PLACEHOLDER' | translate"
+            ></textarea>
+            <mat-hint>{{ 'TRANSFERS.NEW.REASON_HINT' | translate }}</mat-hint>
+            <mat-hint align="end">{{ reasonForm.controls.reason.value.length }}/{{ reasonMaxLength }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="reasonForm.controls.reason" /></mat-error>
+          </mat-form-field>
+        </form>
+
+        <!-- the whole request before it is sent -->
+        @if (source) {
+          <dl class="summary">
+            <dt>{{ 'STOCK.MEDICATION' | translate }}</dt>
+            <dd>{{ source.medicationName }} {{ source.medicationStrength }}</dd>
+            <dt>{{ 'STOCK.LOT_NUMBER' | translate }}</dt>
+            <dd class="mono">{{ source.lotNumber }}</dd>
+            <dt>{{ 'STOCK.EXPIRY_DATE' | translate }}</dt>
+            <dd>{{ source.expiryDate | date }}</dd>
+            <dt>{{ 'TRANSFERS.QUANTITY' | translate }}</dt>
+            <dd class="strong">{{ quantity ?? '—' }}</dd>
+            <dt>{{ 'TRANSFERS.FROM' | translate }}</dt>
+            <dd>{{ source.pharmacyName }}</dd>
+            <dt>{{ 'TRANSFERS.TO' | translate }}</dt>
+            <dd>{{ destinationName }}</dd>
+          </dl>
+        }
+
+        <!-- acceptance criterion of #18: stock does not change until the packs are shipped (#19) -->
+        <p class="info-note">
+          <mat-icon>info</mat-icon>
+          <span>{{ 'TRANSFERS.NEW.STOCK_NOTE' | translate }}</span>
+        </p>
+
+        <div class="step-actions">
+          <button mat-button type="button" matStepperPrevious [disabled]="isLoading">
+            <mat-icon>arrow_back</mat-icon>
+            {{ 'TRANSFERS.NEW.BACK' | translate }}
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            (click)="submit()"
+            [disabled]="isLoading || batchForm.invalid || destinationForm.invalid"
+          >
+            @if (isLoading) {
+              <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+            } @else {
+              <mat-icon>send</mat-icon>
+            }
+            {{ (isLoading ? 'TRANSFERS.NEW.SUBMITTING' : 'TRANSFERS.NEW.SUBMIT') | translate }}
+          </button>
+        </div>
+      </mat-step>
+    </mat-stepper>
+  </div>
+</div>

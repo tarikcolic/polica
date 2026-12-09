@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
@@ -26,6 +26,11 @@ import { getErrorMessage } from '../../../../../core/interceptors/error-logging-
  * chooses here, not on the database.
  * Four states, as on the list pages: error (banner + retry) → loading (skeleton) → expired batch / no demand (message
  * with the write-off link) → table.
+ *
+ * Polica (#18): in the stepper the panel is also a PICKER: with [selectable]="true" every row gets a "choose" button
+ * (and the row itself is clickable), a click emits (pharmacySelected) with that pharmacy's Id, and [selectedPharmacyId]
+ * highlights the chosen row. The stepper keeps the choice in its own form (the destination select), so the panel stays
+ * stateless and the dialog of #17 (selectable false) is unchanged.
  */
 @Component({
   selector: 'app-transfer-suggestions-panel',
@@ -47,10 +52,23 @@ export class TransferSuggestionsPanelComponent extends BaseComponent implements 
    */
   @Input() quantityToMove: number | null = null;
 
+  /** Polica (#18): true = rows can be chosen as the destination (stepper step 2); false (default) = read-only (#17 dialog). */
+  @Input() selectable = false;
+
+  /** Polica (#18): the destination chosen in the host's form; its row is highlighted. null = none. */
+  @Input() selectedPharmacyId: number | null = null;
+
+  /** Polica (#18): emits the pharmacy Id of the row the user chose (only when selectable). */
+  @Output() readonly pharmacySelected = new EventEmitter<number>();
+
   /** The last answer of the API; undefined until the first one arrives. */
   result?: GetTransferSuggestionsQueryDto;
 
-  protected readonly displayedColumns = ['pharmacy', 'consumption', 'currentStock', 'estimatedSellThrough'];
+  /** Table columns; the "choose" column only when the panel is a picker (#18). */
+  protected get displayedColumns(): string[] {
+    const columns = ['pharmacy', 'consumption', 'currentStock', 'estimatedSellThrough'];
+    return this.selectable ? ['select', ...columns] : columns;
+  }
 
   private loadSubscription?: Subscription;
 
@@ -77,6 +95,13 @@ export class TransferSuggestionsPanelComponent extends BaseComponent implements 
    */
   coversQuantity(row: GetTransferSuggestionsQueryItemDto): boolean {
     return this.effectiveQuantity > 0 && row.estimatedSellThrough >= this.effectiveQuantity;
+  }
+
+  /** Polica (#18): a click on a row or its button chooses that pharmacy (only when the panel is a picker). */
+  choose(row: GetTransferSuggestionsQueryItemDto): void {
+    if (this.selectable) {
+      this.pharmacySelected.emit(row.pharmacyId);
+    }
   }
 
   /** "Pokušaj ponovo" in the error banner. */

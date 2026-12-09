@@ -1,0 +1,138 @@
+// Polica (#18): transfers screen, built from the shared page mixins (../../_admin-page.scss) like the alert list (#16),
+// with a tab bar as in the stock overview (#14).
+@use '../../admin-page';
+
+.transfers-page {
+  @include admin-page.container(1320px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.tab-icon {
+  margin-right: 8px;
+}
+
+// space between the tab bar and the filters of the open tab
+.tab-body {
+  padding-top: 16px;
+}
+
+// the filters sit side by side and wrap onto new lines on a narrow screen
+.filters-card {
+  @include admin-page.card;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+}
+
+.filter-field {
+  width: 190px;
+
+  &.wide {
+    width: 240px;
+  }
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  button {
+    margin-left: auto;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  margin-bottom: 16px;
+}
+
+.name-cell {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+  font-size: 13px;
+}
+
+.expired-text {
+  color: #c62828;
+  font-weight: 500;
+}
+
+.mono {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  color: admin-page.$primary-dark;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.number-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+// at most two lines of the reason; the tooltip has the whole text
+.reason-cell {
+  max-width: 260px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.decision {
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.rejection-note {
+  max-width: 240px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-style: italic;
+  color: #c62828;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+
+  button + button {
+    margin-left: 8px;
+  }
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+// a transfer waiting for this manager's decision: a coloured left edge, like a new alert (#16)
+.waiting-row td:first-child {
+  box-shadow: inset 4px 0 0 admin-page.$primary-color;
+}
+
+// rejected or cancelled: history, greyed out (the badge still says why); the action cell stays readable
+.closed-row td {
+  opacity: 0.6;
+}
+
+@media (max-width: 600px) {
+  .filter-field,
+  .filter-field.wide {
+    width: 100%;
+  }
+}
