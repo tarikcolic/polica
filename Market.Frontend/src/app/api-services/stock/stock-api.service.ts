@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
 import {
+  GetTransferSuggestionsQueryDto,
   ListLowStockRequest,
   ListLowStockResponse,
   ListStockRequest,
@@ -38,6 +39,14 @@ export class StockApiService {
     return this.http.get<ListLowStockResponse>(`${this.baseUrl}/low-stock`, {
       params: buildHttpParams(request),
     });
+  }
+
+  /**
+   * Polica (#17): GET /api/stock/{id}/transfer-suggestions – where this batch could go (top 5 pharmacies by
+   * consumption). Manager of the batch's pharmacy or administrator; 403 for anyone else.
+   */
+  transferSuggestions(stockItemId: number): Observable<GetTransferSuggestionsQueryDto> {
+    return this.http.get<GetTransferSuggestionsQueryDto>(`${this.baseUrl}/${stockItemId}/transfer-suggestions`);
   }
 
   /** PUT /api/stock/{id}/shelf-location → 204. Too long → 400 with a field error on "shelfLocation". */

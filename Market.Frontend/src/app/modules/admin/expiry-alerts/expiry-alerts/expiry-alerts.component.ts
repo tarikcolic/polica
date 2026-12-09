@@ -2,9 +2,11 @@ import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map, Subscription } from 'rxjs';
 import {
+  ExpiryAlertResolution,
   ListExpiryAlertsQueryDto,
   ListExpiryAlertsRequest,
 } from '../../../../api-services/expiry-alerts/expiry-alerts-api.model';
@@ -19,6 +21,10 @@ import { CurrentUserService } from '../../../../core/services/auth/current-user.
 import { ExpiryAlertBadgeService } from '../../../../core/services/expiry-alert-badge.service';
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { EXPIRY_ALERT_LEVELS, expiryBadge } from '../../stock/expiry-badge';
+import {
+  TransferSuggestionsDialogComponent,
+  TransferSuggestionsDialogData,
+} from '../../transfers/suggestions/transfer-suggestions-dialog/transfer-suggestions-dialog.component';
 import { resolutionLook } from '../alert-resolution';
 
 /** Wait this long after the last key press before searching (as in the stock overview, #14). */
@@ -33,6 +39,8 @@ type AcknowledgedFilter = 'no' | 'yes' | 'all';
  *   administrator         → the whole chain, read-only, with a pharmacy filter and column, plus "Pokreni provjeru"
  *                           (run the job now; issue #16: "administrator endpoint to run it on demand").
  * The backend scopes the data and checks the roles (ExpiryAlertsController and its handlers).
+ * Polica (#17): a manager and the administrator also get "Prijedlog transfera" on every row whose batch is still on the
+ * shelf; it opens the transfer suggestion dialog (TransferSuggestionsModule).
  *
  * The default view is "not acknowledged" with resolved alerts hidden: exactly what the bell in the header counts
  * (ExpiryAlertBadgeService), so the number on the bell and the number of rows here agree. After an acknowledge or a run
@@ -55,11 +63,19 @@ export class ExpiryAlertsComponent
   private readonly toaster = inject(ToasterService);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
 
   /** Signals from the decoded JWT; they only choose what the page shows (the API checks the roles again). */
   private readonly currentUser = inject(CurrentUserService);
   readonly isAdmin = this.currentUser.isAdmin;
   readonly isStaff = computed(() => this.currentUser.isManager() || this.currentUser.isEmployee());
+
+  /**
+   * Polica (#17): who may see the transfer suggestion: the manager (the list shows only their own pharmacy, so every
+   * row is a batch of theirs) and the administrator. Not a pharmacist: requesting a transfer is the manager's decision
+   * (#18). The API checks the same rule (GET api/stock/{id}/transfer-suggestions, 403 otherwise).
+   */
+  readonly canSeeTransferSuggestions = computed(() => this.currentUser.isAdmin() || this.currentUser.isManager());
 
   /** Used by the template: the level pill (shared with the stock overview, #14), resolution badge, level options. */
   protected readonly expiryBadge = expiryBadge;
@@ -95,16 +111,43 @@ export class ExpiryAlertsComponent
     this.request.includeResolved = false;
   }
 
-  /** Column order; the pharmacy column only for the administrator, the action column only for staff. */
+  /**
+   * Column order; the pharmacy column only for the administrator. The action column for staff (acknowledge) and, from
+   * #17, for the administrator too (transfer suggestion).
+   */
   get displayedColumns(): string[] {
     const columns = ['medication', 'lot', 'expiryDate', 'level', 'quantity', 'shelfLocation', 'createdAt', 'status'];
     if (this.isAdmin()) {
       columns.unshift('pharmacy');
     }
-    if (this.isStaff()) {
+    if (this.isStaff() || this.canSeeTransferSuggestions()) {
       columns.push('actions');
     }
     return columns;
+  }
+
+  /**
+   * Polica (#17): the "Prijedlog transfera" button is shown only while the batch is still on the shelf: an open alert
+   * (not sold out, transferred or written off) with packs left. A resolved alert has nothing left to move.
+   */
+  canSuggestTransfer(row: ListExpiryAlertsQueryDto): boolean {
+    return this.canSeeTransferSuggestions() && row.resolution === ExpiryAlertResolution.None && row.quantity > 0;
+  }
+
+  /**
+   * Polica (#17): opens the transfer suggestion for the alert's batch (step 5 of the flow). No quantity is passed: from
+   * an alert the whole batch is to be moved, so the panel compares the estimates with all its packs. Read-only, so
+   * nothing is reloaded when the dialog closes.
+   */
+  openTransferSuggestions(row: ListExpiryAlertsQueryDto): void {
+    this.dialog.open<TransferSuggestionsDialogComponent, TransferSuggestionsDialogData>(
+      TransferSuggestionsDialogComponent,
+      {
+        width: '760px',
+        maxWidth: '95vw',
+        data: { stockItemId: row.stockItemId },
+      }
+    );
   }
 
   /** true when the user changed any filter from the default view; the empty state then offers "reset filters". */

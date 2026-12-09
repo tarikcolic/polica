@@ -1,0 +1,14 @@
+<!-- Polica (#17): dialog around the transfer suggestion panel (opened from an expiry alert row, #16) -->
+<h2 mat-dialog-title>{{ 'TRANSFER_SUGGESTIONS.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <p class="intro">{{ 'TRANSFER_SUGGESTIONS.INTRO' | translate }}</p>
+  <app-transfer-suggestions-panel
+    [stockItemId]="data.stockItemId"
+    [quantityToMove]="data.quantityToMove ?? null"
+  ></app-transfer-suggestions-panel>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close cdkFocusInitial>{{ 'COMMON.CLOSE' | translate }}</button>
+</mat-dialog-actions>

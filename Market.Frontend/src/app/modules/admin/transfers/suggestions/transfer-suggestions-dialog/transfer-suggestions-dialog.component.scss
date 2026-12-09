@@ -1,0 +1,8 @@
+// Polica (#17): the dialog only adds a short explanation above the panel.
+@use '../../../admin-page';
+
+.intro {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: admin-page.$text-secondary;
+}

@@ -1,0 +1,109 @@
+<!-- Polica (#17): transfer destination suggestion panel (logic in transfer-suggestions-panel.component.ts).
+     States in order: error → loading → expired batch → no demand → table. -->
+<div class="suggestions-panel">
+  @if (errorMessage) {
+    <div class="error-banner" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage }}</span>
+      <button mat-stroked-button (click)="retry()">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else if (isLoading || !result) {
+    <app-fit-table-skeleton [rows]="3" [columns]="4"></app-fit-table-skeleton>
+  } @else {
+    <!-- WHAT is being moved: the source batch, its packs and how long it still lasts -->
+    <div class="source-summary">
+      <div class="source-name">
+        {{ result.medicationName }} {{ result.medicationStrength }}
+        <span class="muted">· {{ 'STOCK.LOT_NUMBER' | translate }} <span class="mono">{{ result.lotNumber }}</span></span>
+      </div>
+      <div class="muted">
+        {{ result.pharmacyName }} ·
+        {{ 'TRANSFER_SUGGESTIONS.TO_MOVE' | translate: { quantity: effectiveQuantity, available: result.quantity } }} ·
+        {{ 'STOCK.EXPIRY_DATE' | translate }} {{ result.expiryDate | date }}
+        @if (result.daysUntilExpiry > 0) {
+          ({{ 'STOCK.DAYS_LEFT' | translate: { days: result.daysUntilExpiry } }})
+        } @else if (result.daysUntilExpiry === 0) {
+          ({{ 'STOCK.EXPIRES_TODAY' | translate }})
+        } @else {
+          ({{ 'STOCK.EXPIRED' | translate }})
+        }
+      </div>
+    </div>
+
+    @if (isExpired) {
+      <!-- an expired batch cannot be sold anywhere: no transfer (#18 refuses it), only a write-off (#20) -->
+      <div class="warning-banner" role="status">
+        <mat-icon>block</mat-icon>
+        <span>{{ 'TRANSFER_SUGGESTIONS.EXPIRED' | translate }}</span>
+        <ng-container *ngTemplateOutlet="writeOffLink"></ng-container>
+      </div>
+    } @else if (result.suggestions.length === 0) {
+      <!-- issue #17: "No demand in other pharmacies" with a link to propose a write-off -->
+      <app-fit-empty-state
+        icon="remove_shopping_cart"
+        titleKey="TRANSFER_SUGGESTIONS.EMPTY_TITLE"
+        messageKey="TRANSFER_SUGGESTIONS.EMPTY_MESSAGE"
+      >
+        <ng-container *ngTemplateOutlet="writeOffLink"></ng-container>
+      </app-fit-empty-state>
+    } @else {
+      <table mat-table [dataSource]="result.suggestions" class="suggestions-table">
+        <ng-container matColumnDef="pharmacy">
+          <th mat-header-cell *matHeaderCellDef>{{ 'TRANSFER_SUGGESTIONS.PHARMACY' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="name-cell">{{ row.pharmacyName }}</td>
+        </ng-container>
+
+        <!-- the header names the look-back period from Settings, e.g. "Potrošnja (30 dana)" -->
+        <ng-container matColumnDef="consumption">
+          <th mat-header-cell *matHeaderCellDef class="number-cell">
+            {{ 'TRANSFER_SUGGESTIONS.CONSUMPTION' | translate: { days: result.lookbackDays } }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="number-cell">{{ row.consumption }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="currentStock">
+          <th mat-header-cell *matHeaderCellDef class="number-cell">{{ 'TRANSFER_SUGGESTIONS.CURRENT_STOCK' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="number-cell">{{ row.currentStock }}</td>
+        </ng-container>
+
+        <!-- the estimate, with the green mark where it covers the quantity being moved -->
+        <ng-container matColumnDef="estimatedSellThrough">
+          <th mat-header-cell *matHeaderCellDef class="number-cell">{{ 'TRANSFER_SUGGESTIONS.ESTIMATE' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="number-cell">
+            <span class="estimate">
+              @if (coversQuantity(row)) {
+                <mat-icon
+                  class="covers-icon"
+                  [matTooltip]="'TRANSFER_SUGGESTIONS.COVERS_TOOLTIP' | translate: { quantity: effectiveQuantity }"
+                  [attr.aria-label]="'TRANSFER_SUGGESTIONS.COVERS_TOOLTIP' | translate: { quantity: effectiveQuantity }"
+                  >check_circle</mat-icon
+                >
+              }
+              {{ row.estimatedSellThrough }}
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" [class.covers-row]="coversQuantity(row)"></tr>
+      </table>
+
+      <!-- how to read the table: what the mark and the estimate mean -->
+      <p class="legend">
+        <mat-icon class="covers-icon small">check_circle</mat-icon>
+        {{ 'TRANSFER_SUGGESTIONS.LEGEND' | translate: { quantity: effectiveQuantity, days: result.lookbackDays } }}
+      </p>
+    }
+  }
+</div>
+
+<!-- "Predloži otpis": the write-off arrives in #20, which connects this button to its form. Until then it is shown
+     disabled; the tooltip sits on the wrapper because a disabled button receives no mouse events. -->
+<ng-template #writeOffLink>
+  <span class="write-off-link" [matTooltip]="'TRANSFER_SUGGESTIONS.WRITE_OFF_SOON' | translate">
+    <button mat-stroked-button color="warn" type="button" disabled>
+      <mat-icon>delete_sweep</mat-icon>
+      {{ 'TRANSFER_SUGGESTIONS.PROPOSE_WRITE_OFF' | translate }}
+    </button>
+  </span>
+</ng-template>

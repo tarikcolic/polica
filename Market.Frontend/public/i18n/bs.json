@@ -661,11 +661,28 @@
     "ACKNOWLEDGE": "Potvrdi",
     "ACKNOWLEDGED_BY": "Potvrdio/la {{name}}",
     "ACKNOWLEDGED": "Upozorenje za seriju {{lot}} je potvrđeno.",
+    "TRANSFER_SUGGESTIONS": "Prijedlog transfera",
     "RESOLUTION": {
       "SOLD_OUT": "Rasprodano",
       "TRANSFERRED": "Premješteno",
       "WRITTEN_OFF": "Otpisano"
     }
+  },
+  "TRANSFER_SUGGESTIONS": {
+    "TITLE": "Prijedlog odredišta za transfer",
+    "INTRO": "Apoteke koje ovaj lijek najbrže prodaju i koliko bi pakovanja mogle prodati prije isteka serije.",
+    "TO_MOVE": "premješta se {{quantity}} od {{available}} pak.",
+    "PHARMACY": "Apoteka",
+    "CONSUMPTION": "Potrošnja ({{days}} dana)",
+    "CURRENT_STOCK": "Trenutna zaliha",
+    "ESTIMATE": "Procjena prodaje do isteka",
+    "COVERS_TOOLTIP": "Može prodati svih {{quantity}} pak. prije isteka",
+    "LEGEND": "= procjena prodaje je najmanje {{quantity}} pak. (količina za premještanje). Procjena = potrošnja ÷ {{days}} dana × dana do isteka, zaokruženo naniže. Prikazano najviše 5 apoteka.",
+    "EMPTY_TITLE": "Nema potražnje u drugim apotekama",
+    "EMPTY_MESSAGE": "Nijedna druga aktivna apoteka nije izdavala ovaj lijek u periodu potrošnje. Ako se serija ne može prodati prije isteka, predložite otpis.",
+    "EXPIRED": "Serija je istekla, pa transfer nije moguć. Predložite otpis.",
+    "PROPOSE_WRITE_OFF": "Predloži otpis",
+    "WRITE_OFF_SOON": "Otpis serija još nije dostupan (uvodi se u sljedećem koraku)."
   },
   "UI_KIT": {
     "TITLE": "UI komponente",

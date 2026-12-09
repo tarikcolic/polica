@@ -1,6 +1,7 @@
 using Market.Application.Modules.Stock.Commands.UpdateShelfLocation;
 using Market.Application.Modules.Stock.Queries.List;
 using Market.Application.Modules.Stock.Queries.LowStock;
+using Market.Application.Modules.Stock.Queries.TransferSuggestions;
 using Market.Shared.Constants;
 using Market.Shared.Dtos;
 
@@ -19,6 +20,8 @@ namespace Market.API.Controllers;
 /// administrator sees the whole chain and may filter by pharmacy (StockAccess.GetVisiblePharmacyIdAsync).</item>
 /// <item>Shelf location: "PharmacyStaff" (manager or pharmacist); the handler also checks that the stock item belongs to
 /// their pharmacy. The administrator only reads.</item>
+/// <item>Transfer suggestions (#17): "AdminOrManager"; the handler also checks that a manager works in the stock item's
+/// (source) pharmacy. A pharmacist gets 403: requesting a transfer is the manager's decision (#18).</item>
 /// </list>
 /// Stock quantities are never changed here: they change only through documents (goods receipt #13, dispense #15,
 /// transfers #19, write-offs #20), each with its StockMovement.
@@ -54,6 +57,23 @@ public sealed class StockController(ISender sender) : ControllerBase
         [FromQuery] ListLowStockQuery query, CancellationToken ct)
     {
         return await sender.Send(query, ct);
+    }
+
+    /// <summary>
+    /// Polica (#17): where this batch could go. The other active pharmacies that dispensed its medication in the last
+    /// TransferSuggestionLookbackDays days (Settings), highest consumption first, at most 5, each with its usable stock
+    /// and the packs it is expected to sell before the batch expires. An empty list = no demand elsewhere.
+    /// 403 for a pharmacist or a manager of another pharmacy; 404 when the stock item does not exist.
+    /// </summary>
+    [HttpGet("{id:int}/transfer-suggestions")]
+    [Authorize(Policy = PolicyNames.AdminOrManager)]
+    [ProducesResponseType(typeof(GetTransferSuggestionsQueryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    public async Task<GetTransferSuggestionsQueryDto> TransferSuggestions(int id, CancellationToken ct)
+    {
+        return await sender.Send(new GetTransferSuggestionsQuery { StockItemId = id }, ct);
     }
 
     /// <summary>
