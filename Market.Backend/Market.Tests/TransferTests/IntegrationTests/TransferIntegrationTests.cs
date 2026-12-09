@@ -27,9 +27,11 @@ namespace Market.Tests.TransferTests.IntegrationTests;
 /// Every test creates its own pharmacies and managers (a pharmacy may have one active manager), and its own medication
 /// and batches, because all test classes share one database. Batches are seeded straight into the database with the
 /// Domain methods, as in the #17 tests: a goods receipt cannot create a batch this close to expiry.
+/// Partial class (#19): the shipping and receipt tests are in TransferIntegrationTests.Shipment.cs and use the same
+/// helpers below (setup, employees, seeding).
 /// </remarks>
 [Collection(IntegrationTestCollection.Name)]
-public class TransferIntegrationTests(CustomWebApplicationFactory<Program> factory)
+public partial class TransferIntegrationTests(CustomWebApplicationFactory<Program> factory)
 {
     private const string Url = "api/transfers";
     private const string Password = "Lozinka123";

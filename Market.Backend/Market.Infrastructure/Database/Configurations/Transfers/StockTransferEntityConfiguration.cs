@@ -19,6 +19,17 @@ public sealed class StockTransferEntityConfiguration : IEntityTypeConfiguration<
                 "([ApprovedAt] IS NOT NULL AND [ApprovedById] IS NOT NULL)");
             // 3 = Rejected (StockTransferStatus): a rejection without a note is impossible.
             t.HasCheckConstraint("CK_StockTransfers_RejectionNote", "[Status] <> 3 OR [RejectionNote] IS NOT NULL");
+
+            // Polica (#19): Ship() sets the time, the user AND the cost snapshot together, so all three are empty (not
+            // shipped yet) or all three are filled. A shipped transfer without a cost could not be received.
+            t.HasCheckConstraint("CK_StockTransfers_Shipment",
+                "([ShippedAt] IS NULL AND [ShippedById] IS NULL AND [UnitCostSnapshot] IS NULL) OR " +
+                "([ShippedAt] IS NOT NULL AND [ShippedById] IS NOT NULL AND [UnitCostSnapshot] IS NOT NULL)");
+
+            // Polica (#19): Receive() sets the time and the user together, and only a shipped transfer can be received.
+            t.HasCheckConstraint("CK_StockTransfers_Receipt",
+                "([ReceivedAt] IS NULL AND [ReceivedById] IS NULL) OR " +
+                "([ReceivedAt] IS NOT NULL AND [ReceivedById] IS NOT NULL AND [ShippedAt] IS NOT NULL)");
         });
 
         b.HasKey(x => x.Id);

@@ -2,7 +2,7 @@ import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
 import { PageResult } from '../../core/models/paging/page-result';
 
 /**
- * Polica (#18): types for /api/transfers (TransfersController.cs).
+ * Polica (#18, #19): types for /api/transfers (TransfersController.cs).
  * Each type mirrors one backend class; the comment names it, so a change on one side is easy to find on the other.
  */
 
@@ -14,18 +14,18 @@ export enum StockTransferStatus {
   Requested = 1,
   Approved = 2,
   Rejected = 3,
-  /** #19 */
+  /** #19: the packs left the source and are "in transit" (off the source shelf, not yet on the destination's) */
   Shipped = 4,
-  /** #19 */
+  /** #19: the packs arrived in the destination */
   Received = 5,
   Cancelled = 6,
 }
 
 /** The two tabs of the transfers screen. Corresponds to: TransferDirection.cs (a query parameter, not stored). */
 export enum TransferDirection {
-  /** the pharmacy is the SOURCE: it requested and may cancel */
+  /** the pharmacy is the SOURCE: it requested, may cancel, and ships (#19) */
   Outgoing = 1,
-  /** the pharmacy is the DESTINATION: it approves or rejects */
+  /** the pharmacy is the DESTINATION: it approves or rejects, and receives (#19) */
   Incoming = 2,
 }
 
@@ -65,6 +65,14 @@ export interface ListStockTransfersQueryDto {
   /** who decided (approve OR reject) */
   approvedByName: string | null;
   rejectionNote: string | null;
+  /** #19: UTC timestamp of the shipment; null = not shipped yet */
+  shippedAt: string | null;
+  /** #19: who shipped it (manager or pharmacist of the source) */
+  shippedByName: string | null;
+  /** #19: UTC timestamp of the receipt; null = not received yet */
+  receivedAt: string | null;
+  /** #19: who received it (manager or pharmacist of the destination) */
+  receivedByName: string | null;
   /** days until the batch expires today (0 = today, negative = expired) */
   daysLeft: number;
 }

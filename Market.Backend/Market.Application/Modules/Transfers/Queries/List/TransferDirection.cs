@@ -9,9 +9,9 @@ namespace Market.Application.Modules.Transfers.Queries.List;
 /// </remarks>
 public enum TransferDirection
 {
-    /// <summary>The pharmacy is the SOURCE (its stock item is being moved away): it requests and can cancel.</summary>
+    /// <summary>The pharmacy is the SOURCE (its stock item is being moved away): it requests, can cancel, and ships (#19).</summary>
     Outgoing = 1,
 
-    /// <summary>The pharmacy is the DESTINATION: it approves or rejects (and in #19 receives).</summary>
+    /// <summary>The pharmacy is the DESTINATION: it approves or rejects, and receives (#19); in-transit packs show here.</summary>
     Incoming = 2
 }

@@ -1,8 +1,8 @@
 namespace Market.Application.Modules.Transfers.Queries.List;
 
 /// <summary>
-/// Polica (#18): one row of the transfers screen = one transfer, with what both managers need to decide: what, how many,
-/// from where to where, why, and who did what when. A DTO, so the API never returns the entity itself.
+/// Polica (#18): one row of the transfers screen = one transfer, with what both pharmacies need to act on it: what, how
+/// many, from where to where, why, and who did what when (requested, decided, and since #19 shipped and received). A DTO, so the API never returns the entity itself.
 /// </summary>
 /// <remarks>
 /// Every property except <see cref="DaysLeft"/> is read by the ONE SQL query of the page (a projection with Select).
@@ -54,6 +54,18 @@ public sealed class ListStockTransfersQueryDto
 
     /// <summary>The destination's reason for a rejection; null otherwise.</summary>
     public required string? RejectionNote { get; init; }
+
+    /// <summary>Polica (#19): when the packs left the source, UTC; null until shipped. Shipped + no ReceivedAt = in transit.</summary>
+    public required DateTime? ShippedAt { get; init; }
+
+    /// <summary>Polica (#19): who shipped them (a manager or pharmacist of the source); null until shipped.</summary>
+    public required string? ShippedByName { get; init; }
+
+    /// <summary>Polica (#19): when the packs arrived in the destination, UTC; null until received.</summary>
+    public required DateTime? ReceivedAt { get; init; }
+
+    /// <summary>Polica (#19): who received them (a manager or pharmacist of the destination); null until received.</summary>
+    public required string? ReceivedByName { get; init; }
 
     /// <summary>Days until the batch expires today (0 = today, negative = expired); filled by the handler.</summary>
     public int DaysLeft { get; set; }

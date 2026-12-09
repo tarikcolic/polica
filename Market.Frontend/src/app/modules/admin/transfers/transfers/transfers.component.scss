@@ -94,6 +94,23 @@
   white-space: nowrap;
 }
 
+// Polica (#19): "on the way, confirm the receipt" under the status of an in-transit row on the incoming tab
+.in-transit-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: admin-page.$primary-color;
+  white-space: nowrap;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
 .rejection-note {
   max-width: 240px;
   margin-top: 2px;
@@ -120,7 +137,8 @@
   vertical-align: middle;
 }
 
-// a transfer waiting for this manager's decision: a coloured left edge, like a new alert (#16)
+// a transfer waiting for our action (a decision, #18; shipping or receiving, #19): a coloured left edge, like a new
+// alert (#16)
 .waiting-row td:first-child {
   box-shadow: inset 4px 0 0 admin-page.$primary-color;
 }

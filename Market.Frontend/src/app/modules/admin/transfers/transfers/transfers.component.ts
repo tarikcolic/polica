@@ -27,13 +27,15 @@ import { TRANSFER_STATUSES, transferStatusLook } from '../transfer-status';
 const INCOMING_TAB = 'incoming';
 
 /**
- * Polica (#18): /admin/transfers, the transfers screen (issue #18: "Transfers screen with Outgoing / Incoming tabs,
- * status badges, actions per status and role").
+ * Polica (#18, #19): /admin/transfers, the transfers screen (issue #18: "Transfers screen with Outgoing / Incoming tabs,
+ * status badges, actions per status and role"; issue #19: "Ship and Receive actions on the transfers screen, confirm
+ * modal on both; in-transit shipments visible on the destination's incoming tab").
  *
  *   manager or pharmacist → two tabs for their own pharmacy:
  *       "Odlazni" (outgoing): transfers of OUR batches to other pharmacies → the manager may CANCEL (Requested/Approved);
- *       "Dolazni" (incoming): transfers TO our pharmacy → the manager may APPROVE or REJECT (Requested).
- *     The pharmacist only reads (shipping and receiving are their actions in #19).
+ *         the manager OR pharmacist SHIPS an approved one (#19).
+ *       "Dolazni" (incoming): transfers TO our pharmacy → the manager may APPROVE or REJECT (Requested); the manager OR
+ *         pharmacist RECEIVES a shipped one (#19). Shipped rows are "in transit": highlighted, with a hint.
  *   administrator → one list of the whole chain with "from" and "to" columns and a pharmacy filter, read-only.
  *
  * Which buttons a row shows follows the backend's rules (StockTransferEntity and the handlers): the tab says which side
@@ -84,7 +86,7 @@ export class TransfersComponent
   /** false until the first page of the current tab arrives: the template shows the skeleton instead of an empty table. */
   hasLoaded = false;
 
-  /** Id of the transfer being approved / cancelled (its buttons are disabled meanwhile); null = none. */
+  /** Id of the transfer being approved / cancelled / shipped / received (buttons disabled meanwhile); null = none. */
   workingId: number | null = null;
 
   private loadSubscription?: Subscription;
@@ -97,7 +99,8 @@ export class TransfersComponent
   /**
    * Column order. The administrator sees both pharmacies (whole chain); staff see only the OTHER pharmacy of the open
    * tab (the destination on "Odlazni", the source on "Dolazni"), because their own is the same on every row.
-   * The action column only for a manager (the pharmacist and the administrator only read in #18).
+   * The action column for a manager or pharmacist (since #19 the pharmacist ships and receives); the administrator
+   * only reads.
    */
   get displayedColumns(): string[] {
     const columns = ['id', 'medication', 'expiryDate', 'quantity'];
@@ -107,7 +110,7 @@ export class TransfersComponent
       columns.push(this.direction === TransferDirection.Outgoing ? 'to' : 'from');
     }
     columns.push('reason', 'requested', 'status');
-    if (this.isManager()) {
+    if (this.isStaff()) {
       columns.push('actions');
     }
     return columns;
@@ -210,6 +213,27 @@ export class TransfersComponent
     );
   }
 
+  /**
+   * Polica (#19) Ship: a manager OR pharmacist of the SOURCE (outgoing tab), once the destination has approved it. The
+   * API also re-checks that the packs are still on the shelf (409 with the number left when some were dispensed).
+   */
+  canShip(row: ListStockTransfersQueryDto): boolean {
+    return this.isStaff() && this.direction === TransferDirection.Outgoing && row.status === StockTransferStatus.Approved;
+  }
+
+  /**
+   * Polica (#19) Receive: a manager OR pharmacist of the DESTINATION (incoming tab), while the packs are in transit
+   * (Shipped). The same condition marks the row as "in transit to us" (highlight and hint).
+   */
+  canReceive(row: ListStockTransfersQueryDto): boolean {
+    return this.isStaff() && this.direction === TransferDirection.Incoming && row.status === StockTransferStatus.Shipped;
+  }
+
+  /** The row waits for something OUR pharmacy does (decide, ship or receive): it gets the coloured left edge. */
+  needsOurAction(row: ListStockTransfersQueryDto): boolean {
+    return this.canDecide(row) || this.canShip(row) || this.canReceive(row);
+  }
+
   /** A transfer that ended without moving anything (rejected, cancelled) is history: the row is greyed out. */
   isClosedWithoutTransfer(row: ListStockTransfersQueryDto): boolean {
     return row.status === StockTransferStatus.Rejected || row.status === StockTransferStatus.Cancelled;
@@ -225,6 +249,19 @@ export class TransfersComponent
   /** "Otkaži": the shared confirm modal with a red button, then POST …/cancel. */
   onCancelTransfer(row: ListStockTransfersQueryDto): void {
     this.runConfirmedAction(row, 'CANCEL', 'warn', () => this.api.cancel(row.id));
+  }
+
+  /**
+   * Polica (#19) "Otpremi": the confirm modal says that the packs leave our stock at once and the transfer can no
+   * longer be cancelled; then POST …/ship.
+   */
+  onShip(row: ListStockTransfersQueryDto): void {
+    this.runConfirmedAction(row, 'SHIP', 'primary', () => this.api.ship(row.id));
+  }
+
+  /** Polica (#19) "Zaprimi": the confirm modal (the packs are added to our stock), then POST …/receive. */
+  onReceive(row: ListStockTransfersQueryDto): void {
+    this.runConfirmedAction(row, 'RECEIVE', 'primary', () => this.api.receive(row.id));
   }
 
   /**
@@ -248,13 +285,14 @@ export class TransfersComponent
   }
 
   /**
-   * Shared flow of approve and cancel (like the purchase order detail, #12): confirm modal with the transfer in the text
-   * → API call → success snackbar and reload. On an error (e.g. 409 "the source cancelled it meanwhile" or "the batch
-   * has expired") the server's message is shown and the list reloaded, so the row shows the current state.
+   * Shared flow of approve, cancel, ship and receive (like the purchase order detail, #12): confirm modal with the
+   * transfer in the text → API call → success snackbar and reload. On an error (e.g. 409 "the source cancelled it
+   * meanwhile", "the batch has expired" or "only 5 packs are left on the shelf") the server's message is shown and the
+   * list reloaded, so the row shows the current state.
    */
   private runConfirmedAction(
     row: ListStockTransfersQueryDto,
-    action: 'APPROVE' | 'CANCEL',
+    action: 'APPROVE' | 'CANCEL' | 'SHIP' | 'RECEIVE',
     color: 'primary' | 'warn',
     call: () => Observable<void>
   ): void {

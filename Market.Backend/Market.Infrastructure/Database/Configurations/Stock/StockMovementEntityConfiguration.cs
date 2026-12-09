@@ -43,5 +43,20 @@ public sealed class StockMovementEntityConfiguration : IEntityTypeConfiguration<
             .HasForeignKey(x => x.DispenseItemId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Polica (#19): nullable FK, set only for Type = TransferOut / TransferIn (StockMovementEntity.ForTransferOut /
+        // ForTransferIn).
+        b.HasOne(x => x.StockTransfer)
+            .WithMany()
+            .HasForeignKey(x => x.StockTransferId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Polica (#19): one transfer has at most ONE TransferOut and ONE TransferIn movement (the "max 2" of the ER
+        // diagram). Even if a bug or a double click tried to ship or receive the same transfer twice, the database would
+        // refuse the second movement. Unique on a nullable column: EF Core adds the filter "[StockTransferId] IS NOT NULL",
+        // so the many movements of the other types (StockTransferId NULL) are not affected. The index also serves the FK.
+        b.HasIndex(x => new { x.StockTransferId, x.Type })
+            .IsUnique();
     }
 }

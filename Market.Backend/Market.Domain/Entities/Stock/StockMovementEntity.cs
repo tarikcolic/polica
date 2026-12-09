@@ -2,6 +2,7 @@ using Market.Domain.Common;
 using Market.Domain.Entities.Dispensing;
 using Market.Domain.Entities.Identity;
 using Market.Domain.Entities.PurchaseOrders;
+using Market.Domain.Entities.Transfers;
 
 namespace Market.Domain.Entities.Stock;
 
@@ -15,8 +16,8 @@ namespace Market.Domain.Entities.Stock;
 ///
 /// Design: instead of one generic "ReferenceId" (which could point anywhere, unchecked), there is one nullable FOREIGN
 /// KEY per source document, so the database guarantees that the referenced document exists. #13 added
-/// <see cref="GoodsReceiptItemId"/>, #15 added <see cref="DispenseItemId"/>; StockTransferId (#19) and WriteOffId (#20)
-/// are added by the issues that create those tables. Exactly one of them is set, matching <see cref="Type"/>.
+/// <see cref="GoodsReceiptItemId"/>, #15 added <see cref="DispenseItemId"/>, #19 added <see cref="StockTransferId"/>;
+/// WriteOffId (#20) is added by the issue that creates that table. Exactly one of them is set, matching <see cref="Type"/>.
 /// Created only through the factory methods (one per type); never changed afterwards.
 /// </remarks>
 public class StockMovementEntity : BaseEntity
@@ -58,6 +59,17 @@ public class StockMovementEntity : BaseEntity
     public DispenseItemEntity? DispenseItem { get; private set; }
 
     /// <summary>
+    /// Polica (#19): source document of a <see cref="StockMovementType.TransferOut"/> or
+    /// <see cref="StockMovementType.TransferIn"/>; null for every other type. One transfer has at most two movements: the
+    /// TransferOut on the source stock item (at Ship) and the TransferIn on the destination stock item (at Receive); the
+    /// unique index (StockTransferId, Type) guarantees it in the database.
+    /// </summary>
+    public int? StockTransferId { get; private set; }
+
+    /// <summary>Navigation to the transfer (and through it to both pharmacies, the batch and who shipped / received).</summary>
+    public StockTransferEntity? StockTransfer { get; private set; }
+
+    /// <summary>
     /// The movement of one goods receipt row: +Quantity of the row, linked to it. The stock item and the receipt row
     /// may be new (Id 0); EF Core fills the FKs from the navigations on save.
     /// </summary>
@@ -92,5 +104,42 @@ public class StockMovementEntity : BaseEntity
         UserId = userId,
         DispenseItem = dispenseItem,
         DispenseItemId = dispenseItem.Id
+    };
+
+    /// <summary>
+    /// Polica (#19): the movement of a SHIPPED transfer in the source pharmacy: MINUS the shipped packs, on the source
+    /// stock item, linked to the transfer. Written by ShipStockTransferCommandHandler right after
+    /// StockTransferEntity.Ship has taken the packs off the shelf, in the same SaveChangesAsync.
+    /// </summary>
+    public static StockMovementEntity ForTransferOut(StockTransferEntity transfer, int userId, DateTime occurredAtUtc) => new()
+    {
+        StockItem = transfer.FromStockItem,
+        StockItemId = transfer.FromStockItemId,
+        Type = StockMovementType.TransferOut,
+        // Signed: the source stock goes DOWN by the whole transfer (a transfer is never shipped in parts).
+        QuantityChange = -transfer.Quantity,
+        OccurredAt = occurredAtUtc,
+        UserId = userId,
+        StockTransfer = transfer,
+        StockTransferId = transfer.Id
+    };
+
+    /// <summary>
+    /// Polica (#19): the movement of a RECEIVED transfer in the destination pharmacy: PLUS the packs, on the destination
+    /// stock item of the same batch, linked to the same transfer as its TransferOut. The destination stock item may be
+    /// new (Id 0, created by the receipt); EF Core fills StockItemId from the navigation on save.
+    /// </summary>
+    public static StockMovementEntity ForTransferIn(
+        StockItemEntity destinationStockItem, StockTransferEntity transfer, int userId, DateTime occurredAtUtc) => new()
+    {
+        StockItem = destinationStockItem,
+        StockItemId = destinationStockItem.Id,
+        Type = StockMovementType.TransferIn,
+        // Signed: the destination stock goes UP by the same number the source went down at Ship.
+        QuantityChange = transfer.Quantity,
+        OccurredAt = occurredAtUtc,
+        UserId = userId,
+        StockTransfer = transfer,
+        StockTransferId = transfer.Id
     };
 }

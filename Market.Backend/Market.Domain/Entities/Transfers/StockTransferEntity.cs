@@ -11,15 +11,17 @@ namespace Market.Domain.Entities.Transfers;
 /// looking at the destination suggestion (#17).
 /// </summary>
 /// <remarks>
-/// Counted entity (C13 in the ER diagram). Part 1 of 2: this issue covers the request and the destination's decision;
-/// shipping and receipt (the moment the stock really moves) come in #19.
+/// Counted entity (C13 in the ER diagram). Built in two issues: #18 covers the request and the destination's decision,
+/// #19 the shipping and receipt (the moment the stock really moves).
 ///
 /// Design, the same as PurchaseOrderEntity (#12): every property has a private setter, and every change is a METHOD that
 /// checks the status first and throws <see cref="MarketDomainException"/> (→ 409) when the transition is not allowed:
 /// <list type="bullet">
 /// <item><see cref="Request"/> creates it (always Requested), with the rules about the batch and the quantity;</item>
 /// <item><see cref="Approve"/> and <see cref="Reject"/> are the destination manager's decision;</item>
-/// <item><see cref="Cancel"/> is the source withdrawing it before shipping.</item>
+/// <item><see cref="Cancel"/> is the source withdrawing it before shipping;</item>
+/// <item><see cref="Ship"/> (#19) takes the packs off the source shelf, <see cref="Receive"/> (#19) adds them to the
+/// destination's stock of the same batch.</item>
 /// </list>
 /// So no handler can write <c>transfer.Status = StockTransferStatus.Approved</c>, and the unit tests
 /// (StockTransferStatusUnitTests) check every transition without a database.
@@ -32,8 +34,9 @@ namespace Market.Domain.Entities.Transfers;
 /// rejection also has its <see cref="RejectionNote"/>. (Decision for #18: the column list of the issue and the ER
 /// diagram stay as they are.)
 ///
-/// Stock is NOT changed here (acceptance criterion of #18): requesting or approving only promises packs. They leave the
-/// source at Ship and arrive at Receive (#19), each with its StockMovement.
+/// Stock is NOT changed by Request, Approve, Reject or Cancel (acceptance criterion of #18): they only promise packs.
+/// The packs leave the source at <see cref="Ship"/> and arrive at <see cref="Receive"/> (#19), each with its
+/// StockMovement (TransferOut / TransferIn).
 /// </remarks>
 public class StockTransferEntity : BaseEntity
 {
@@ -65,9 +68,9 @@ public class StockTransferEntity : BaseEntity
     public string Reason { get; private set; } = string.Empty;
 
     /// <summary>
-    /// The source's average unit cost at the moment of shipping, decimal(18,4). null until then: it is taken at Ship in
-    /// #19 (the cost on the day the packs leave, not on the day someone asked), and the destination uses it to recompute
-    /// its own weighted average at Receive.
+    /// The source's average unit cost at the moment of shipping, decimal(18,4). null until then: it is taken by
+    /// <see cref="Ship"/> (the cost on the day the packs leave, not on the day someone asked), and <see cref="Receive"/>
+    /// uses it to recompute the destination's own weighted average.
     /// </summary>
     public decimal? UnitCostSnapshot { get; private set; }
 
@@ -92,19 +95,19 @@ public class StockTransferEntity : BaseEntity
     /// <summary>Why the destination refused, e.g. "Imamo dovoljno zalihe". Required by <see cref="Reject"/>; null otherwise.</summary>
     public string? RejectionNote { get; private set; }
 
-    /// <summary>When the packs left the source (#19), UTC; null until then.</summary>
+    /// <summary>When the packs left the source (<see cref="Ship"/>, #19), UTC; null until then.</summary>
     public DateTime? ShippedAt { get; private set; }
 
-    /// <summary>FK to the user who shipped them (#19).</summary>
+    /// <summary>FK to the user who shipped them: a manager or pharmacist of the source pharmacy (#19).</summary>
     public int? ShippedById { get; private set; }
 
     /// <summary>Navigation to the user who shipped them (#19).</summary>
     public MarketUserEntity? ShippedBy { get; private set; }
 
-    /// <summary>When the packs arrived in the destination (#19), UTC; null until then.</summary>
+    /// <summary>When the packs arrived in the destination (<see cref="Receive"/>, #19), UTC; null until then.</summary>
     public DateTime? ReceivedAt { get; private set; }
 
-    /// <summary>FK to the user who received them (#19).</summary>
+    /// <summary>FK to the user who received them: a manager or pharmacist of the destination pharmacy (#19).</summary>
     public int? ReceivedById { get; private set; }
 
     /// <summary>Navigation to the user who received them (#19).</summary>
@@ -187,7 +190,7 @@ public class StockTransferEntity : BaseEntity
     /// The batch is checked again: days have passed since the request, and a batch that has expired meanwhile (or was
     /// recalled) must not be accepted. Needs <see cref="FromStockItem"/> with its Batch loaded.
     /// The quantity is NOT checked again here: the packs are still on the source shelf and may be dispensed until they
-    /// are shipped, so the check that matters is the one at Ship (#19), when the packs physically leave.
+    /// are shipped, so the check that matters is the one in <see cref="Ship"/>, when the packs physically leave.
     /// </remarks>
     /// <exception cref="MarketDomainException">Not Requested, or the batch can no longer be moved.</exception>
     public void Approve(int userId, DateTime approvedAtUtc, DateOnly today)
@@ -234,6 +237,92 @@ public class StockTransferEntity : BaseEntity
             throw new MarketDomainException("Otkazati se može samo transfer koji još nije otpremljen (Zatražen ili Odobren).");
 
         Status = StockTransferStatus.Cancelled;
+    }
+
+    /// <summary>
+    /// Polica (#19): transition Approved → Shipped: the packs leave the source pharmacy. Takes them off the source shelf
+    /// (<see cref="FromStockItem"/>), freezes the source's average cost in <see cref="UnitCostSnapshot"/> and records who
+    /// shipped and when. Called by ShipStockTransferCommandHandler, which then writes the StockMovement (TransferOut).
+    /// </summary>
+    /// <remarks>
+    /// Three checks, because days may have passed since the approval and the packs stayed on the source shelf:
+    /// <list type="number">
+    /// <item>the status is Approved (not still waiting, not cancelled meanwhile, not shipped twice);</item>
+    /// <item>the batch can still be moved (not expired, not recalled), the same rule as Request and Approve;</item>
+    /// <item>the shelf still HAS the packs: a pharmacist may have dispensed some of them after the approval (issue #19:
+    /// "quantity still available"). Only the shelf counts here, not the other open transfers: those are promises,
+    /// not reservations, so the transfer that is shipped first gets the packs.</item>
+    /// </list>
+    /// Needs <see cref="FromStockItem"/> TRACKED with its Batch (LoadTransferForChangeAsync): the decrement is saved
+    /// together with this transfer, and the RowVersion of the stock item catches a dispense that happens at the same
+    /// moment (acceptance criterion: a concurrent ship and dispense cannot go below zero).
+    /// </remarks>
+    /// <exception cref="MarketDomainException">Not Approved, the batch can no longer be moved, or not enough packs.</exception>
+    public void Ship(int userId, DateTime shippedAtUtc, DateOnly today)
+    {
+        if (Status != StockTransferStatus.Approved)
+            throw new MarketDomainException("Otpremiti se može samo odobren transfer (status Odobren).");
+
+        EnsureBatchCanBeMoved(FromStockItem.Batch, today);
+
+        if (Quantity > FromStockItem.Quantity)
+        {
+            throw new MarketDomainException(
+                $"Na stanju serije {FromStockItem.Batch.LotNumber} je još samo {FromStockItem.Quantity} pakovanja " +
+                $"(dio je izdan nakon odobrenja), a transfer je za {Quantity}. Otkažite ovaj transfer i zatražite " +
+                "novi s manjom količinom.");
+        }
+
+        // The cost on the day the packs LEAVE, not on the day someone asked for them. Taken before the decrement for
+        // clarity; a decrement does not change AverageUnitCost anyway (StockItemEntity.TransferOut).
+        UnitCostSnapshot = FromStockItem.AverageUnitCost;
+
+        // Design decision of #19: the source stock goes down HERE, at Ship (TransferOut), and the destination stock goes up
+        // at Receive (TransferIn); "in transit" is simply the status Shipped. The alternative (packs stay on the source
+        // shelf until Receive) would need a ReservedQuantity on StockItem that the FEFO allocator subtracts, otherwise a
+        // pharmacist could dispense packs that are already on the road.
+        FromStockItem.TransferOut(Quantity);
+
+        Status = StockTransferStatus.Shipped;
+        ShippedAt = shippedAtUtc;
+        ShippedById = userId;
+    }
+
+    /// <summary>
+    /// Polica (#19): transition Shipped → Received: the packs arrive in the destination pharmacy. Adds them to
+    /// <paramref name="destinationStockItem"/> at the cost frozen at Ship and records who received them and when. Called
+    /// by ReceiveStockTransferCommandHandler, which then writes the StockMovement (TransferIn).
+    /// </summary>
+    /// <remarks>
+    /// The destination stock item is the one of (destination pharmacy, SAME batch): the handler finds it or creates it
+    /// (StockItemEntity.Create), so the lot number and expiry date travel unchanged: it is the same Batch row in both
+    /// pharmacies (acceptance criterion of #19).
+    /// The cost: for the destination a transfer is a receipt at the source's average cost, so StockItemEntity.Receive
+    /// (#13) recomputes the weighted average with <see cref="UnitCostSnapshot"/>. Example: 10 packs at 2.00 on the shelf,
+    /// 30 arrive at 3.00 → (10·2.00 + 30·3.00) / 40 = 2.75.
+    /// The batch is NOT checked again: the packs have physically arrived and must be on the books, even if the batch
+    /// expired or was recalled on the way. The FEFO allocator never dispenses such a batch, and #20 writes it off.
+    /// </remarks>
+    /// <exception cref="MarketDomainException">Not Shipped, or the stock item is not this batch in the destination.</exception>
+    public void Receive(StockItemEntity destinationStockItem, int userId, DateTime receivedAtUtc)
+    {
+        if (Status != StockTransferStatus.Shipped)
+            throw new MarketDomainException("Zaprimiti se može samo otpremljen transfer (status Otpremljen).");
+
+        // A programming error guard: the handler always passes (ToPharmacyId, FromStockItem.BatchId).
+        if (destinationStockItem.PharmacyId != ToPharmacyId || destinationStockItem.BatchId != FromStockItem.BatchId)
+            throw new MarketDomainException("Transfer se zaprima na zalihu iste serije u odredišnoj apoteci.");
+
+        // Set by Ship; a Shipped transfer always has it (also a CHECK constraint in the database).
+        var unitCost = UnitCostSnapshot
+            ?? throw new MarketDomainException("Otpremljeni transfer nema zabilježenu nabavnu cijenu.");
+
+        // Weighted average first (needs the old quantity), then the quantity: the #13 method, reused.
+        destinationStockItem.Receive(Quantity, unitCost);
+
+        Status = StockTransferStatus.Received;
+        ReceivedAt = receivedAtUtc;
+        ReceivedById = userId;
     }
 
     /// <summary>

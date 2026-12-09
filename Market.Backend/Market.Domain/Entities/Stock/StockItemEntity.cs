@@ -13,9 +13,9 @@ namespace Market.Domain.Entities.Stock;
 /// write-offs (#20) all need to know WHICH batch the packs are from. Unique (PharmacyId, BatchId) guarantees one row
 /// per pair, so a second receipt of the same lot increases this row instead of creating a second one.
 ///
-/// <see cref="Quantity"/> is changed only through methods (<see cref="Receive"/> in #13, <see cref="Dispense"/> in #15;
-/// later transfer and write-off), and every change gets a <see cref="StockMovementEntity"/> saved in the same
-/// SaveChangesAsync.
+/// <see cref="Quantity"/> is changed only through methods (<see cref="Receive"/> in #13 and for an arriving transfer in
+/// #19, <see cref="Dispense"/> in #15, <see cref="TransferOut"/> in #19; later write-off), and every change gets a
+/// <see cref="StockMovementEntity"/> saved in the same SaveChangesAsync.
 /// The database guards it twice: CHECK (Quantity &gt;= 0) and <see cref="RowVersion"/> (optimistic concurrency, used
 /// from #15 on when two pharmacists dispense the same batch at the same time).
 /// A stock item is never deleted; at 0 packs it simply stays with Quantity = 0 and keeps its history.
@@ -41,8 +41,9 @@ public class StockItemEntity : BaseEntity
     public int Quantity { get; private set; }
 
     /// <summary>
-    /// Weighted average purchase cost per pack in KM, decimal(18,4). Recomputed by <see cref="Receive"/> (and by a
-    /// transfer-in in #19) with <see cref="StockCost.WeightedAverage"/>. Values the stock and the write-off losses.
+    /// Weighted average purchase cost per pack in KM, decimal(18,4). Recomputed by <see cref="Receive"/> (a goods
+    /// receipt, #13, or an arriving transfer at the source's cost, #19) with <see cref="StockCost.WeightedAverage"/>.
+    /// Values the stock and the write-off losses.
     /// </summary>
     public decimal AverageUnitCost { get; private set; }
 
@@ -114,6 +115,30 @@ public class StockItemEntity : BaseEntity
         if (quantity > Quantity)
             throw new MarketDomainException(
                 $"Na stanju serije je {Quantity} pakovanja; ne može se izdati {quantity}.");
+
+        Quantity -= quantity;
+    }
+
+    /// <summary>
+    /// Polica (#19): takes the packs of a SHIPPED transfer off the shelf of the source pharmacy. Called only by
+    /// StockTransferEntity.Ship, which writes the StockMovement (TransferOut) for it in the same SaveChangesAsync.
+    /// </summary>
+    /// <remarks>
+    /// The same as <see cref="Dispense"/>, only with its own messages: <see cref="AverageUnitCost"/> does not change
+    /// (taking packs away does not make the rest cheaper or dearer), and the method never goes below 0. The arriving
+    /// side uses <see cref="Receive"/>, because for the destination a transfer is a receipt at the source's cost.
+    /// Ship checks the quantity first with a message for the user; the check here is the stock item's own last guard
+    /// (then RowVersion and CHECK (Quantity &gt;= 0) in the database).
+    /// </remarks>
+    /// <exception cref="MarketDomainException">Quantity not positive, or more than the packs on the shelf.</exception>
+    public void TransferOut(int quantity)
+    {
+        if (quantity <= 0)
+            throw new MarketDomainException("Otpremljena količina mora biti veća od 0.");
+
+        if (quantity > Quantity)
+            throw new MarketDomainException(
+                $"Na stanju serije je {Quantity} pakovanja; ne može se otpremiti {quantity}.");
 
         Quantity -= quantity;
     }

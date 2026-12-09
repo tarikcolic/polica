@@ -13,10 +13,12 @@ namespace Market.Application.Modules.Transfers.Common;
 public static class TransferRuleChecks
 {
     /// <summary>
-    /// Issue #18, roles: every change of a transfer is made by a MANAGER: request and cancel by the source pharmacy's
+    /// Issue #18, roles: the DECISIONS about a transfer are made by a MANAGER: request and cancel by the source pharmacy's
     /// manager, approve and reject by the destination's. Returns the manager's own PharmacyId, read from the DATABASE for
     /// this request (IAppCurrentUser.GetPharmacyIdAsync, #8), never from the request body or the JWT. Each handler then
     /// compares it with the side of the transfer it acts for.
+    /// (Ship and receive, #19, are physical work that a pharmacist does too: those handlers use
+    /// StockAccess.GetStockStaffPharmacyIdAsync, manager OR pharmacist, instead.)
     /// </summary>
     /// <exception cref="MarketForbiddenException">Not a manager (the administrator only reads), or no pharmacy.</exception>
     public static async Task<int> GetTransferManagerPharmacyIdAsync(this IAppCurrentUser currentUser, CancellationToken ct)
@@ -31,7 +33,8 @@ public static class TransferRuleChecks
 
     /// <summary>
     /// Loads a transfer TRACKED (the handler changes it and saves), with its source stock item and batch: the source
-    /// pharmacy is FromStockItem.PharmacyId, and Approve() checks the batch's expiry and recall flag again.
+    /// pharmacy is FromStockItem.PharmacyId, Approve() and Ship() check the batch's expiry and recall flag again, Ship()
+    /// takes the packs off this (tracked) stock item, and Receive() puts them on a stock item of the same batch (#19).
     /// </summary>
     /// <exception cref="MarketNotFoundException">No such transfer (404).</exception>
     public static async Task<StockTransferEntity> LoadTransferForChangeAsync(

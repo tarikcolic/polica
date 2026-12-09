@@ -1,4 +1,4 @@
-<!-- Polica (#18): transfers screen (logic in transfers.component.ts). Header, tabs (staff), filters, then the four states
+<!-- Polica (#18, #19): transfers screen (logic in transfers.component.ts). Header, tabs (staff), filters, then the four states
      of every list: load error → first load (skeleton) → no rows (empty state) → table. -->
 <div class="transfers-page">
   <div class="header-card">
@@ -171,7 +171,8 @@
           </td>
         </ng-container>
 
-        <!-- status badge, then the destination's decision: who approved / rejected it, when, and the rejection note -->
+        <!-- status badge, then the history of the transfer: who approved / rejected it (and the note), who shipped and
+             who received it (#19), each with the time; an in-transit row on the incoming tab gets a hint to receive it -->
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>{{ 'COMMON.STATUS' | translate }}</th>
           <td mat-cell *matCellDef="let row">
@@ -189,10 +190,29 @@
             @if (row.rejectionNote) {
               <div class="rejection-note" [matTooltip]="row.rejectionNote">„{{ row.rejectionNote }}"</div>
             }
+            @if (row.shippedAt) {
+              <div class="muted decision">
+                {{ 'TRANSFERS.SHIPPED_BY' | translate: { name: row.shippedByName } }},
+                {{ row.shippedAt | date: dateTimeFormat }}
+              </div>
+            }
+            @if (row.receivedAt) {
+              <div class="muted decision">
+                {{ 'TRANSFERS.RECEIVED_BY' | translate: { name: row.receivedByName } }},
+                {{ row.receivedAt | date: dateTimeFormat }}
+              </div>
+            }
+            @if (canReceive(row)) {
+              <div class="in-transit-hint">
+                <mat-icon>local_shipping</mat-icon>
+                {{ 'TRANSFERS.IN_TRANSIT_HINT' | translate }}
+              </div>
+            }
           </td>
         </ng-container>
 
-        <!-- manager only: approve / reject on the incoming tab, cancel on the outgoing tab -->
+        <!-- manager: approve / reject on the incoming tab, cancel on the outgoing tab;
+             manager or pharmacist (#19): ship on the outgoing tab, receive on the incoming tab -->
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef class="actions-cell">{{ 'COMMON.ACTIONS' | translate }}</th>
           <td mat-cell *matCellDef="let row" class="actions-cell">
@@ -210,6 +230,26 @@
                 {{ 'TRANSFERS.REJECT.BUTTON' | translate }}
               </button>
             }
+            @if (canShip(row)) {
+              <button mat-flat-button color="primary" (click)="onShip(row)" [disabled]="workingId !== null">
+                @if (workingId === row.id) {
+                  <mat-spinner diameter="16" class="button-spinner"></mat-spinner>
+                } @else {
+                  <mat-icon>local_shipping</mat-icon>
+                }
+                {{ 'TRANSFERS.SHIP.BUTTON' | translate }}
+              </button>
+            }
+            @if (canReceive(row)) {
+              <button mat-flat-button color="primary" (click)="onReceive(row)" [disabled]="workingId !== null">
+                @if (workingId === row.id) {
+                  <mat-spinner diameter="16" class="button-spinner"></mat-spinner>
+                } @else {
+                  <mat-icon>inventory</mat-icon>
+                }
+                {{ 'TRANSFERS.RECEIVE.BUTTON' | translate }}
+              </button>
+            }
             @if (canCancel(row)) {
               <button mat-stroked-button color="warn" (click)="onCancelTransfer(row)" [disabled]="workingId !== null">
                 @if (workingId === row.id) {
@@ -224,11 +264,11 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <!-- a transfer waiting for OUR decision stands out; a rejected or cancelled one is greyed out -->
+        <!-- a transfer waiting for OUR action (decide, ship, receive) stands out; a rejected or cancelled one is greyed out -->
         <tr
           mat-row
           *matRowDef="let row; columns: displayedColumns"
-          [class.waiting-row]="canDecide(row)"
+          [class.waiting-row]="needsOurAction(row)"
           [class.closed-row]="isClosedWithoutTransfer(row)"
         ></tr>
       </table>

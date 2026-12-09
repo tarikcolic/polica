@@ -13,7 +13,8 @@ namespace Market.Domain.Entities.Transfers;
 ///                   └──Cancel()──► Cancelled ◄──Cancel() (by the source, before shipping)
 /// </code>
 /// Rejected, Received and Cancelled are final. Stock quantities do NOT change in any #18 transition; they change at
-/// Ship (source) and Receive (destination) in #19.
+/// Ship (source, TransferOut) and Receive (destination, TransferIn) in #19. Shipped = "in transit": the packs are off the
+/// source shelf and not yet on the destination's.
 /// Stored as an int column and sent over JSON as a number, like PurchaseOrderStatus (#12); the explicit values keep the
 /// numbers stable, and the Angular enum (transfers-api.model.ts) uses the same numbers.
 /// </remarks>
@@ -28,7 +29,7 @@ public enum StockTransferStatus
     /// <summary>Odbijen: the destination manager refused it, with a note. Final status.</summary>
     Rejected = 3,
 
-    /// <summary>Otpremljen: the packs left the source pharmacy and are on the way (#19).</summary>
+    /// <summary>Otpremljen: the packs left the source pharmacy and are on the way (#19). Cannot be cancelled any more.</summary>
     Shipped = 4,
 
     /// <summary>Zaprimljen: the packs arrived in the destination pharmacy (#19). Final status.</summary>
