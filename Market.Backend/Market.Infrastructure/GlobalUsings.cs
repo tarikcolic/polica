@@ -15,4 +15,6 @@ global using Market.Domain.Entities.Settings;
 global using Market.Domain.Entities.PurchaseOrders;
 // Polica (#13): Batch, StockItem and StockMovement for their DbSets and configurations
 global using Market.Domain.Entities.Stock;
+// Polica (#15): Dispense and DispenseItem for their DbSets and configurations
+global using Market.Domain.Entities.Dispensing;
 global using Microsoft.AspNetCore.Identity;

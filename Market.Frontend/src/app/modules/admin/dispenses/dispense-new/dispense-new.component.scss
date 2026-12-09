@@ -1,0 +1,160 @@
+// Polica (#15): new dispense page, built from the shared page mixins (../../_admin-page.scss) like the purchase order
+// form (#12) and the goods receipt (#13). New: the type toggle and the Rp. badge of a line.
+@use '../../admin-page';
+
+.dispense-new-page {
+  @include admin-page.container(1000px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.section-card {
+  @include admin-page.section-card;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+// the type toggle and (for a prescription) the number field side by side
+.header-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+
+  mat-button-toggle-group {
+    margin-top: 4px;
+  }
+
+  mat-button-toggle mat-icon {
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+}
+
+.prescription-field {
+  width: 280px;
+  max-width: 100%;
+}
+
+// number | medication | packs | Rp. | remove
+.line-row {
+  display: grid;
+  grid-template-columns: 32px minmax(260px, 1fr) 150px 44px auto;
+  align-items: start;
+  gap: 12px;
+  padding-top: 8px;
+  border-bottom: 1px solid admin-page.$border-color;
+}
+
+.line-number {
+  padding-top: 18px;
+  color: admin-page.$text-secondary;
+  text-align: right;
+}
+
+.rx-cell {
+  padding-top: 18px;
+}
+
+.rx-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #1d4ed8;
+  background: #dbeafe;
+  cursor: default;
+}
+
+.remove-button {
+  margin-top: 8px;
+  color: #c62828;
+
+  &:disabled {
+    color: rgba(0, 0, 0, 0.26);
+  }
+}
+
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: #c62828;
+  font-size: 13px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.form-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: admin-page.$text-secondary;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+// narrow screen: the medication takes a whole row, packs / Rp. / remove go on the row below it
+@media (max-width: 700px) {
+  .line-row {
+    grid-template-columns: 32px 1fr 44px auto;
+
+    .medication-cell {
+      grid-column: 2 / -1;
+    }
+
+    .quantity-cell {
+      grid-column: 2;
+    }
+
+    .rx-cell {
+      grid-column: 3;
+    }
+
+    .remove-button {
+      grid-column: 4;
+    }
+  }
+}

@@ -13,8 +13,9 @@ namespace Market.Domain.Entities.Stock;
 /// write-offs (#20) all need to know WHICH batch the packs are from. Unique (PharmacyId, BatchId) guarantees one row
 /// per pair, so a second receipt of the same lot increases this row instead of creating a second one.
 ///
-/// <see cref="Quantity"/> is changed only through methods (here <see cref="Receive"/>; later dispense, transfer and
-/// write-off), and every change gets a <see cref="StockMovementEntity"/> saved in the same SaveChangesAsync.
+/// <see cref="Quantity"/> is changed only through methods (<see cref="Receive"/> in #13, <see cref="Dispense"/> in #15;
+/// later transfer and write-off), and every change gets a <see cref="StockMovementEntity"/> saved in the same
+/// SaveChangesAsync.
 /// The database guards it twice: CHECK (Quantity &gt;= 0) and <see cref="RowVersion"/> (optimistic concurrency, used
 /// from #15 on when two pharmacists dispense the same batch at the same time).
 /// A stock item is never deleted; at 0 packs it simply stays with Quantity = 0 and keeps its history.
@@ -87,6 +88,34 @@ public class StockItemEntity : BaseEntity
 
         AverageUnitCost = StockCost.WeightedAverage(Quantity, AverageUnitCost, quantity, unitCost);
         Quantity += quantity;
+    }
+
+    /// <summary>
+    /// Polica (#15): takes dispensed packs off the shelf. Called only by DispenseEntity.AddItem, once per batch the FEFO
+    /// allocator chose, so every decrement belongs to a DispenseItem (and its StockMovement).
+    /// </summary>
+    /// <remarks>
+    /// <see cref="AverageUnitCost"/> does NOT change: the packs that stay were bought at the same average, taking some
+    /// away does not make the rest cheaper or dearer. (Only an arrival of packs at another price moves the average.)
+    /// Three guards against negative stock, from the friendliest to the last line of defense:
+    /// <list type="number">
+    /// <item>the allocator never allocates more than a batch has, and the handler rejects a short request with a 400;</item>
+    /// <item>this method refuses to go below 0 (the data in memory is wrong somehow → 409, nothing saved);</item>
+    /// <item>the database: <see cref="RowVersion"/> detects that another dispense changed the row meanwhile (409), and
+    /// CHECK (Quantity &gt;= 0) refuses a negative value in any case.</item>
+    /// </list>
+    /// </remarks>
+    /// <exception cref="MarketDomainException">Quantity not positive, or more than the packs on the shelf.</exception>
+    public void Dispense(int quantity)
+    {
+        if (quantity <= 0)
+            throw new MarketDomainException("Izdana količina mora biti veća od 0.");
+
+        if (quantity > Quantity)
+            throw new MarketDomainException(
+                $"Na stanju serije je {Quantity} pakovanja; ne može se izdati {quantity}.");
+
+        Quantity -= quantity;
     }
 
     /// <summary>

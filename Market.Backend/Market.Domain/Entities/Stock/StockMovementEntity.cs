@@ -1,4 +1,5 @@
 using Market.Domain.Common;
+using Market.Domain.Entities.Dispensing;
 using Market.Domain.Entities.Identity;
 using Market.Domain.Entities.PurchaseOrders;
 
@@ -13,9 +14,9 @@ namespace Market.Domain.Entities.Stock;
 /// Supporting entity (a log), not counted toward the minimum of 10 (course rule 9). It feeds the item card (reserve R2).
 ///
 /// Design: instead of one generic "ReferenceId" (which could point anywhere, unchecked), there is one nullable FOREIGN
-/// KEY per source document, so the database guarantees that the referenced document exists. In #13 only
-/// <see cref="GoodsReceiptItemId"/> exists; DispenseItemId (#15), StockTransferId (#19) and WriteOffId (#20) are added by
-/// the issues that create those tables. Exactly one of them is set, matching <see cref="Type"/>.
+/// KEY per source document, so the database guarantees that the referenced document exists. #13 added
+/// <see cref="GoodsReceiptItemId"/>, #15 added <see cref="DispenseItemId"/>; StockTransferId (#19) and WriteOffId (#20)
+/// are added by the issues that create those tables. Exactly one of them is set, matching <see cref="Type"/>.
 /// Created only through the factory methods (one per type); never changed afterwards.
 /// </remarks>
 public class StockMovementEntity : BaseEntity
@@ -50,6 +51,12 @@ public class StockMovementEntity : BaseEntity
     /// <summary>Navigation to the receipt row.</summary>
     public GoodsReceiptItemEntity? GoodsReceiptItem { get; private set; }
 
+    /// <summary>Polica (#15): source document of a <see cref="StockMovementType.Dispense"/>; null for every other type.</summary>
+    public int? DispenseItemId { get; private set; }
+
+    /// <summary>Navigation to the dispense row (and through it to the dispense: number, pharmacist, prescription).</summary>
+    public DispenseItemEntity? DispenseItem { get; private set; }
+
     /// <summary>
     /// The movement of one goods receipt row: +Quantity of the row, linked to it. The stock item and the receipt row
     /// may be new (Id 0); EF Core fills the FKs from the navigations on save.
@@ -65,5 +72,25 @@ public class StockMovementEntity : BaseEntity
         UserId = userId,
         GoodsReceiptItem = receiptItem,
         GoodsReceiptItemId = receiptItem.Id
+    };
+
+    /// <summary>
+    /// Polica (#15): the movement of one dispense row: MINUS the dispensed packs of that batch, linked to the row.
+    /// One per DispenseItem (one per batch the FEFO allocator used), so a line that took packs from two lots writes two
+    /// movements, one on each stock item. The stock item exists (Id set); the dispense row is new (Id 0), and EF Core
+    /// fills DispenseItemId from the navigation on save.
+    /// </summary>
+    public static StockMovementEntity ForDispense(
+        StockItemEntity stockItem, DispenseItemEntity dispenseItem, int userId, DateTime occurredAtUtc) => new()
+    {
+        StockItem = stockItem,
+        StockItemId = stockItem.Id,
+        Type = StockMovementType.Dispense,
+        // Signed: the stock goes DOWN. The sum of all movements of a stock item stays equal to its Quantity.
+        QuantityChange = -dispenseItem.Quantity,
+        OccurredAt = occurredAtUtc,
+        UserId = userId,
+        DispenseItem = dispenseItem,
+        DispenseItemId = dispenseItem.Id
     };
 }

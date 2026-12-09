@@ -1,0 +1,77 @@
+<!-- Polica (#15): confirm modal with the FEFO allocation preview (logic in dispense-confirm-dialog.component.ts) -->
+<h2 mat-dialog-title>{{ 'DISPENSES.CONFIRM.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <!-- the header the user chose: type (badge) and, for a prescription, its number -->
+  <p class="dialog-subject">
+    <app-fit-status-badge [tone]="typeLook.tone" [icon]="typeLook.icon">
+      {{ typeLook.labelKey | translate }}
+    </app-fit-status-badge>
+    @if (data.prescriptionNumber) {
+      <span class="muted">{{ 'DISPENSES.PRESCRIPTION_NUMBER' | translate }}: <strong>{{ data.prescriptionNumber }}</strong></span>
+    }
+  </p>
+
+  <p class="intro">{{ 'DISPENSES.CONFIRM.FEFO_NOTE' | translate }}</p>
+
+  <!-- one block per requested line: the medication, then the lots the allocator picked -->
+  @for (line of data.preview.lines; track line.medicationId) {
+    <section class="line-block" [class.not-covered]="!line.isCovered">
+      <div class="line-header">
+        <span class="line-name">
+          {{ line.medicationName }} {{ line.medicationStrength }}
+          @if (line.isPrescriptionOnly) {
+            <span class="rx-badge">{{ 'DISPENSES.RX_BADGE' | translate }}</span>
+          }
+        </span>
+        <span class="line-quantity">
+          {{ 'DISPENSES.CONFIRM.REQUESTED' | translate: { requested: line.requestedQuantity, available: line.availableQuantity } }}
+        </span>
+      </div>
+
+      @if (line.isCovered) {
+        <table mat-table [dataSource]="line.allocations" class="lot-table">
+          <ng-container matColumnDef="lot">
+            <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.LOT_NUMBER' | translate }}</th>
+            <td mat-cell *matCellDef="let a" class="mono">{{ a.lotNumber }}</td>
+          </ng-container>
+          <!-- "yyyy-MM-dd" → 15.01.2027. -->
+          <ng-container matColumnDef="expiryDate">
+            <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.EXPIRY_DATE' | translate }}</th>
+            <td mat-cell *matCellDef="let a" class="nowrap">{{ a.expiryDate | date }}</td>
+          </ng-container>
+          <ng-container matColumnDef="shelfLocation">
+            <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.SHELF_LOCATION' | translate }}</th>
+            <td mat-cell *matCellDef="let a">{{ a.shelfLocation || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="quantity">
+            <th mat-header-cell *matHeaderCellDef class="number-cell">{{ 'DISPENSES.QUANTITY' | translate }}</th>
+            <td mat-cell *matCellDef="let a" class="number-cell">{{ a.quantity }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let a; columns: columns"></tr>
+        </table>
+      } @else {
+        <!-- should not happen (the form opens the dialog only when everything is covered), but stays readable -->
+        <p class="not-covered-text">
+          <mat-icon>error</mat-icon>
+          {{ 'DISPENSES.CONFIRM.NOT_COVERED' | translate: { available: line.availableQuantity } }}
+        </p>
+      }
+    </section>
+  }
+
+  <p class="summary">
+    <mat-icon>info</mat-icon>
+    {{ 'DISPENSES.CONFIRM.SUMMARY' | translate: { lines: data.preview.lines.length, packs: totalPacks } }}
+  </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="onConfirm()" [disabled]="!data.preview.allCovered" cdkFocusInitial>
+    <mat-icon>check</mat-icon>
+    {{ 'DISPENSES.CONFIRM.CONFIRM' | translate }}
+  </button>
+</mat-dialog-actions>

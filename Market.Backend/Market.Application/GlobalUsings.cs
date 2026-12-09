@@ -24,4 +24,6 @@ global using Market.Domain.Entities.Settings;
 global using Market.Domain.Entities.PurchaseOrders;
 // Polica (#13): Batch, StockItem, StockMovement and StockCost used by the goods receipt handler
 global using Market.Domain.Entities.Stock;
+// Polica (#15): Dispense, DispenseItem and DispenseType used by the Dispensing handlers
+global using Market.Domain.Entities.Dispensing;
 global using Microsoft.AspNetCore.Identity;

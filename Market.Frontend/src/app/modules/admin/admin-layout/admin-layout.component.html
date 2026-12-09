@@ -120,6 +120,13 @@
         <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.STOCK' | translate }}</span>
       </a>
 
+      <!-- Polica (#15): dispensing by FEFO – staff dispense and read their pharmacy's history, the administrator reads
+           the whole chain's history (the "new" page and the API check the roles) -->
+      <a mat-list-item routerLink="/admin/dispenses" routerLinkActive="active">
+        <mat-icon matListItemIcon>local_pharmacy</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.DISPENSES' | translate }}</span>
+      </a>
+
       <mat-divider></mat-divider>
 
       <!-- PROCUREMENT SECTION (#12) – every role: the administrator reads all orders, a manager orders for their

@@ -51,6 +51,9 @@ public static class DependencyInjection
         // The integration tests (InMemory database, no sequences) replace it in CustomWebApplicationFactory.
         services.AddScoped<IPurchaseOrderNumberGenerator, PurchaseOrderNumberGenerator>();
 
+        // Polica (#15): dispense numbers from their own SQL Server sequence; replaced in the integration tests as above.
+        services.AddScoped<IDispenseNumberGenerator, DispenseNumberGenerator>();
+
         // HttpContext accessor + current user
         services.AddHttpContextAccessor();
         services.AddScoped<IAppCurrentUser, AppCurrentUser>();

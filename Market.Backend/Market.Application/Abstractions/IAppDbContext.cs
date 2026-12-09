@@ -38,5 +38,10 @@ public interface IAppDbContext
     DbSet<StockItemEntity> StockItems { get; }
     DbSet<StockMovementEntity> StockMovements { get; }
 
+    // Polica (#15): dispenses and their rows (one row per batch the FEFO allocator used). Rows are normally reached
+    // through dispense.Items; the DbSet is there for queries over rows alone (e.g. the detail page's projection).
+    DbSet<DispenseEntity> Dispenses { get; }
+    DbSet<DispenseItemEntity> DispenseItems { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

@@ -1,0 +1,53 @@
+// Polica (#15): medication autocomplete of a dispense line; the same look as the purchase order one (#12), plus the
+// available quantity and the Rp. badge in each option.
+@use '../../admin-page';
+
+:host {
+  display: block;
+}
+
+.medication-field {
+  width: 100%;
+}
+
+.search-spinner {
+  margin-right: 12px;
+}
+
+// name (+ Rp.) on the left, ATC code and available packs on the right of each option
+.option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.option-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.option-atc {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  color: #3a5e91;
+}
+
+.option-available {
+  font-size: 12px;
+  color: admin-page.$text-secondary;
+}
+
+// small "Rp." pill after the name
+.rx-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #1d4ed8;
+  background: #dbeafe;
+}

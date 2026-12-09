@@ -1,0 +1,168 @@
+<!-- Polica (#15): new dispense by FEFO (logic in dispense-new.component.ts) -->
+<div class="dispense-new-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>local_pharmacy</mat-icon></div>
+      <div>
+        <h1>{{ 'DISPENSES.NEW_TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'DISPENSES.NEW_SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="onCancel()">
+        <mat-icon>arrow_back</mat-icon>
+        {{ 'DISPENSES.BACK_TO_LIST' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <!-- a message without a field: 409 "stock changed", a line no longer covered after the preview, 403 -->
+    @if (errorMessage) {
+      <div class="error-banner" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <!-- HEADER: type and prescription number -->
+    <section class="section-card">
+      <h2>{{ 'DISPENSES.FORM.HEADER' | translate }}</h2>
+
+      <div class="header-fields">
+        <!-- the two types as a toggle; the value is the enum number (1 / 2) -->
+        <mat-button-toggle-group formControlName="type" [attr.aria-label]="'DISPENSES.TYPE_LABEL' | translate">
+          @for (type of types; track type) {
+            <mat-button-toggle [value]="type">
+              <mat-icon>{{ typeLook(type).icon }}</mat-icon>
+              {{ typeLook(type).labelKey | translate }}
+            </mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+
+        <!-- only for "Na recept": there it is required (conditional validator in ngOnInit) -->
+        @if (isPrescription) {
+          <mat-form-field appearance="outline" class="prescription-field">
+            <mat-label>{{ 'DISPENSES.PRESCRIPTION_NUMBER' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="prescriptionNumber"
+              [maxlength]="limits.prescriptionNumberMaxLength"
+              autocomplete="off"
+            />
+            <mat-hint>{{ 'DISPENSES.FORM.PRESCRIPTION_HINT' | translate }}</mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.prescriptionNumber" /></mat-error>
+          </mat-form-field>
+        }
+      </div>
+
+      <!-- cross-field error of the whole form: a prescription-only medication with "Bez recepta" -->
+      @if (form.getError('prescriptionRequired'); as names) {
+        <p class="form-error">
+          <mat-icon>error</mat-icon>
+          {{ 'DISPENSES.FORM.PRESCRIPTION_REQUIRED' | translate: { names: names.join(', ') } }}
+        </p>
+      }
+    </section>
+
+    <!-- LINES: the typed FormArray -->
+    <section class="section-card">
+      <div class="section-header">
+        <h2>{{ 'DISPENSES.FORM.LINES' | translate }}</h2>
+        <button
+          mat-stroked-button
+          color="primary"
+          type="button"
+          (click)="addLine()"
+          [disabled]="lines.length >= limits.maxLines"
+        >
+          <mat-icon>add</mat-icon>
+          {{ 'DISPENSES.FORM.ADD_LINE' | translate }}
+        </button>
+      </div>
+
+      <!-- formArrayName + [formGroupName]="i" connect each row to lines.at(i) -->
+      <div formArrayName="lines">
+        @for (line of lines.controls; track line; let i = $index) {
+          <div class="line-row" [formGroupName]="i">
+            <span class="line-number">{{ i + 1 }}.</span>
+
+            <app-dispensable-medication-autocomplete class="medication-cell" [control]="line.controls.medication" />
+
+            <!-- errorStateMatcher: red also for the LINE's error "more than available" -->
+            <mat-form-field appearance="outline" class="quantity-cell">
+              <mat-label>{{ 'DISPENSES.QUANTITY' | translate }}</mat-label>
+              <input
+                matInput
+                type="number"
+                formControlName="quantity"
+                [min]="limits.quantityMin"
+                [max]="limits.quantityMax"
+                step="1"
+                [errorStateMatcher]="quantityMatcher"
+              />
+              <!-- issue #15: "available quantity next to each line" (from the picked option, refreshed by the preview) -->
+              @if (optionOf(line); as option) {
+                <mat-hint>{{ 'DISPENSES.FORM.AVAILABLE' | translate: { quantity: option.availableQuantity } }}</mat-hint>
+              }
+              <mat-error>
+                <!-- the field's own errors (required, min, integer, server) first, then the line's error -->
+                @if (line.controls.quantity.invalid) {
+                  <app-fit-field-error [control]="line.controls.quantity" />
+                } @else if (line.getError('exceedsAvailable'); as error) {
+                  {{ 'DISPENSES.FORM.EXCEEDS_AVAILABLE' | translate: { available: error.available } }}
+                }
+              </mat-error>
+            </mat-form-field>
+
+            <span class="rx-cell">
+              @if (optionOf(line)?.isPrescriptionOnly) {
+                <span class="rx-badge" [matTooltip]="'DISPENSES.RX_TOOLTIP' | translate">{{ 'DISPENSES.RX_BADGE' | translate }}</span>
+              }
+            </span>
+
+            <button
+              mat-icon-button
+              type="button"
+              class="remove-button"
+              (click)="removeLine(i)"
+              [disabled]="lines.length === 1"
+              [matTooltip]="'DISPENSES.FORM.REMOVE_LINE' | translate"
+              [attr.aria-label]="'DISPENSES.FORM.REMOVE_LINE' | translate"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- errors of the whole array -->
+      @if (lines.hasError('duplicateMedication')) {
+        <p class="form-error">{{ 'DISPENSES.FORM.DUPLICATE_MEDICATION' | translate }}</p>
+      }
+      @if (lines.hasError('required') && lines.touched) {
+        <p class="form-error">{{ 'DISPENSES.FORM.AT_LEAST_ONE_LINE' | translate }}</p>
+      }
+
+      <p class="form-note">
+        <mat-icon>info</mat-icon>
+        {{ 'DISPENSES.FORM.FEFO_NOTE' | translate }}
+      </p>
+    </section>
+
+    <div class="form-actions">
+      <button mat-button type="button" (click)="onCancel()" [disabled]="isWorking">
+        {{ 'COMMON.CANCEL' | translate }}
+      </button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="isWorking">
+        @if (isWorking) {
+          <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+        } @else {
+          <mat-icon>local_pharmacy</mat-icon>
+        }
+        {{ 'DISPENSES.FORM.SUBMIT' | translate }}
+      </button>
+    </div>
+  </form>
+</div>
