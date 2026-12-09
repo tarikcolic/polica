@@ -124,6 +124,17 @@ const routes: Routes = [
           import('./stock/stock-module').then(m => m.StockModule),
       },
 
+      // DISPENSING (#15) – every role reads the history (a manager or pharmacist their own pharmacy, the administrator
+      // the whole chain); dispenses-routing-module.ts adds the "manager or pharmacist" check to the /new page. The API
+      // applies the same rules (DispensesController and its handlers).
+      {
+        path: 'dispenses',
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true }),
+        loadChildren: () =>
+          import('./dispenses/dispenses-module').then(m => m.DispensesModule),
+      },
+
       // MY PROFILE – every role (page declared in AccountModule)
       {
         path: 'profile',

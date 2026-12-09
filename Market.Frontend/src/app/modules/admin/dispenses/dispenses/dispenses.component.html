@@ -1,0 +1,174 @@
+<!-- Polica (#15): dispense history (logic in dispenses.component.ts). Same layout as the purchase order list:
+     header, filters, then four states: load error → first load (skeleton) → no rows (empty state) → table. -->
+<div class="dispenses-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>local_pharmacy</mat-icon></div>
+      <div>
+        <h1>{{ 'DISPENSES.TITLE' | translate }}</h1>
+        <p class="subtitle">
+          {{ (isAdmin() ? 'DISPENSES.SUBTITLE_ADMIN' : 'DISPENSES.SUBTITLE') | translate }}
+        </p>
+      </div>
+    </div>
+
+    <!-- only pharmacy staff dispense (the administrator only reads; the API answers 403 anyway) -->
+    @if (isStaff()) {
+      <div class="actions">
+        <a mat-flat-button color="primary" routerLink="new">
+          <mat-icon>add</mat-icon>
+          {{ 'DISPENSES.ADD' | translate }}
+        </a>
+      </div>
+    }
+  </div>
+
+  <!-- FILTERS: every change reloads page 1 (DispensesComponent.reloadFromFirstPage) -->
+  <div class="filters-card">
+    <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'DISPENSES.TYPE_LABEL' | translate }}</mat-label>
+      <!-- [value]="null" = both types -->
+      <mat-select [value]="request.type ?? null" (selectionChange)="onTypeChange($event.value)">
+        <mat-option [value]="null">{{ 'DISPENSES.ALL_TYPES' | translate }}</mat-option>
+        @for (type of types; track type) {
+          <mat-option [value]="type">{{ typeLook(type).labelKey | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (isAdmin()) {
+      <mat-form-field appearance="outline" class="filter-field wide" subscriptSizing="dynamic">
+        <mat-label>{{ 'DISPENSES.PHARMACY' | translate }}</mat-label>
+        <mat-select [value]="request.pharmacyId ?? null" (selectionChange)="onPharmacyChange($event.value)">
+          <mat-option [value]="null">{{ 'DISPENSES.ALL_PHARMACIES' | translate }}</mat-option>
+          @for (pharmacy of pharmacies; track pharmacy.id) {
+            <mat-option [value]="pharmacy.id">{{ pharmacy.code }} {{ pharmacy.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <!-- dispensed from / to (Sarajevo days, inclusive); [max] / [min] keep "to" from being before "from" -->
+    <mat-form-field appearance="outline" class="date-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'DISPENSES.DISPENSED_FROM' | translate }}</mat-label>
+      <input matInput [matDatepicker]="fromPicker" [formControl]="dispensedFrom" [max]="dispensedTo.value" />
+      <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+      <mat-datepicker #fromPicker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="date-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'DISPENSES.DISPENSED_TO' | translate }}</mat-label>
+      <input matInput [matDatepicker]="toPicker" [formControl]="dispensedTo" [min]="dispensedFrom.value" />
+      <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+      <mat-datepicker #toPicker></mat-datepicker>
+    </mat-form-field>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-banner" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage }}</span>
+      <button mat-stroked-button (click)="retry()">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else if (!hasLoaded) {
+    <app-fit-table-skeleton [rows]="5" [columns]="7"></app-fit-table-skeleton>
+  } @else if (items.length === 0) {
+    <div class="table-card">
+      @if (hasFilters) {
+        <!-- the filters match nothing -->
+        <app-fit-empty-state icon="search_off" titleKey="EMPTY_STATE.NO_RESULTS_TITLE" messageKey="DISPENSES.NO_RESULTS_MESSAGE">
+          <button mat-stroked-button (click)="clearFilters()">
+            <mat-icon>filter_alt_off</mat-icon>
+            {{ 'DISPENSES.CLEAR_FILTERS' | translate }}
+          </button>
+        </app-fit-empty-state>
+      } @else {
+        <!-- nothing dispensed yet -->
+        <app-fit-empty-state
+          icon="local_pharmacy"
+          titleKey="DISPENSES.EMPTY_TITLE"
+          [messageKey]="isStaff() ? 'DISPENSES.EMPTY_MESSAGE' : 'DISPENSES.EMPTY_MESSAGE_ADMIN'"
+        >
+          @if (isStaff()) {
+            <a mat-flat-button color="primary" routerLink="new">
+              <mat-icon>add</mat-icon>
+              {{ 'DISPENSES.ADD' | translate }}
+            </a>
+          }
+        </app-fit-empty-state>
+      }
+    </div>
+  } @else {
+    <div class="table-card">
+      <table mat-table [dataSource]="items">
+        <ng-container matColumnDef="number">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.NUMBER' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="number-cell">{{ row.number }}</td>
+        </ng-container>
+
+        <!-- administrator only (displayedColumns leaves it out for staff) -->
+        <ng-container matColumnDef="pharmacy">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.PHARMACY' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.pharmacyName }}</td>
+        </ng-container>
+
+        <!-- UTC timestamp shown in local time (DatePipe), e.g. 09.12.2026. 10:42 -->
+        <ng-container matColumnDef="dispensedAt">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.DISPENSED_AT' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="nowrap">{{ row.dispensedAt | date: dateTimeFormat }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.TYPE_LABEL' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <app-fit-status-badge [tone]="typeLook(row.type).tone" [icon]="typeLook(row.type).icon">
+              {{ typeLook(row.type).labelKey | translate }}
+            </app-fit-status-badge>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="prescriptionNumber">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.PRESCRIPTION_NUMBER' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.prescriptionNumber || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="pharmacist">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.PHARMACIST' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.pharmacistName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="medicationCount">
+          <th mat-header-cell *matHeaderCellDef class="count-header">{{ 'DISPENSES.MEDICATION_COUNT' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="count-cell">{{ row.medicationCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="totalQuantity">
+          <th mat-header-cell *matHeaderCellDef class="count-header">{{ 'DISPENSES.TOTAL_QUANTITY' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="count-cell">{{ row.totalQuantity }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions-cell">{{ 'COMMON.ACTIONS' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="actions-cell">
+            <!-- the whole row opens the detail too; the link is there for the keyboard and screen readers -->
+            <a
+              mat-icon-button
+              [routerLink]="[row.id]"
+              (click)="$event.stopPropagation()"
+              [matTooltip]="'COMMON.VIEW' | translate"
+              [attr.aria-label]="'COMMON.VIEW' | translate"
+            >
+              <mat-icon>visibility</mat-icon>
+            </a>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="clickable-row" (click)="openDispense(row)"></tr>
+      </table>
+    </div>
+
+    <!-- page info, page size and previous/next; it calls goToPage()/changePageSize() on this component -->
+    <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+  }
+</div>

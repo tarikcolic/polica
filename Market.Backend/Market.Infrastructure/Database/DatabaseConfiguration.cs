@@ -67,6 +67,10 @@ public partial class DatabaseContext
         // gets the builder of its own entity). PurchaseOrderNumberGenerator reads it with NEXT VALUE FOR.
         modelBuilder.HasSequence<int>(PurchaseOrderNumberGenerator.SequenceName);
 
+        // Polica (#15): the second sequence, for the dispense numbers (DSP-2026-00017), read by DispenseNumberGenerator.
+        // Separate from the purchase orders' one, so each document type counts 1, 2, 3, … on its own.
+        modelBuilder.HasSequence<int>(DispenseNumberGenerator.SequenceName);
+
         ApplyGlobalFielters(modelBuilder);
 
         StaticDataSeeder.Seed(modelBuilder); // static data

@@ -57,6 +57,10 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
             // Polica (#12): the InMemory database has no SQL sequences, so purchase order numbers come from a counter.
             services.RemoveAll<IPurchaseOrderNumberGenerator>();
             services.AddSingleton<IPurchaseOrderNumberGenerator, FakePurchaseOrderNumberGenerator>();
+
+            // Polica (#15): the same for the dispense numbers (DispenseNumbers sequence).
+            services.RemoveAll<IDispenseNumberGenerator>();
+            services.AddSingleton<IDispenseNumberGenerator, FakeDispenseNumberGenerator>();
         });
     }
 

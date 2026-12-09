@@ -22,6 +22,8 @@ namespace Market.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence<int>("DispenseNumbers");
+
             modelBuilder.HasSequence<int>("PurchaseOrderNumbers");
 
             modelBuilder.Entity("Market.Domain.Entities.CodeLists.CityEntity", b =>
@@ -289,6 +291,102 @@ namespace Market.Infrastructure.Migrations
                             IsDeleted = false,
                             Name = "Ostalo",
                             RequiresNote = true
+                        });
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Dispensing.DispenseEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DispensedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("PharmacistId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PharmacyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PrescriptionNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("PharmacistId");
+
+                    b.HasIndex("PharmacyId", "DispensedAt");
+
+                    b.ToTable("Dispenses", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Dispenses_PrescriptionNumber", "[Type] <> 1 OR [PrescriptionNumber] IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Dispensing.DispenseItemEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DispenseId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockItemId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitCostSnapshot")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DispenseId");
+
+                    b.HasIndex("StockItemId");
+
+                    b.ToTable("DispenseItems", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DispenseItems_Quantity", "[Quantity] > 0");
                         });
                 });
 
@@ -900,6 +998,9 @@ namespace Market.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("DispenseItemId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("GoodsReceiptItemId")
                         .HasColumnType("int");
 
@@ -925,6 +1026,8 @@ namespace Market.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DispenseItemId");
 
                     b.HasIndex("GoodsReceiptItemId");
 
@@ -995,6 +1098,44 @@ namespace Market.Infrastructure.Migrations
                         .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Suppliers", (string)null);
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Dispensing.DispenseEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Identity.MarketUserEntity", "Pharmacist")
+                        .WithMany()
+                        .HasForeignKey("PharmacistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Pharmacies.PharmacyEntity", "Pharmacy")
+                        .WithMany()
+                        .HasForeignKey("PharmacyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Pharmacist");
+
+                    b.Navigation("Pharmacy");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Dispensing.DispenseItemEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Dispensing.DispenseEntity", "Dispense")
+                        .WithMany("Items")
+                        .HasForeignKey("DispenseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Stock.StockItemEntity", "StockItem")
+                        .WithMany()
+                        .HasForeignKey("StockItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Dispense");
+
+                    b.Navigation("StockItem");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Identity.MarketUserEntity", b =>
@@ -1164,6 +1305,11 @@ namespace Market.Infrastructure.Migrations
 
             modelBuilder.Entity("Market.Domain.Entities.Stock.StockMovementEntity", b =>
                 {
+                    b.HasOne("Market.Domain.Entities.Dispensing.DispenseItemEntity", "DispenseItem")
+                        .WithMany()
+                        .HasForeignKey("DispenseItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Market.Domain.Entities.PurchaseOrders.GoodsReceiptItemEntity", "GoodsReceiptItem")
                         .WithMany()
                         .HasForeignKey("GoodsReceiptItemId")
@@ -1181,6 +1327,8 @@ namespace Market.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("DispenseItem");
+
                     b.Navigation("GoodsReceiptItem");
 
                     b.Navigation("StockItem");
@@ -1197,6 +1345,11 @@ namespace Market.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("City");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Dispensing.DispenseEntity", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Identity.MarketUserEntity", b =>

@@ -41,6 +41,11 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<StockItemEntity> StockItems => Set<StockItemEntity>();
     public DbSet<StockMovementEntity> StockMovements => Set<StockMovementEntity>();
 
+    // Polica (#15): tables Dispenses and DispenseItems. Mapping in Configurations/Dispensing; the number sequence is
+    // declared in DatabaseConfiguration.OnModelCreating.
+    public DbSet<DispenseEntity> Dispenses => Set<DispenseEntity>();
+    public DbSet<DispenseItemEntity> DispenseItems => Set<DispenseItemEntity>();
+
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
     {

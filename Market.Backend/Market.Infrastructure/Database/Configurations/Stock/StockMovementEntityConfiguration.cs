@@ -36,5 +36,12 @@ public sealed class StockMovementEntityConfiguration : IEntityTypeConfiguration<
             .HasForeignKey(x => x.GoodsReceiptItemId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Polica (#15): nullable FK, set only for Type = Dispense (StockMovementEntity.ForDispense).
+        b.HasOne(x => x.DispenseItem)
+            .WithMany()
+            .HasForeignKey(x => x.DispenseItemId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

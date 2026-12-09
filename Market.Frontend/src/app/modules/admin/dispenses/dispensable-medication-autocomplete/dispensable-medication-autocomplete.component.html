@@ -1,0 +1,56 @@
+<!-- Polica (#15): medication of one dispense line (logic in dispensable-medication-autocomplete.component.ts) -->
+<mat-form-field appearance="outline" class="medication-field">
+  <mat-label>{{ 'DISPENSES.FORM.MEDICATION' | translate }}</mat-label>
+  <input
+    matInput
+    type="text"
+    [formControl]="control"
+    [matAutocomplete]="auto"
+    [placeholder]="'DISPENSES.FORM.MEDICATION_PLACEHOLDER' | translate"
+  />
+  @if (isSearching) {
+    <mat-spinner matSuffix diameter="18" class="search-spinner"></mat-spinner>
+  } @else {
+    <mat-icon matSuffix>search</mat-icon>
+  }
+
+  <!-- No "requireSelection": with it the control would not get the typed text, so there would be no search.
+       That an option was really picked is checked by dispensableSelectedValidator instead. -->
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayWith">
+    <!-- null = no search yet → the panel does not open -->
+    @if (options$ | async; as options) {
+      @for (medication of options; track medication.id) {
+        <mat-option [value]="medication">
+          <span class="option">
+            <span class="option-name">
+              {{ medication.name }} {{ medication.strength }}
+              <!-- Rp. = prescription only: the form then requires type "Na recept" -->
+              @if (medication.isPrescriptionOnly) {
+                <span class="rx-badge">{{ 'DISPENSES.RX_BADGE' | translate }}</span>
+              }
+            </span>
+            <span class="option-meta">
+              <span class="option-atc">{{ medication.atcCode }}</span>
+              <span class="option-available">
+                {{ 'DISPENSES.FORM.AVAILABLE' | translate: { quantity: medication.availableQuantity } }}
+              </span>
+            </span>
+          </span>
+        </mat-option>
+      } @empty {
+        @if (!isSearching) {
+          <!-- nothing matches, or nothing usable is on the shelf -->
+          <mat-option disabled>{{ 'DISPENSES.FORM.NO_MEDICATIONS' | translate }}</mat-option>
+        }
+      }
+    }
+  </mat-autocomplete>
+
+  <!-- required, "pick from the list", or the server's message (e.g. deactivated meanwhile, prescription only) -->
+  <mat-error>
+    <app-fit-field-error
+      [control]="control"
+      [messages]="{ medicationNotSelected: 'VALIDATION.SELECT_FROM_LIST' }"
+    />
+  </mat-error>
+</mat-form-field>

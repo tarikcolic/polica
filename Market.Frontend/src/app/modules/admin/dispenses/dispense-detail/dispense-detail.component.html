@@ -1,0 +1,131 @@
+<!-- Polica (#15): read-only view of one dispense (logic in dispense-detail.component.ts) -->
+<div class="dispense-detail-page">
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>local_pharmacy</mat-icon></div>
+      <div>
+        <h1 class="dispense-number">{{ dispense?.number ?? ('DISPENSES.DETAIL_TITLE' | translate) }}</h1>
+        @if (dispense) {
+          <p class="subtitle">{{ dispense.pharmacyName }}</p>
+        }
+      </div>
+      @if (dispense) {
+        <app-fit-status-badge [tone]="typeLook(dispense.type).tone" [icon]="typeLook(dispense.type).icon">
+          {{ typeLook(dispense.type).labelKey | translate }}
+        </app-fit-status-badge>
+      }
+    </div>
+
+    <div class="actions">
+      <a mat-stroked-button routerLink="/admin/dispenses">
+        <mat-icon>arrow_back</mat-icon>
+        {{ 'DISPENSES.BACK_TO_LIST' | translate }}
+      </a>
+    </div>
+  </div>
+
+  @if (!dispense) {
+    <!-- first load (an error sends the user back to the list) -->
+    <div class="section-card">
+      <div class="page-loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <!-- HEADER (master) -->
+    <div class="section-card">
+      <h2>{{ 'DISPENSES.DETAILS' | translate }}</h2>
+      <dl class="info-grid">
+        <div>
+          <dt>{{ 'DISPENSES.DISPENSED_AT' | translate }}</dt>
+          <dd>{{ dispense.dispensedAt | date: dateTimeFormat }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'DISPENSES.PHARMACIST' | translate }}</dt>
+          <dd>{{ dispense.pharmacistName }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'DISPENSES.PRESCRIPTION_NUMBER' | translate }}</dt>
+          <!-- null over the counter -->
+          <dd>{{ dispense.prescriptionNumber || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'DISPENSES.PHARMACY' | translate }}</dt>
+          <dd>{{ dispense.pharmacyName }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'DISPENSES.TOTAL_QUANTITY' | translate }}</dt>
+          <dd>{{ totalQuantity }}</dd>
+        </div>
+        <div>
+          <!-- Σ quantity × cost snapshot: the purchase value of what left the shelf (no sale prices in Polica) -->
+          <dt>{{ 'DISPENSES.TOTAL_COST' | translate }}</dt>
+          <dd>{{ dispense.totalCost | currency: undefined : 'symbol' : '1.2-2' }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- ROWS (detail): one per lot the FEFO allocator used -->
+    <div class="table-card">
+      <h2>{{ 'DISPENSES.ITEMS' | translate }}</h2>
+      <table mat-table [dataSource]="dispense.items">
+        <ng-container matColumnDef="medication">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.FORM.MEDICATION' | translate }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.medicationName }} {{ item.medicationStrength }}</td>
+          <td mat-footer-cell *matFooterCellDef>{{ 'DISPENSES.TOTAL' | translate }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="atcCode">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.ATC_CODE' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="mono">{{ item.atcCode }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <ng-container matColumnDef="lot">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.LOT_NUMBER' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="mono">{{ item.lotNumber }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <!-- calendar day "yyyy-MM-dd" → 15.01.2027. -->
+        <ng-container matColumnDef="expiryDate">
+          <th mat-header-cell *matHeaderCellDef>{{ 'DISPENSES.EXPIRY_DATE' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="nowrap">{{ item.expiryDate | date }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef class="number-cell">{{ 'DISPENSES.QUANTITY' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="number-cell">{{ item.quantity }}</td>
+          <td mat-footer-cell *matFooterCellDef class="number-cell">{{ totalQuantity }}</td>
+        </ng-container>
+
+        <!-- KM (DEFAULT_CURRENCY_CODE BAM), up to 4 decimals like the stored average cost -->
+        <ng-container matColumnDef="unitCost">
+          <th mat-header-cell *matHeaderCellDef class="number-cell">{{ 'DISPENSES.UNIT_COST' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="number-cell nowrap">
+            {{ item.unitCostSnapshot | currency: undefined : 'symbol' : '1.2-4' }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <ng-container matColumnDef="lineCost">
+          <th mat-header-cell *matHeaderCellDef class="number-cell">{{ 'DISPENSES.LINE_COST' | translate }}</th>
+          <td mat-cell *matCellDef="let item" class="number-cell nowrap">{{ item.lineCost | currency: undefined : 'symbol' : '1.2-2' }}</td>
+          <td mat-footer-cell *matFooterCellDef class="number-cell nowrap">
+            {{ dispense.totalCost | currency: undefined : 'symbol' : '1.2-2' }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let item; columns: displayedColumns"></tr>
+        <tr mat-footer-row *matFooterRowDef="displayedColumns"></tr>
+      </table>
+      <p class="unit-note">
+        <mat-icon>info</mat-icon>
+        {{ 'DISPENSES.COST_NOTE' | translate }}
+      </p>
+    </div>
+  }
+</div>
