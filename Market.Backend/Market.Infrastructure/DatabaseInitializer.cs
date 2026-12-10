@@ -1,4 +1,5 @@
-﻿using Market.Infrastructure.Database;
+﻿using Market.Application.Abstractions;
+using Market.Infrastructure.Database;
 using Market.Infrastructure.Database.Seeders;
 using Market.Shared.Constants;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,16 @@ public static class DatabaseInitializer
         if (env.IsDevelopment() || env.IsTesting())
         {
             await DynamicDataSeeder.SeedAsync(ctx);
+
+            // Polica (#22): the full demo scenario (stock, a year of orders, 60 days of dispenses, transfers,
+            // write-offs), only into an empty database. Not in the integration tests above: their shared InMemory
+            // database keeps the small base set of DynamicDataSeeder.
+            var sp = scope.ServiceProvider;
+            await DemoDataSeeder.SeedAsync(
+                sp.GetRequiredService<DbContextOptions<DatabaseContext>>(),
+                sp.GetRequiredService<TimeProvider>(),
+                sp.GetRequiredService<IPurchaseOrderNumberGenerator>(),
+                sp.GetRequiredService<IDispenseNumberGenerator>());
         }
     }
 }
