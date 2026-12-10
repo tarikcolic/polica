@@ -19,4 +19,6 @@ global using Market.Domain.Entities.Stock;
 global using Market.Domain.Entities.Dispensing;
 // Polica (#18): StockTransferEntity for its DbSet and configuration
 global using Market.Domain.Entities.Transfers;
+// Polica (#20): WriteOffEntity for its DbSet and configuration
+global using Market.Domain.Entities.WriteOffs;
 global using Microsoft.AspNetCore.Identity;

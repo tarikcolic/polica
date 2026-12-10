@@ -58,5 +58,16 @@ public sealed class StockMovementEntityConfiguration : IEntityTypeConfiguration<
         // so the many movements of the other types (StockTransferId NULL) are not affected. The index also serves the FK.
         b.HasIndex(x => new { x.StockTransferId, x.Type })
             .IsUnique();
+
+        // Polica (#20): nullable FK, set only for Type = WriteOff (StockMovementEntity.ForWriteOff). Unique: one approved
+        // write-off has exactly one movement (EF Core adds the filter "[WriteOffId] IS NOT NULL", as above).
+        b.HasOne(x => x.WriteOff)
+            .WithMany()
+            .HasForeignKey(x => x.WriteOffId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasIndex(x => x.WriteOffId)
+            .IsUnique();
     }
 }

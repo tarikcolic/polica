@@ -29,6 +29,10 @@ import {
   ShelfLocationDialogData,
 } from '../shelf-location-dialog/shelf-location-dialog.component';
 import { readStockUrlState, StockUrlState, toStockQueryParams } from '../stock-url-state';
+import {
+  WriteOffProposeDialogComponent,
+  WriteOffProposeDialogData,
+} from '../../write-offs/propose/write-off-propose-dialog.component';
 
 /** Wait this long after the last key press before the search text goes into the URL (as in the catalog, #10). */
 const SEARCH_DEBOUNCE_MS = 400;
@@ -288,6 +292,27 @@ export class StockBatchesComponent extends BaseListPagedComponent<ListStockQuery
    */
   canRequestTransfer(row: ListStockQueryDto): boolean {
     return this.isManager() && row.quantity > 0 && row.daysLeft > 0;
+  }
+
+  /**
+   * Polica (#20): a pharmacist or manager may propose a write-off of a batch that still has packs, expired or not
+   * (expired batches are the main use case). The API checks the pharmacy and the available quantity again.
+   */
+  canProposeWriteOff(row: ListStockQueryDto): boolean {
+    return this.isStaff() && row.quantity > 0;
+  }
+
+  /**
+   * Polica (#20): opens the "Predloži otpis" dialog for this batch (issue #20: "Propose write-off from the stock
+   * overview"). The dialog loads the batch and the reasons itself and shows its own snackbar; the stock does not
+   * change until the manager approves, so the list is not reloaded.
+   */
+  onProposeWriteOff(row: ListStockQueryDto): void {
+    this.dialog.open<WriteOffProposeDialogComponent, WriteOffProposeDialogData, boolean>(WriteOffProposeDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: { stockItemId: row.id },
+    });
   }
 
   /** Polica (#18): opens the transfer stepper with this batch already chosen (?stockItemId=…). */

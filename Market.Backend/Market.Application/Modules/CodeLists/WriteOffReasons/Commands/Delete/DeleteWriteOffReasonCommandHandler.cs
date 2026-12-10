@@ -15,8 +15,17 @@ public sealed class DeleteWriteOffReasonCommandHandler(IAppDbContext ctx, IAppCu
             .FirstOrDefaultAsync(x => x.Id == request.Id, ct)
             ?? throw new MarketNotFoundException($"Razlog otpisa (ID={request.Id}) nije pronađen.");
 
-        // In-use check: added in #20 together with WriteOff.WriteOffReasonId. A reason used by a write-off
-        // must not be deleted; checked in code because a soft delete never reaches the FK (Restrict).
+        // In-use check (deferred from #6, added in #20 together with WriteOff.WriteOffReasonId): a reason that any
+        // write-off uses (pending, approved or rejected) must not be deleted, or the write-off list and the loss report
+        // would show write-offs without a reason. It has to be checked in code: a soft delete is an UPDATE
+        // (IsDeleted = 1), so the foreign key (Restrict) in the database would never stop it. 409, the same as the
+        // manufacturer check (#10); the code list screen shows the message in a snackbar.
+        var writeOffCount = await ctx.WriteOffs.CountAsync(x => x.WriteOffReasonId == reason.Id, ct);
+        if (writeOffCount > 0)
+        {
+            throw new MarketBusinessRuleException("codelist.in_use",
+                $"Razlog otpisa \"{reason.Name}\" se koristi kod {writeOffCount} otpis(a) i ne može se obrisati.");
+        }
 
         // Marked Deleted → saved as IsDeleted = 1 by DatabaseContext.ApplyAuditAndSoftDelete.
         ctx.WriteOffReasons.Remove(reason);

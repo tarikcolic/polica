@@ -3,6 +3,7 @@ using Market.Domain.Entities.Dispensing;
 using Market.Domain.Entities.Identity;
 using Market.Domain.Entities.PurchaseOrders;
 using Market.Domain.Entities.Transfers;
+using Market.Domain.Entities.WriteOffs;
 
 namespace Market.Domain.Entities.Stock;
 
@@ -16,8 +17,8 @@ namespace Market.Domain.Entities.Stock;
 ///
 /// Design: instead of one generic "ReferenceId" (which could point anywhere, unchecked), there is one nullable FOREIGN
 /// KEY per source document, so the database guarantees that the referenced document exists. #13 added
-/// <see cref="GoodsReceiptItemId"/>, #15 added <see cref="DispenseItemId"/>, #19 added <see cref="StockTransferId"/>;
-/// WriteOffId (#20) is added by the issue that creates that table. Exactly one of them is set, matching <see cref="Type"/>.
+/// <see cref="GoodsReceiptItemId"/>, #15 added <see cref="DispenseItemId"/>, #19 added <see cref="StockTransferId"/>,
+/// #20 added <see cref="WriteOffId"/>. Exactly one of them is set, matching <see cref="Type"/>.
 /// Created only through the factory methods (one per type); never changed afterwards.
 /// </remarks>
 public class StockMovementEntity : BaseEntity
@@ -68,6 +69,15 @@ public class StockMovementEntity : BaseEntity
 
     /// <summary>Navigation to the transfer (and through it to both pharmacies, the batch and who shipped / received).</summary>
     public StockTransferEntity? StockTransfer { get; private set; }
+
+    /// <summary>
+    /// Polica (#20): source document of a <see cref="StockMovementType.WriteOff"/>; null for every other type. One
+    /// approved write-off has exactly one movement (unique index on WriteOffId).
+    /// </summary>
+    public int? WriteOffId { get; private set; }
+
+    /// <summary>Navigation to the write-off (reason, note, who proposed and approved it).</summary>
+    public WriteOffEntity? WriteOff { get; private set; }
 
     /// <summary>
     /// The movement of one goods receipt row: +Quantity of the row, linked to it. The stock item and the receipt row
@@ -141,5 +151,23 @@ public class StockMovementEntity : BaseEntity
         UserId = userId,
         StockTransfer = transfer,
         StockTransferId = transfer.Id
+    };
+
+    /// <summary>
+    /// Polica (#20): the movement of an APPROVED write-off: MINUS the written-off packs, on its stock item, linked to the
+    /// write-off. Written by ApproveWriteOffCommandHandler right after WriteOffEntity.Approve, in the same SaveChangesAsync.
+    /// </summary>
+    public static StockMovementEntity ForWriteOff(WriteOffEntity writeOff, int userId, DateTime occurredAtUtc) => new()
+    {
+        StockItem = writeOff.StockItem,
+        StockItemId = writeOff.StockItemId,
+        Type = StockMovementType.WriteOff,
+        // Signed: the stock goes DOWN by the whole write-off.
+        QuantityChange = -writeOff.Quantity,
+        OccurredAt = occurredAtUtc,
+        // The manager who approved it: the packs leave the shelf by their decision.
+        UserId = userId,
+        WriteOff = writeOff,
+        WriteOffId = writeOff.Id
     };
 }

@@ -49,5 +49,8 @@ public interface IAppDbContext
     // Polica (#18): transfers of packs of one batch between pharmacies (request and decision in #18, ship/receive in #19).
     DbSet<StockTransferEntity> StockTransfers { get; }
 
+    // Polica (#20): write-offs (proposal, the manager's decision; the approved ones are the losses).
+    DbSet<WriteOffEntity> WriteOffs { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

@@ -1,0 +1,29 @@
+// Polica (#20): the same layout as the transfer reject dialog (#18).
+@use '../../admin-page';
+@use '../../code-lists/code-list-page';
+
+@include code-list-page.upsert-dialog;
+
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-icon {
+  color: #c62828;
+}
+
+.dialog-subject {
+  margin: 0 0 4px;
+  color: admin-page.$text-primary;
+}
+
+.reason {
+  margin: 0 0 12px;
+  white-space: pre-line;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+}

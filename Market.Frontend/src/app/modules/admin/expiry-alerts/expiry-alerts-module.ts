@@ -3,6 +3,7 @@ import { SharedModule } from '../../shared/shared-module';
 import { TransferSuggestionsModule } from '../transfers/suggestions/transfer-suggestions-module';
 import { ExpiryAlertsRoutingModule } from './expiry-alerts-routing-module';
 import { ExpiryAlertsComponent } from './expiry-alerts/expiry-alerts.component';
+import { WriteOffProposeModule } from '../write-offs/propose/write-off-propose-module';
 
 /**
  * Polica (#16): the expiry alert list (step 4 of the main flow, #3). Lazy-loaded at /admin/expiry-alerts
@@ -13,6 +14,7 @@ import { ExpiryAlertsComponent } from './expiry-alerts/expiry-alerts.component';
  */
 @NgModule({
   declarations: [ExpiryAlertsComponent],
-  imports: [ExpiryAlertsRoutingModule, SharedModule, TransferSuggestionsModule],
+  // WriteOffProposeModule (#20): the "Predloži otpis" dialog opened from an alert row
+  imports: [ExpiryAlertsRoutingModule, SharedModule, TransferSuggestionsModule, WriteOffProposeModule],
 })
 export class ExpiryAlertsModule {}

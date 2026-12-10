@@ -1,0 +1,64 @@
+<!-- Polica (#20): reject write-off dialog (logic in write-off-reject-dialog.component.ts) -->
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon class="title-icon">block</mat-icon>
+  {{ 'WRITE_OFFS.REJECT.TITLE' | translate }}
+</h2>
+
+<mat-dialog-content>
+  <!-- what is being refused: packs, medication, lot, reason -->
+  <p class="dialog-subject">
+    {{
+      'WRITE_OFFS.REJECT.MESSAGE'
+        | translate
+          : {
+              quantity: data.quantity,
+              medication: data.medicationName + ' ' + data.medicationStrength,
+              lot: data.lotNumber,
+            }
+    }}
+  </p>
+  <p class="reason muted">
+    {{ 'WRITE_OFFS.REASON' | translate }}: {{ data.reasonName }}
+    @if (data.note) {
+      – {{ data.note }}
+    }
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" id="write-off-reject-form" class="dialog-form">
+    @if (errorMessage) {
+      <div class="error-banner" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'WRITE_OFFS.REJECT.NOTE' | translate }}</mat-label>
+      <textarea
+        matInput
+        formControlName="rejectionNote"
+        rows="3"
+        [maxlength]="maxLength"
+        [placeholder]="'WRITE_OFFS.REJECT.NOTE_PLACEHOLDER' | translate"
+        cdkFocusInitial
+      ></textarea>
+      <mat-hint>{{ 'WRITE_OFFS.REJECT.NOTE_HINT' | translate }}</mat-hint>
+      <mat-hint align="end">{{ form.controls.rejectionNote.value.length }}/{{ maxLength }}</mat-hint>
+      <mat-error><app-fit-field-error [control]="form.controls.rejectionNote" /></mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button mat-flat-button color="warn" type="submit" form="write-off-reject-form" [disabled]="isLoading">
+    @if (isLoading) {
+      <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+    } @else {
+      <mat-icon>block</mat-icon>
+    }
+    {{ 'WRITE_OFFS.REJECT.CONFIRM' | translate }}
+  </button>
+</mat-dialog-actions>

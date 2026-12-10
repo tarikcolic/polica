@@ -1,0 +1,130 @@
+<!-- Polica (#20): propose write-off dialog (logic in write-off-propose-dialog.component.ts) -->
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon class="title-icon">delete_sweep</mat-icon>
+  {{ 'WRITE_OFFS.PROPOSE.TITLE' | translate }}
+</h2>
+
+<mat-dialog-content>
+  @if (loadError) {
+    <div class="error-banner" role="alert">
+      <mat-icon>error</mat-icon>
+      <span>{{ loadError }}</span>
+    </div>
+  } @else if (!source) {
+    <div class="loading"><mat-spinner diameter="32"></mat-spinner></div>
+  } @else {
+    <!-- the batch: medication, lot, expiry (expired is the usual case), pharmacy -->
+    <div class="batch">
+      <div class="batch-name">{{ source.medicationName }} {{ source.medicationStrength }}</div>
+      <div class="muted">
+        {{ 'STOCK.LOT_NUMBER' | translate }} <span class="mono">{{ source.lotNumber }}</span> ·
+        {{ 'STOCK.EXPIRY_DATE' | translate }} {{ source.expiryDate | date }}
+        @if (source.daysLeft <= 0) {
+          <span class="expired-text">({{ 'STOCK.EXPIRED' | translate }})</span>
+        }
+        @if (source.isRecalled) {
+          <span class="expired-text">({{ 'WRITE_OFFS.PROPOSE.RECALLED' | translate }})</span>
+        }
+      </div>
+      <div class="muted">{{ source.pharmacyName }}</div>
+    </div>
+
+    <!-- the numbers behind the quantity's maximum -->
+    <dl class="quantities">
+      <div>
+        <dt>{{ 'WRITE_OFFS.PROPOSE.ON_SHELF' | translate }}</dt>
+        <dd>{{ source.quantity }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'WRITE_OFFS.PROPOSE.PENDING' | translate }}</dt>
+        <dd>{{ source.pendingWriteOffQuantity }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'WRITE_OFFS.PROPOSE.AVAILABLE' | translate }}</dt>
+        <dd class="strong">{{ source.availableQuantity }}</dd>
+      </div>
+    </dl>
+
+    @if (source.availableQuantity === 0) {
+      <div class="info-banner">
+        <mat-icon>info</mat-icon>
+        <span>{{ 'WRITE_OFFS.PROPOSE.NOTHING_AVAILABLE' | translate }}</span>
+      </div>
+    } @else {
+      <!-- id="write-off-propose-form" connects the submit button below (outside the <form>) to this form -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" id="write-off-propose-form" class="dialog-form">
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'WRITE_OFFS.REASON' | translate }}</mat-label>
+          <mat-select formControlName="writeOffReasonId" cdkFocusInitial>
+            @for (reason of reasons; track reason.id) {
+              <mat-option [value]="reason.id">{{ reason.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error><app-fit-field-error [control]="form.controls.writeOffReasonId" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'WRITE_OFFS.QUANTITY' | translate }}</mat-label>
+          <input matInput type="number" formControlName="quantity" min="1" [max]="source.availableQuantity" />
+          <mat-hint>{{ 'WRITE_OFFS.PROPOSE.QUANTITY_HINT' | translate: { available: source.availableQuantity } }}</mat-hint>
+          <mat-error><app-fit-field-error [control]="form.controls.quantity" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'WRITE_OFFS.NOTE' | translate }}</mat-label>
+          <textarea
+            matInput
+            formControlName="note"
+            rows="3"
+            [maxlength]="noteMaxLength"
+            [placeholder]="'WRITE_OFFS.PROPOSE.NOTE_PLACEHOLDER' | translate"
+          ></textarea>
+          <!-- the hint says whether the chosen reason requires the note -->
+          <mat-hint>
+            {{ (selectedReason?.requiresNote ? 'WRITE_OFFS.PROPOSE.NOTE_REQUIRED' : 'WRITE_OFFS.PROPOSE.NOTE_OPTIONAL') | translate }}
+          </mat-hint>
+          <mat-hint align="end">{{ form.controls.note.value.length }}/{{ noteMaxLength }}</mat-hint>
+          <mat-error><app-fit-field-error [control]="form.controls.note" /></mat-error>
+        </mat-form-field>
+
+        <!-- an estimate with today's average cost; the manager's approval values the real loss -->
+        @if (estimatedLoss !== null) {
+          <p class="estimate muted">
+            {{
+              'WRITE_OFFS.PROPOSE.ESTIMATE'
+                | translate
+                  : {
+                      quantity: form.controls.quantity.value,
+                      unitCost: (source.averageUnitCost | currency: undefined : 'symbol' : '1.2-4'),
+                      loss: (estimatedLoss | currency),
+                    }
+            }}
+          </p>
+        }
+      </form>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isLoading && !!source">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  @if (source && source.availableQuantity > 0) {
+    <button mat-flat-button color="primary" type="submit" form="write-off-propose-form" [disabled]="isLoading">
+      @if (isLoading) {
+        <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+      } @else {
+        <mat-icon>send</mat-icon>
+      }
+      {{ 'WRITE_OFFS.PROPOSE.SUBMIT' | translate }}
+    </button>
+  }
+</mat-dialog-actions>

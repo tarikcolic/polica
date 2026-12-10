@@ -28,4 +28,6 @@ global using Market.Domain.Entities.Stock;
 global using Market.Domain.Entities.Dispensing;
 // Polica (#18): StockTransferEntity and its status enum used by the Transfers handlers
 global using Market.Domain.Entities.Transfers;
+// Polica (#20): WriteOffEntity and its status enum used by the WriteOffs handlers
+global using Market.Domain.Entities.WriteOffs;
 global using Microsoft.AspNetCore.Identity;

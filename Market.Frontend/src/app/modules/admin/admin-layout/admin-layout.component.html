@@ -157,6 +157,21 @@
         <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.TRANSFERS' | translate }}</span>
       </a>
 
+      <!-- Polica (#20): write-offs – every role reads them (own pharmacy for staff, whole chain for the administrator);
+           staff propose from the stock overview and the alert list, the manager approves or rejects -->
+      <a mat-list-item routerLink="/admin/write-offs" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon matListItemIcon>delete_sweep</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.WRITE_OFFS' | translate }}</span>
+      </a>
+
+      <!-- Polica (#20): the loss report – administrator and managers (the API's "AdminOrManager" policy) -->
+      @if (auth.isAdmin() || auth.isManager()) {
+        <a mat-list-item routerLink="/admin/write-offs/losses" routerLinkActive="active">
+          <mat-icon matListItemIcon>trending_down</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.LOSSES' | translate }}</span>
+        </a>
+      }
+
       <mat-divider></mat-divider>
 
       <!-- PROCUREMENT SECTION (#12) – every role: the administrator reads all orders, a manager orders for their

@@ -1,0 +1,135 @@
+// Polica (#20): write-offs screen, built from the shared page mixins (../../_admin-page.scss) like the transfer list (#18).
+@use '../../admin-page';
+
+.write-offs-page {
+  @include admin-page.container(1320px);
+}
+
+.header-card {
+  @include admin-page.header-card;
+}
+
+.filters-card {
+  @include admin-page.card;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+}
+
+.filter-field {
+  width: 190px;
+
+  &.wide {
+    width: 240px;
+  }
+}
+
+.error-banner {
+  @include admin-page.error-banner;
+
+  button {
+    margin-left: auto;
+  }
+}
+
+.table-card {
+  @include admin-page.table-card;
+  margin-bottom: 16px;
+}
+
+.name-cell {
+  font-weight: 500;
+  color: admin-page.$text-primary;
+}
+
+.muted {
+  color: admin-page.$text-secondary;
+  font-size: 13px;
+}
+
+.expired-text {
+  color: #c62828;
+  font-weight: 500;
+}
+
+.mono {
+  font-family: 'Roboto Mono', Consolas, monospace;
+  color: admin-page.$primary-dark;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.number-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+// at most two lines of the note; the tooltip has the whole text
+.note-cell {
+  max-width: 240px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.decision {
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+// "6 × 2,00 KM = 12,00 KM" under an approved write-off
+.loss {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #c62828;
+  white-space: nowrap;
+}
+
+.rejection-note {
+  max-width: 240px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-style: italic;
+  color: admin-page.$text-secondary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+
+  button + button {
+    margin-left: 8px;
+  }
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 6px;
+}
+
+// waiting for this manager's decision: a coloured left edge, like the transfers waiting for us (#18)
+.waiting-row td:first-child {
+  box-shadow: inset 4px 0 0 admin-page.$primary-color;
+}
+
+// rejected: nothing happened, greyed out
+.closed-row td {
+  opacity: 0.6;
+}
+
+@media (max-width: 600px) {
+  .filter-field,
+  .filter-field.wide {
+    width: 100%;
+  }
+}
