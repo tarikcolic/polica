@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { PharmacyLookupQueryDto } from '../../../../api-services/pharmacies/pharmacies-api.model';
@@ -47,6 +47,13 @@ export class PurchaseOrdersComponent
   private readonly suppliersApi = inject(SuppliersApiService);
   private readonly pharmaciesApi = inject(PharmaciesApiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /**
+   * Polica (#21): the extra option of the status filter, "Otvorene" (Sent + PartiallyReceived). It is not one status,
+   * so the select uses this word as its value and the request gets open=true instead of a status.
+   */
+  protected readonly OPEN = 'open' as const;
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -90,10 +97,21 @@ export class PurchaseOrdersComponent
   /** true when any filter is set; the empty state then offers "clear filters" instead of "new order". */
   get hasFilters(): boolean {
     const r = this.request;
-    return r.status != null || r.supplierId != null || r.pharmacyId != null || !!r.createdFrom || !!r.createdTo;
+    return r.status != null || r.open === true || r.supplierId != null || r.pharmacyId != null || !!r.createdFrom || !!r.createdTo;
   }
 
   ngOnInit(): void {
+    // Polica (#21): a link from the dashboard opens the list already filtered: ?open=true ("Otvorene narudžbe") or
+    // ?status=2. Read once, before the first load; later changes of the filter are not written back to the URL.
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('open') === 'true') {
+      this.request.open = true;
+    } else {
+      const status = Number(params.get('status'));
+      if (this.statuses.includes(status as PurchaseOrderStatus)) {
+        this.request.status = status as PurchaseOrderStatus;
+      }
+    }
     // Filter options. If a lookup fails, errorLoggingInterceptor shows it and that filter just has no options.
     this.suppliersApi
       .lookup()
@@ -148,8 +166,10 @@ export class PurchaseOrdersComponent
 
   // === Filters: each one starts again on page 1 ===
 
-  onStatusChange(status: PurchaseOrderStatus | null): void {
-    this.request.status = status;
+  /** A status, "Otvorene" (open: several statuses, #21) or null = all. */
+  onStatusChange(status: PurchaseOrderStatus | 'open' | null): void {
+    this.request.open = status === this.OPEN ? true : null;
+    this.request.status = status === this.OPEN ? null : status;
     this.reloadFromFirstPage();
   }
 
@@ -169,6 +189,7 @@ export class PurchaseOrdersComponent
     this.createdFrom.setValue(null, { emitEvent: false });
     this.createdTo.setValue(null, { emitEvent: false });
     this.request.status = null;
+    this.request.open = null;
     this.request.supplierId = null;
     this.request.pharmacyId = null;
     this.request.createdFrom = null;

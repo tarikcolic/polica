@@ -36,6 +36,8 @@ export enum TransferDirection {
 export class ListStockTransfersRequest extends BasePagedQuery {
   direction?: TransferDirection | null;
   status?: StockTransferStatus | null;
+  /** Polica (#21): true = only transfers in progress (Requested, Approved or Shipped), the dashboard card */
+  inProgress?: boolean | null;
   /** administrator only; ignored for a manager or pharmacist */
   pharmacyId?: number | null;
 }

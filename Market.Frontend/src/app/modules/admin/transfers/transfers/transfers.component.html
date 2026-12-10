@@ -47,8 +47,10 @@
   <div class="filters-card">
     <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
       <mat-label>{{ 'COMMON.STATUS' | translate }}</mat-label>
-      <mat-select [value]="request.status ?? null" (selectionChange)="onStatusChange($event.value)">
+      <mat-select [value]="request.inProgress ? IN_PROGRESS : (request.status ?? null)" (selectionChange)="onStatusChange($event.value)">
         <mat-option [value]="null">{{ 'TRANSFERS.ALL_STATUSES' | translate }}</mat-option>
+        <!-- Polica (#21): requested, approved or shipped, the dashboard card "Transferi u toku" -->
+        <mat-option [value]="IN_PROGRESS">{{ 'TRANSFERS.IN_PROGRESS_STATUSES' | translate }}</mat-option>
         @for (status of statuses; track status) {
           <mat-option [value]="status">{{ statusLook(status).labelKey | translate }}</mat-option>
         }

@@ -27,6 +27,8 @@ export enum PurchaseOrderStatus {
  */
 export class ListPurchaseOrdersRequest extends BasePagedQuery {
   status?: PurchaseOrderStatus | null;
+  /** Polica (#21): true = only open orders (Sent or PartiallyReceived), the dashboard's "Otvorene narudžbe" */
+  open?: boolean | null;
   supplierId?: number | null;
   /** administrator only; the backend ignores it for a manager (always their own pharmacy) */
   pharmacyId?: number | null;

@@ -115,6 +115,61 @@
     "LOGGED_IN_AS": "You are logged in as {{email}}.",
     "DESCRIPTION": "Polica tracks every medication batch from receipt to dispensing, transfer or write-off. The chain and pharmacy dashboard will be shown here."
   },
+  "DASHBOARD": {
+    "CHAIN_TITLE": "Chain overview",
+    "CHAIN_SUBTITLE": "Stock, expiry, purchasing and losses of all pharmacies of the chain.",
+    "PHARMACY_TITLE": "Pharmacy overview",
+    "PHARMACY_SUBTITLE": "Stock, expiry and tasks of your pharmacy.",
+    "CARDS": {
+      "STOCK_VALUE": "Stock value",
+      "STOCK_VALUE_HINT": "At average purchase cost",
+      "EXPIRED_VALUE": "Expired stock",
+      "BATCHES": "{{count}} batches",
+      "SECOND_LEVEL": "Batches about to expire (level 2)",
+      "SECOND_LEVEL_HINT": "Urgent: transfer or sell",
+      "FIRST_LEVEL": "Batches with a near expiry (level 1)",
+      "FIRST_LEVEL_HINT": "Watch and plan",
+      "OPEN_ORDERS": "Open purchase orders",
+      "OPEN_ORDERS_HINT": "Sent, waiting for the goods",
+      "TRANSFERS_IN_PROGRESS": "Transfers in progress",
+      "TRANSFERS_IN_PROGRESS_HINT": "Requested, approved or shipped"
+    },
+    "CHART": {
+      "TITLE": "Write-off loss per month",
+      "THIS_MONTH": "This month",
+      "LOSS": "Loss",
+      "REPORT": "Loss report",
+      "EMPTY_TITLE": "No losses",
+      "EMPTY_MESSAGE": "No write-off was approved in the last 12 months."
+    },
+    "PHARMACIES": {
+      "TITLE": "Pharmacies",
+      "PHARMACY": "Pharmacy",
+      "STOCK_VALUE": "Stock value",
+      "LOSS_THIS_MONTH": "Loss this month",
+      "INACTIVE": "deactivated",
+      "EMPTY_TITLE": "No pharmacies",
+      "EMPTY_MESSAGE": "The chain has no pharmacy yet."
+    },
+    "TODO": {
+      "TITLE": "Waiting for you",
+      "WRITE_OFFS": "Write-offs to approve",
+      "TRANSFERS_TO_APPROVE": "Incoming transfers to approve",
+      "INCOMING_SHIPMENTS": "Shipments on their way to you",
+      "ORDERS_TO_RECEIVE": "Purchase orders waiting for receipt",
+      "EMPTY_TITLE": "All done",
+      "EMPTY_MESSAGE": "No write-offs or transfers to approve, no shipments on the way, no orders to receive."
+    },
+    "LOW_STOCK": {
+      "TITLE": "Medications below the minimum",
+      "COUNT": "Total: {{count}}",
+      "ALL": "All",
+      "AVAILABLE": "On hand / minimum",
+      "SHORTAGE": "Short by",
+      "EMPTY_TITLE": "Stock is sufficient",
+      "EMPTY_MESSAGE": "No medication is below its minimum (expired packs do not count)."
+    }
+  },
   "ADMIN_SETTINGS": {
     "TITLE": "Settings",
     "SUBTITLE": "Business rules of the chain that the administrator changes at runtime. A change applies from the next request.",
@@ -402,6 +457,7 @@
     "ADD": "New order",
     "DETAIL_TITLE": "Purchase order",
     "ALL_STATUSES": "All statuses",
+    "OPEN_STATUSES": "Open (waiting for receipt)",
     "SUPPLIER": "Supplier",
     "ALL_SUPPLIERS": "All suppliers",
     "PHARMACY": "Pharmacy",
@@ -698,6 +754,7 @@
     "TAB_OUTGOING": "Outgoing",
     "TAB_INCOMING": "Incoming",
     "ALL_STATUSES": "All statuses",
+    "IN_PROGRESS_STATUSES": "In progress",
     "PHARMACY": "Pharmacy",
     "ALL_PHARMACIES": "All pharmacies",
     "NO_RESULTS_MESSAGE": "No transfer matches the selected filters.",

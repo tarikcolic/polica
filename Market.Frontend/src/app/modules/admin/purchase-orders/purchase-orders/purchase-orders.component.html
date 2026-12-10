@@ -28,8 +28,10 @@
     <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
       <mat-label>{{ 'COMMON.STATUS' | translate }}</mat-label>
       <!-- [value]="null" = all statuses -->
-      <mat-select [value]="request.status ?? null" (selectionChange)="onStatusChange($event.value)">
+      <mat-select [value]="request.open ? OPEN : (request.status ?? null)" (selectionChange)="onStatusChange($event.value)">
         <mat-option [value]="null">{{ 'PURCHASE_ORDERS.ALL_STATUSES' | translate }}</mat-option>
+        <!-- Polica (#21): sent and not fully received, the dashboard card "Otvorene narudžbe" -->
+        <mat-option [value]="OPEN">{{ 'PURCHASE_ORDERS.OPEN_STATUSES' | translate }}</mat-option>
         @for (status of statuses; track status) {
           <mat-option [value]="status">{{ statusLook(status).labelKey | translate }}</mat-option>
         }

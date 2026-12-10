@@ -1,0 +1,12 @@
+<!-- Polica (#21): one dashboard card; the whole card is a link to the filtered list behind its number -->
+<a class="stat-card" [class]="'tone-' + tone" [class.featured]="featured" [routerLink]="link" [queryParams]="queryParams">
+  <div class="icon"><mat-icon>{{ icon }}</mat-icon></div>
+  <div class="text">
+    <div class="label">{{ labelKey | translate }}</div>
+    <div class="value">{{ value }}</div>
+    @if (hintKey) {
+      <div class="hint">{{ hintKey | translate: hintParams }}</div>
+    }
+  </div>
+  <mat-icon class="arrow">chevron_right</mat-icon>
+</a>

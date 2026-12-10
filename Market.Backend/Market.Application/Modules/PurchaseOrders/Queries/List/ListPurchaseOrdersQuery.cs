@@ -14,6 +14,13 @@ public sealed class ListPurchaseOrdersQuery : BasePagedQuery<ListPurchaseOrdersQ
     /// <summary>Optional: only this status. In the URL as a number (status=2) or a name (status=Sent).</summary>
     public PurchaseOrderStatus? Status { get; init; }
 
+    /// <summary>
+    /// Polica (#21): optional, true = only OPEN orders: sent to the supplier and not fully received (Sent or
+    /// PartiallyReceived), the "Otvorene narudžbe" card of the dashboard. Applied together with <see cref="Status"/> when
+    /// both are given (then the result is that status, if it is an open one).
+    /// </summary>
+    public bool? Open { get; init; }
+
     /// <summary>Optional: only orders to this supplier.</summary>
     public int? SupplierId { get; init; }
 

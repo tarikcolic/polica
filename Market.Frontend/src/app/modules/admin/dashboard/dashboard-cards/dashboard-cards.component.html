@@ -1,0 +1,57 @@
+<!-- Polica (#21): the figure cards; the "currency" pipe formats KM in bs-BA (1.234,50 KM) -->
+<div class="cards-grid">
+  <app-stat-card
+    class="featured-cell"
+    icon="inventory_2"
+    labelKey="DASHBOARD.CARDS.STOCK_VALUE"
+    [value]="cards.stockValue | currency"
+    hintKey="DASHBOARD.CARDS.STOCK_VALUE_HINT"
+    tone="primary"
+    [featured]="true"
+    link="/admin/stock"
+    [queryParams]="{ sort: 'value', dir: 'desc' }"
+  />
+  <app-stat-card
+    icon="dangerous"
+    labelKey="DASHBOARD.CARDS.EXPIRED_VALUE"
+    [value]="cards.expiredStockValue | currency"
+    hintKey="DASHBOARD.CARDS.BATCHES"
+    [hintParams]="{ count: cards.expiredBatchCount }"
+    [tone]="cards.expiredBatchCount > 0 ? 'danger' : 'neutral'"
+    link="/admin/stock"
+    [queryParams]="{ level: 'expired' }"
+  />
+  <app-stat-card
+    icon="priority_high"
+    labelKey="DASHBOARD.CARDS.SECOND_LEVEL"
+    [value]="cards.secondLevelBatchCount"
+    hintKey="DASHBOARD.CARDS.SECOND_LEVEL_HINT"
+    [tone]="cards.secondLevelBatchCount > 0 ? 'warning' : 'neutral'"
+    link="/admin/stock"
+    [queryParams]="{ level: 'second' }"
+  />
+  <app-stat-card
+    icon="schedule"
+    labelKey="DASHBOARD.CARDS.FIRST_LEVEL"
+    [value]="cards.firstLevelBatchCount"
+    hintKey="DASHBOARD.CARDS.FIRST_LEVEL_HINT"
+    link="/admin/stock"
+    [queryParams]="{ level: 'first' }"
+  />
+  <app-stat-card
+    icon="receipt_long"
+    labelKey="DASHBOARD.CARDS.OPEN_ORDERS"
+    [value]="cards.openPurchaseOrderCount"
+    hintKey="DASHBOARD.CARDS.OPEN_ORDERS_HINT"
+    link="/admin/purchase-orders"
+    [queryParams]="{ open: true }"
+  />
+  <app-stat-card
+    icon="swap_horiz"
+    labelKey="DASHBOARD.CARDS.TRANSFERS_IN_PROGRESS"
+    [value]="cards.transfersInProgressCount"
+    hintKey="DASHBOARD.CARDS.TRANSFERS_IN_PROGRESS_HINT"
+    link="/admin/transfers"
+    [queryParams]="{ inProgress: true }"
+  />
+</div>

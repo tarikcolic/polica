@@ -44,6 +44,12 @@ public sealed class ListStockTransfersQueryHandler(
         if (request.Status is not null)
             query = query.Where(x => x.Status == request.Status);
 
+        // Polica (#21): the same condition as the dashboard card "Transferi u toku" (DashboardCards).
+        if (request.InProgress == true)
+            query = query.Where(x => x.Status == StockTransferStatus.Requested
+                                     || x.Status == StockTransferStatus.Approved
+                                     || x.Status == StockTransferStatus.Shipped);
+
         // Newest request first; ThenBy(Id) keeps the order stable between pages when two rows have the same time.
         var projected = query
             .OrderByDescending(x => x.RequestedAt)

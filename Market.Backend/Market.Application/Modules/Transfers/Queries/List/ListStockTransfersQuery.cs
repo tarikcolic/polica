@@ -21,6 +21,12 @@ public sealed class ListStockTransfersQuery : BasePagedQuery<ListStockTransfersQ
     /// <summary>Optional: only this status (a number, status=1, or a name, status=Requested).</summary>
     public StockTransferStatus? Status { get; init; }
 
+    /// <summary>
+    /// Polica (#21): optional, true = only transfers IN PROGRESS: Requested, Approved or Shipped (started and not
+    /// ended), the "Transferi u toku" card of the dashboard.
+    /// </summary>
+    public bool? InProgress { get; init; }
+
     /// <summary>Optional, administrator only: only transfers from or to this pharmacy. Ignored for staff (always their own).</summary>
     public int? PharmacyId { get; init; }
 }
