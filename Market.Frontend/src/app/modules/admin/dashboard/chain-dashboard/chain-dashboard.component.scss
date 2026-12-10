@@ -1,0 +1,10 @@
+// Polica (#21): chain dashboard layout: header, cards, then the chart and the pharmacy table side by side (stacked on
+// a narrow screen). Shared with the pharmacy dashboard through _dashboard-page.scss.
+@use '../dashboard-page';
+
+@include dashboard-page.page;
+
+.chart-box {
+  position: relative;
+  height: 280px;
+}

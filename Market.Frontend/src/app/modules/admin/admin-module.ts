@@ -7,6 +7,7 @@ import {AccountModule} from '../account/account-module';
 import { AdminSettingsComponent } from './admin-settings/admin-settings.component';
 import { HomeComponent } from './home/home.component';
 import { UiKitComponent } from './ui-kit/ui-kit.component';
+import { DashboardModule } from './dashboard/dashboard-module';
 
 /**
  * Polica (#4): the staff area for all three roles, lazy-loaded at /admin (see app-routing-module.ts).
@@ -27,6 +28,8 @@ import { UiKitComponent } from './ui-kit/ui-kit.component';
     SharedModule,
     // "Moj profil" (/admin/profile) – page declared in AccountModule
     AccountModule,
+    // Polica (#21): the chain and pharmacy dashboards shown by HomeComponent on /admin
+    DashboardModule,
   ]
 })
 export class AdminModule { }

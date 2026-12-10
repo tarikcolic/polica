@@ -115,6 +115,61 @@
     "LOGGED_IN_AS": "Prijavljeni ste kao {{email}}.",
     "DESCRIPTION": "Polica prati svaku seriju lijeka od prijema do izdavanja, transfera ili otpisa. Ovdje će biti pregled (dashboard) lanca i apoteke."
   },
+  "DASHBOARD": {
+    "CHAIN_TITLE": "Pregled lanca",
+    "CHAIN_SUBTITLE": "Zalihe, rokovi, nabavka i gubici svih apoteka lanca.",
+    "PHARMACY_TITLE": "Pregled apoteke",
+    "PHARMACY_SUBTITLE": "Zalihe, rokovi i zadaci vaše apoteke.",
+    "CARDS": {
+      "STOCK_VALUE": "Vrijednost zaliha",
+      "STOCK_VALUE_HINT": "Po prosječnoj nabavnoj cijeni",
+      "EXPIRED_VALUE": "Istekla zaliha",
+      "BATCHES": "{{count}} serija",
+      "SECOND_LEVEL": "Serije pred istekom (2. nivo)",
+      "SECOND_LEVEL_HINT": "Hitno: premjestiti ili prodati",
+      "FIRST_LEVEL": "Serije s bliskim rokom (1. nivo)",
+      "FIRST_LEVEL_HINT": "Pratiti i planirati",
+      "OPEN_ORDERS": "Otvorene narudžbe",
+      "OPEN_ORDERS_HINT": "Poslane, čekaju robu",
+      "TRANSFERS_IN_PROGRESS": "Transferi u toku",
+      "TRANSFERS_IN_PROGRESS_HINT": "Zatraženi, odobreni ili otpremljeni"
+    },
+    "CHART": {
+      "TITLE": "Gubitak od otpisa po mjesecima",
+      "THIS_MONTH": "Ovaj mjesec",
+      "LOSS": "Gubitak",
+      "REPORT": "Izvještaj o gubicima",
+      "EMPTY_TITLE": "Nema gubitaka",
+      "EMPTY_MESSAGE": "U posljednjih 12 mjeseci nije odobren nijedan otpis."
+    },
+    "PHARMACIES": {
+      "TITLE": "Apoteke",
+      "PHARMACY": "Apoteka",
+      "STOCK_VALUE": "Vrijednost zaliha",
+      "LOSS_THIS_MONTH": "Gubitak ovog mjeseca",
+      "INACTIVE": "deaktivirana",
+      "EMPTY_TITLE": "Nema apoteka",
+      "EMPTY_MESSAGE": "Lanac još nema nijednu apoteku."
+    },
+    "TODO": {
+      "TITLE": "Čeka vas",
+      "WRITE_OFFS": "Otpisi za odobrenje",
+      "TRANSFERS_TO_APPROVE": "Dolazni transferi za odobrenje",
+      "INCOMING_SHIPMENTS": "Pošiljke na putu do vas",
+      "ORDERS_TO_RECEIVE": "Narudžbe koje čekaju prijem",
+      "EMPTY_TITLE": "Sve je riješeno",
+      "EMPTY_MESSAGE": "Nema otpisa ni transfera za odobrenje, pošiljki na putu ni narudžbi za prijem."
+    },
+    "LOW_STOCK": {
+      "TITLE": "Lijekovi ispod minimalne zalihe",
+      "COUNT": "Ukupno: {{count}}",
+      "ALL": "Svi",
+      "AVAILABLE": "Na stanju / minimum",
+      "SHORTAGE": "Nedostaje",
+      "EMPTY_TITLE": "Zalihe su dovoljne",
+      "EMPTY_MESSAGE": "Nijedan lijek nije ispod minimalne zalihe (istekla pakovanja se ne računaju)."
+    }
+  },
   "ADMIN_SETTINGS": {
     "TITLE": "Postavke",
     "SUBTITLE": "Poslovna pravila lanca koja administrator mijenja u radu. Izmjena važi od sljedećeg zahtjeva.",
@@ -402,6 +457,7 @@
     "ADD": "Nova narudžba",
     "DETAIL_TITLE": "Narudžba",
     "ALL_STATUSES": "Svi statusi",
+    "OPEN_STATUSES": "Otvorene (čekaju prijem)",
     "SUPPLIER": "Dobavljač",
     "ALL_SUPPLIERS": "Svi dobavljači",
     "PHARMACY": "Apoteka",
@@ -698,6 +754,7 @@
     "TAB_OUTGOING": "Odlazni",
     "TAB_INCOMING": "Dolazni",
     "ALL_STATUSES": "Svi statusi",
+    "IN_PROGRESS_STATUSES": "U toku",
     "PHARMACY": "Apoteka",
     "ALL_PHARMACIES": "Sve apoteke",
     "NO_RESULTS_MESSAGE": "Nijedan transfer ne odgovara odabranim filterima.",

@@ -1,0 +1,116 @@
+// Polica (#21): the common layout of both dashboards (page, header, panels, skeletons), built from the admin page mixins.
+@use '../admin-page';
+
+@mixin page {
+  .dashboard-page {
+    @include admin-page.container(1320px);
+  }
+
+  .header-card {
+    @include admin-page.header-card;
+  }
+
+  .error-banner {
+    @include admin-page.error-banner;
+
+    button {
+      margin-left: auto;
+    }
+  }
+
+  // two panels side by side on a wide screen
+  .panels {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 1000px) {
+    .panels {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    @include admin-page.card;
+    padding: 16px 20px;
+    min-width: 0;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    p {
+      margin: 2px 0 0;
+    }
+  }
+
+  .muted {
+    color: admin-page.$text-secondary;
+    font-size: 13px;
+  }
+
+  .loss {
+    color: #c62828;
+    font-weight: 500;
+  }
+
+  .number-cell {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .row-link {
+    color: admin-page.$primary-color;
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .inactive-row td {
+    opacity: 0.6;
+  }
+
+  table {
+    width: 100%;
+  }
+
+  // loading placeholders in the shape of the cards
+  .skeleton-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .skeleton-card {
+    height: 88px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #eceff1 25%, #f5f7f8 50%, #eceff1 75%);
+    background-size: 200% 100%;
+    animation: dashboard-shimmer 1.2s infinite;
+  }
+
+  @keyframes dashboard-shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}

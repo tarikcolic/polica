@@ -1,0 +1,93 @@
+// Polica (#21): a dashboard figure card. White card, coloured icon by tone, hover lift (it is a link).
+@use '../../admin-page';
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.stat-card {
+  @include admin-page.card;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px 20px;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  font-size: 13px;
+  color: admin-page.$text-secondary;
+}
+
+.value {
+  font-size: 24px;
+  font-weight: 600;
+  color: admin-page.$text-primary;
+  white-space: nowrap;
+}
+
+.hint {
+  font-size: 12px;
+  color: admin-page.$text-secondary;
+}
+
+.arrow {
+  color: admin-page.$text-secondary;
+}
+
+// the most important figure: bigger number
+.featured .value {
+  font-size: 30px;
+}
+
+.tone-primary .icon {
+  background: #e3f2fd;
+  color: admin-page.$primary-color;
+}
+
+.tone-neutral .icon {
+  background: #eceff1;
+  color: #546e7a;
+}
+
+.tone-warning .icon {
+  background: #fff8e1;
+  color: #e65100;
+}
+
+.tone-danger .icon {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.tone-danger .value {
+  color: #c62828;
+}

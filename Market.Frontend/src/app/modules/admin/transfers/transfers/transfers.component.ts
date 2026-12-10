@@ -77,6 +77,12 @@ export class TransfersComponent
   protected readonly Status = StockTransferStatus;
   protected readonly Direction = TransferDirection;
 
+  /**
+   * Polica (#21): the extra option of the status filter, "U toku" (Requested + Approved + Shipped). Not one status, so
+   * the select uses this word and the request gets inProgress=true instead of a status.
+   */
+  protected readonly IN_PROGRESS = 'inProgress' as const;
+
   /** Pharmacy filter options (administrator only). */
   pharmacies: PharmacyLookupQueryDto[] = [];
 
@@ -118,7 +124,7 @@ export class TransfersComponent
 
   /** true when a filter is set; the empty state then offers "clear filters". */
   get hasFilters(): boolean {
-    return this.request.status != null || this.request.pharmacyId != null;
+    return this.request.status != null || this.request.inProgress === true || this.request.pharmacyId != null;
   }
 
   ngOnInit(): void {
@@ -127,6 +133,18 @@ export class TransfersComponent
         .lookup()
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((items) => (this.pharmacies = items));
+    }
+
+    // Polica (#21): a link from the dashboard opens the list already filtered: ?status=1 (with ?tab=incoming: "waiting
+    // for my approval") or ?inProgress=true. Read once; later filter changes are not written back to the URL.
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('inProgress') === 'true') {
+      this.request.inProgress = true;
+    } else {
+      const status = Number(params.get('status'));
+      if (this.statuses.includes(status as StockTransferStatus)) {
+        this.request.status = status as StockTransferStatus;
+      }
     }
 
     // URL → tab → load. Emits once right away (the first load), then on every tab change (our own onTabChange, a link,
@@ -176,8 +194,10 @@ export class TransfersComponent
     });
   }
 
-  onStatusChange(status: StockTransferStatus | null): void {
-    this.request.status = status;
+  /** A status, "U toku" (in progress: several statuses, #21) or null = all. */
+  onStatusChange(status: StockTransferStatus | 'inProgress' | null): void {
+    this.request.inProgress = status === this.IN_PROGRESS ? true : null;
+    this.request.status = status === this.IN_PROGRESS ? null : status;
     this.reloadFromFirstPage();
   }
 
@@ -188,6 +208,7 @@ export class TransfersComponent
 
   clearFilters(): void {
     this.request.status = null;
+    this.request.inProgress = null;
     this.request.pharmacyId = null;
     this.reloadFromFirstPage();
   }

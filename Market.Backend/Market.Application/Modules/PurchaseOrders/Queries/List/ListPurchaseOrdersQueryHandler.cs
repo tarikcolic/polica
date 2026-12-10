@@ -33,6 +33,10 @@ public sealed class ListPurchaseOrdersQueryHandler(IAppDbContext ctx, IAppCurren
         if (request.Status is not null)
             query = query.Where(x => x.Status == request.Status);
 
+        // Polica (#21): "open" = waiting for (part of) the goods; the same condition as the dashboard card (DashboardCards).
+        if (request.Open == true)
+            query = query.Where(x => x.Status == PurchaseOrderStatus.Sent || x.Status == PurchaseOrderStatus.PartiallyReceived);
+
         if (request.SupplierId is not null)
             query = query.Where(x => x.SupplierId == request.SupplierId);
 

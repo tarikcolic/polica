@@ -1,0 +1,13 @@
+// Polica (#21): the cards in a responsive grid; the stock value card spans two columns on wide screens (top-left).
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 1000px) {
+  .featured-cell {
+    grid-column: span 2;
+  }
+}
