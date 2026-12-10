@@ -15,7 +15,8 @@ namespace Market.Infrastructure.Database.Seeders;
 /// remain: one per role (admin, manager, employee) plus the "string" (Swagger) and "test" (tests) users.
 /// The staff accounts use the @polica.local domain (the starter used @market.local); ".local" is a reserved
 /// domain that never receives real email. Tests log in with the same addresses (CustomWebApplicationFactory).
-/// Pharmacies, medications and batches with dates relative to today come in #22 (demo data seeder).
+/// The full scenario (stock, orders, dispenses, transfers, write-offs with dates relative to today) is added by
+/// DemoDataSeeder (#22) in Development and Testing; this seeder stays the small base set the integration tests use.
 /// Polica (#6): demo manufacturers (code list) are seeded here too.
 /// Polica (#7): three demo pharmacies (AP-01 to AP-03).
 /// Polica (#8): the demo manager and pharmacists are assigned to AP-01.

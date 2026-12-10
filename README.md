@@ -53,16 +53,41 @@ Ako HTTPS certifikat ne radi, pokrenite backend s profilom `http` i u `src/envir
 
 ## Korisnici (demo podaci)
 
-| Email | Lozinka | Uloga |
-|---|---|---|
-| `admin@polica.local` | `Admin123!` | administrator (`/admin`) |
-| `manager@polica.local` | `Manager123!` | menadžer |
-| `employee@polica.local` | `Employee123!` | uposlenik |
-| `nina.bijedic@email.com`, `iris.memic@email.com`, `azra.smajic@email.com` | `Customer123!` | kupci, vlasnici demo narudžbi |
-| `string` | `string` | za Swagger |
-| `test` | `test123` | za testove |
+Demo nalozi postoje samo u okruženjima `Development` i `Testing`. Lozinke su demo vrijednosti, nisu tajne.
 
-Administrator nakon prijave ide na `/admin`, svi ostali na `/client`. Novi kupac se može registrovati na `/auth/register` (odmah je prijavljen). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
+| Email | Lozinka | Uloga | Apoteka |
+|---|---|---|---|
+| `admin@polica.local` | `Admin123!` | administrator lanca | – |
+| `manager@polica.local` | `Manager123!` | voditelj apoteke | AP-01 Apoteka Centar (Sarajevo) |
+| `employee@polica.local` | `Employee123!` | farmaceut | AP-01 |
+| `pharmacist.ap01@polica.local` | `Employee123!` | farmaceut | AP-01 |
+| `manager.ap02@polica.local` | `Manager123!` | voditelj apoteke | AP-02 Apoteka Stari most (Mostar) |
+| `pharmacist1.ap02@polica.local`, `pharmacist2.ap02@polica.local` | `Employee123!` | farmaceut | AP-02 |
+| `manager.ap03@polica.local` | `Manager123!` | voditelj apoteke | AP-03 Apoteka Kapija (Tuzla) |
+| `pharmacist1.ap03@polica.local`, `pharmacist2.ap03@polica.local` | `Employee123!` | farmaceut | AP-03 |
+| `string` | `string` | farmaceut, za Swagger | AP-01 |
+| `test` | `test123` | farmaceut, za testove | AP-01 |
+
+Nakon prijave administrator i voditelj vide svoj pregled (dashboard) na `/admin`, farmaceut početnu stranicu. Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
+
+## Demo podaci
+
+Na praznoj bazi API pri prvom pokretanju (okruženja `Development` i `Testing`) upisuje kompletan demo scenarij, sa datumima računatim od današnjeg dana, pa podaci nikad ne zastare:
+
+- 3 apoteke, 2 dobavljača, šifarnici, oko 30 lijekova (neki s minimalnom zalihom, pa lista „Niska zaliha” ima redove);
+- zalihe nastale prijemom narudžbi u posljednjih 12 mjeseci, sa serijama koje su već istekle, ističu za 20 dana, za 60 dana i za oko godinu dana;
+- izdavanja svaki dan u posljednjih 60 dana, s jasno različitom potrošnjom po apoteci (AP-02 prodaje analgetike oko tri puta brže od AP-01, pa prijedlog transfera ima smisla);
+- narudžbe i transferi u svakom statusu, odobreni otpisi u posljednjih sedam mjeseci (grafikon gubitaka), te otpisi na čekanju i odbijeni.
+
+Svaka promjena zalihe nastaje kroz iste domenske operacije kao u aplikaciji (prijem, izdavanje, otprema, prijem transfera, otpis), pa zbir kretanja zalihe (`StockMovements`) za svaku stavku odgovara njenoj količini. Upozorenja o roku podiže posao upozorenja pri pokretanju API-ja.
+
+Scenarij se upisuje samo u bazu bez zaliha, narudžbi i izdavanja; ponovno pokretanje API-ja ne dodaje ništa. Za svjež demo obrišite bazu i pokrenite API ponovo (iz foldera `Market.Backend`):
+
+```bash
+dotnet ef database drop --project Market.Infrastructure --startup-project Market.API
+```
+
+Kod: `Market.Infrastructure/Database/Seeders` (`StaticDataSeeder`: obavezni šifarnici u migraciji; `DynamicDataSeeder`: osnovni demo nalozi i matični podaci; `DemoDataSeeder`: scenarij).
 
 ## Okruženja (environments)
 
