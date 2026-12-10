@@ -521,6 +521,13 @@ $sidebar-width: 280px;
         a[mat-list-item] {
           color: #e4e7eb;
 
+          // Polica: the label is a separate span that Angular Material colours itself (dark text of the light theme),
+          // so the link's colour above does not reach it. White in dark mode; the active (blue) and logout (red)
+          // items keep their own colours.
+          &:not(.active):not(.logout-item) span[matListItemTitle] {
+            color: #ffffff;
+          }
+
           &:hover:not(.active) {
             background-color: #2d3548;
           }
