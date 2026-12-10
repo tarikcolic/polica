@@ -147,6 +147,10 @@ public class SupplierIntegrationTests(CustomWebApplicationFactory<Program> facto
 
         // The "AdminOrManager" policy stops a pharmacist before any handler runs.
         Assert.Equal(HttpStatusCode.Forbidden, (await pharmacist.GetAsync(Url)).StatusCode);
+
+        // Polica (#23): but the LOOKUP (id, name, JIB) answers the pharmacist too: the supplier filter of the purchase
+        // order list, which a pharmacist opens to receive goods (#13), needs it (it was a 403 snackbar on that screen).
+        Assert.Equal(HttpStatusCode.OK, (await pharmacist.GetAsync($"{Url}/lookup")).StatusCode);
     }
 
     [Fact]

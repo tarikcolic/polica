@@ -24,6 +24,12 @@ $text-light: #666666;
     height: 32px;
     color: $primary-blue;
   }
+
+  // Polica: the title sits directly on the page background, which is dark in dark mode (admin layout); without its
+  // own colour it inherited the dark text of the light theme and disappeared. White there; the icon stays blue.
+  @media (prefers-color-scheme: dark) {
+    color: #ffffff;
+  }
 }
 
 // profil i lozinka jedno do drugog, na užem ekranu jedno ispod drugog

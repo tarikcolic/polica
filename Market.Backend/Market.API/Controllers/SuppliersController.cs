@@ -18,8 +18,10 @@ namespace Market.API.Controllers;
 /// validator and then the handler in the Application layer.
 /// Authorization (issue #9: "administrator writes; manager reads"):
 /// <list type="bullet">
-/// <item>List, get by id, lookup: "AdminOrManager" policy. A manager reads suppliers to order from them (#12);
+/// <item>List and get by id: "AdminOrManager" policy. A manager reads suppliers to order from them (#12);
 /// a pharmacist gets 403.</item>
+/// <item>Lookup (id, name, JIB): every logged-in role (#23). The pharmacist opens the purchase order list to receive
+/// goods (#13), and its supplier filter needs these options; the names are already visible in the order rows.</item>
 /// <item>Create, update, activate, deactivate and the JIB availability check: "Admin" policy.</item>
 /// </list>
 /// The handlers check the role again (defense in depth). There is no DELETE: a supplier is deactivated, so its
@@ -42,10 +44,12 @@ public sealed class SuppliersController(ISender sender) : ControllerBase
     }
 
     /// <summary>
-    /// The ACTIVE suppliers as (id, name, taxNumber) for dropdowns (the purchase order form in #12). Not paged.
+    /// The ACTIVE suppliers as (id, name, taxNumber) for dropdowns (the purchase order form in #12 and the supplier
+    /// filter of the purchase order list, which the pharmacist also opens since #13). Not paged.
     /// </summary>
     [HttpGet("lookup")]
-    [Authorize(Policy = PolicyNames.AdminOrManager)]
+    [Authorize] // Polica (#23): every role; was "AdminOrManager", which gave the pharmacist a 403 on the PO list
+
     [ProducesResponseType(typeof(List<SupplierLookupQueryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<List<SupplierLookupQueryDto>> Lookup(CancellationToken ct)

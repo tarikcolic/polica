@@ -5,6 +5,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PreserveCompilationContext>true</PreserveCompilationContext>
+    <!-- Polica (#23): enables .NET user-secrets for the Development environment (dotnet user-secrets set …). The secrets
+         live outside the repository (%APPDATA%\Microsoft\UserSecrets\polica-market-api), so real values such as SMTP
+         credentials never reach the public repo. WebApplication.CreateBuilder loads them automatically in Development. -->
+    <UserSecretsId>polica-market-api</UserSecretsId>
   </PropertyGroup>
 
 

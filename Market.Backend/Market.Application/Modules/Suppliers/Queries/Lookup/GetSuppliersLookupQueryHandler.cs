@@ -8,8 +8,9 @@ public sealed class GetSuppliersLookupQueryHandler(IAppDbContext ctx, IAppCurren
 {
     public async Task<List<SupplierLookupQueryDto>> Handle(GetSuppliersLookupQuery request, CancellationToken ct)
     {
-        // The purchase order form (#12) is the manager's; the administrator sees everything.
-        if (!currentUser.IsAdmin && !currentUser.IsManager)
+        // Polica (#23): the administrator, the manager (purchase order form, #12) and the pharmacist (supplier filter of
+        // the purchase order list, opened for goods receipt since #13). Only a user without any staff role is refused.
+        if (!currentUser.IsAdmin && !currentUser.IsManager && !currentUser.IsEmployee)
             throw new MarketForbiddenException("Nemate pristup dobavljačima.");
 
         // WHERE IsActive = 1 is the "inactive supplier is not offered in the PO form" rule of #9.

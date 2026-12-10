@@ -141,25 +141,16 @@ $success-green: #4caf50;
     animation: fadeIn 0.8s ease-out;
   }
 
-  .brand-icon {
-    font-size: 64px;
-    width: 64px;
-    height: 64px;
-    color: $primary-blue;
-    margin-bottom: 16px;
-    animation: pulse 2s ease-in-out infinite;
+  // The heading holds the Polica logo image (the name is its alt text), replacing the starter's icon + gradient text.
+  .brand-name {
+    margin: 0 0 12px 0;
+    line-height: 0;
   }
 
-  .brand-name {
-    font-size: 36px;
-    font-weight: 700;
-    margin: 0 0 8px 0;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    background: linear-gradient(135deg, $primary-blue 0%, $dark-blue 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .brand-logo {
+    width: 260px;
+    max-width: 80vw;
+    height: auto;
   }
 
   .brand-tagline {
@@ -385,14 +376,9 @@ $success-green: #4caf50;
 
   // === RESPONSIVE ===
   @media (max-width: 480px) {
-    .brand-icon {
-      font-size: 48px;
-      width: 48px;
-      height: 48px;
-    }
-
-    .brand-name {
-      font-size: 28px;
+    // a smaller logo on a phone
+    .brand-logo {
+      width: 200px;
     }
 
     .auth-card {
