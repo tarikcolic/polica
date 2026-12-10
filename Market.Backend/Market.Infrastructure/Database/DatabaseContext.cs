@@ -52,6 +52,9 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     // Polica (#18): table StockTransfers (transfers between pharmacies). Mapping in Configurations/Transfers.
     public DbSet<StockTransferEntity> StockTransfers => Set<StockTransferEntity>();
 
+    // Polica (#20): table WriteOffs (write-offs with the manager's approval). Mapping in Configurations/WriteOffs.
+    public DbSet<WriteOffEntity> WriteOffs => Set<WriteOffEntity>();
+
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
     {

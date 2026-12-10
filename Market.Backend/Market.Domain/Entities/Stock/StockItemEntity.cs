@@ -14,7 +14,7 @@ namespace Market.Domain.Entities.Stock;
 /// per pair, so a second receipt of the same lot increases this row instead of creating a second one.
 ///
 /// <see cref="Quantity"/> is changed only through methods (<see cref="Receive"/> in #13 and for an arriving transfer in
-/// #19, <see cref="Dispense"/> in #15, <see cref="TransferOut"/> in #19; later write-off), and every change gets a
+/// #19, <see cref="Dispense"/> in #15, <see cref="TransferOut"/> in #19, <see cref="WriteOff"/> in #20), and every change gets a
 /// <see cref="StockMovementEntity"/> saved in the same SaveChangesAsync.
 /// The database guards it twice: CHECK (Quantity &gt;= 0) and <see cref="RowVersion"/> (optimistic concurrency, used
 /// from #15 on when two pharmacists dispense the same batch at the same time).
@@ -139,6 +139,27 @@ public class StockItemEntity : BaseEntity
         if (quantity > Quantity)
             throw new MarketDomainException(
                 $"Na stanju serije je {Quantity} pakovanja; ne može se otpremiti {quantity}.");
+
+        Quantity -= quantity;
+    }
+
+    /// <summary>
+    /// Polica (#20): takes the packs of an APPROVED write-off off the shelf. Called only by WriteOffEntity.Approve, which
+    /// freezes the cost first; ApproveWriteOffCommandHandler writes the StockMovement (WriteOff) in the same save.
+    /// </summary>
+    /// <remarks>
+    /// Like <see cref="Dispense"/> and <see cref="TransferOut"/>: <see cref="AverageUnitCost"/> does not change, and the
+    /// method never goes below 0 (then RowVersion and CHECK (Quantity &gt;= 0) in the database).
+    /// </remarks>
+    /// <exception cref="MarketDomainException">Quantity not positive, or more than the packs on the shelf.</exception>
+    public void WriteOff(int quantity)
+    {
+        if (quantity <= 0)
+            throw new MarketDomainException("Otpisana količina mora biti veća od 0.");
+
+        if (quantity > Quantity)
+            throw new MarketDomainException(
+                $"Na stanju serije je {Quantity} pakovanja; ne može se otpisati {quantity}.");
 
         Quantity -= quantity;
     }

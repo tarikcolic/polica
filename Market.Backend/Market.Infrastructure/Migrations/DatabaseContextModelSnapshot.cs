@@ -1079,6 +1079,9 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("WriteOffId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DispenseItemId");
@@ -1086,6 +1089,10 @@ namespace Market.Infrastructure.Migrations
                     b.HasIndex("GoodsReceiptItemId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("WriteOffId")
+                        .IsUnique()
+                        .HasFilter("[WriteOffId] IS NOT NULL");
 
                     b.HasIndex("StockItemId", "OccurredAt");
 
@@ -1255,6 +1262,89 @@ namespace Market.Infrastructure.Migrations
                             t.HasCheckConstraint("CK_StockTransfers_RejectionNote", "[Status] <> 3 OR [RejectionNote] IS NOT NULL");
 
                             t.HasCheckConstraint("CK_StockTransfers_Shipment", "([ShippedAt] IS NULL AND [ShippedById] IS NULL AND [UnitCostSnapshot] IS NULL) OR ([ShippedAt] IS NOT NULL AND [ShippedById] IS NOT NULL AND [UnitCostSnapshot] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.WriteOffs.WriteOffEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ApprovedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RejectionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RequestedById")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockItemId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("UnitCostSnapshot")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("WriteOffReasonId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovedById");
+
+                    b.HasIndex("RequestedById");
+
+                    b.HasIndex("WriteOffReasonId");
+
+                    b.HasIndex("Status", "ApprovedAt");
+
+                    b.HasIndex("StockItemId", "Status");
+
+                    b.ToTable("WriteOffs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WriteOffs_Decision", "([ApprovedAt] IS NULL AND [ApprovedById] IS NULL) OR ([ApprovedAt] IS NOT NULL AND [ApprovedById] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_WriteOffs_Quantity", "[Quantity] > 0");
+
+                            t.HasCheckConstraint("CK_WriteOffs_RejectionNote", "[Status] <> 3 OR [RejectionNote] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_WriteOffs_UnitCostSnapshot", "([Status] = 2 AND [UnitCostSnapshot] IS NOT NULL) OR ([Status] <> 2 AND [UnitCostSnapshot] IS NULL)");
                         });
                 });
 
@@ -1508,6 +1598,11 @@ namespace Market.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Market.Domain.Entities.WriteOffs.WriteOffEntity", "WriteOff")
+                        .WithMany()
+                        .HasForeignKey("WriteOffId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("DispenseItem");
 
                     b.Navigation("GoodsReceiptItem");
@@ -1517,6 +1612,8 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("StockTransfer");
 
                     b.Navigation("User");
+
+                    b.Navigation("WriteOff");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Suppliers.SupplierEntity", b =>
@@ -1576,6 +1673,40 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("ShippedBy");
 
                     b.Navigation("ToPharmacy");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.WriteOffs.WriteOffEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Identity.MarketUserEntity", "ApprovedBy")
+                        .WithMany()
+                        .HasForeignKey("ApprovedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Market.Domain.Entities.Identity.MarketUserEntity", "RequestedBy")
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Stock.StockItemEntity", "StockItem")
+                        .WithMany()
+                        .HasForeignKey("StockItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.CodeLists.WriteOffReasonEntity", "WriteOffReason")
+                        .WithMany()
+                        .HasForeignKey("WriteOffReasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ApprovedBy");
+
+                    b.Navigation("RequestedBy");
+
+                    b.Navigation("StockItem");
+
+                    b.Navigation("WriteOffReason");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Dispensing.DispenseEntity", b =>

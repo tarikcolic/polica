@@ -214,5 +214,12 @@
         <span>{{ 'STOCK.REQUEST_TRANSFER' | translate }}</span>
       </button>
     }
+    <!-- Polica (#20): pharmacist or manager, while the batch has packs (expired ones included) -->
+    @if (canProposeWriteOff(row)) {
+      <button mat-menu-item (click)="onProposeWriteOff(row)">
+        <mat-icon>delete_sweep</mat-icon>
+        <span>{{ 'WRITE_OFFS.PROPOSE.MENU' | translate }}</span>
+      </button>
+    }
   </ng-template>
 </mat-menu>

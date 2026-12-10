@@ -216,6 +216,18 @@
                 <mat-icon>local_shipping</mat-icon>
               </button>
             }
+            <!-- Polica (#20): propose a write-off of the alert's batch (pharmacist or manager, open alert) -->
+            @if (canProposeWriteOff(row)) {
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="proposeWriteOff(row)"
+                [matTooltip]="'WRITE_OFFS.PROPOSE.MENU' | translate"
+                [attr.aria-label]="'WRITE_OFFS.PROPOSE.MENU' | translate"
+              >
+                <mat-icon>delete_sweep</mat-icon>
+              </button>
+            }
             @if (isStaff() && !row.acknowledgedAt) {
               <button mat-stroked-button color="primary" (click)="acknowledge(row)" [disabled]="workingId !== null">
                 @if (workingId === row.id) {

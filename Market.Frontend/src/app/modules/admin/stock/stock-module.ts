@@ -5,6 +5,7 @@ import { ShelfLocationDialogComponent } from './shelf-location-dialog/shelf-loca
 import { StockBatchesComponent } from './stock-batches/stock-batches.component';
 import { StockOverviewComponent } from './stock-overview/stock-overview.component';
 import { StockRoutingModule } from './stock-routing-module';
+import { WriteOffProposeModule } from '../write-offs/propose/write-off-propose-module';
 
 /**
  * Polica (#14): the stock overview of a pharmacy (page with two tabs, the two lists and the shelf location dialog).
@@ -17,6 +18,7 @@ import { StockRoutingModule } from './stock-routing-module';
  */
 @NgModule({
   declarations: [StockOverviewComponent, StockBatchesComponent, LowStockComponent, ShelfLocationDialogComponent],
-  imports: [StockRoutingModule, SharedModule],
+  // WriteOffProposeModule (#20): the "Predloži otpis" dialog opened from the row menu of the batches tab
+  imports: [StockRoutingModule, SharedModule, WriteOffProposeModule],
 })
 export class StockModule {}

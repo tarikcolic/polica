@@ -27,6 +27,10 @@ import {
   TransferSuggestionsDialogData,
 } from '../../transfers/suggestions/transfer-suggestions-dialog/transfer-suggestions-dialog.component';
 import { resolutionLook } from '../alert-resolution';
+import {
+  WriteOffProposeDialogComponent,
+  WriteOffProposeDialogData,
+} from '../../write-offs/propose/write-off-propose-dialog.component';
 
 /** Wait this long after the last key press before searching (as in the stock overview, #14). */
 const SEARCH_DEBOUNCE_MS = 400;
@@ -148,6 +152,26 @@ export class ExpiryAlertsComponent
    */
   canRequestTransfer(row: ListExpiryAlertsQueryDto): boolean {
     return this.isManager() && row.resolution === ExpiryAlertResolution.None && row.quantity > 0 && row.daysLeft > 0;
+  }
+
+  /**
+   * Polica (#20): a pharmacist or manager may propose a write-off of an alert's batch while it still has packs (the
+   * alert is open). Typical case: the Expired alert, nothing left to do but write the packs off.
+   */
+  canProposeWriteOff(row: ListExpiryAlertsQueryDto): boolean {
+    return this.isStaff() && row.resolution === ExpiryAlertResolution.None && row.quantity > 0;
+  }
+
+  /**
+   * Polica (#20): opens the "Predloži otpis" dialog for the alert's batch (issue #20: "Propose write-off from the alert
+   * list"). When the manager later approves it and the shelf is empty, the alert gets Resolution = WrittenOff (#16).
+   */
+  proposeWriteOff(row: ListExpiryAlertsQueryDto): void {
+    this.dialog.open<WriteOffProposeDialogComponent, WriteOffProposeDialogData, boolean>(WriteOffProposeDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: { stockItemId: row.stockItemId },
+    });
   }
 
   /**

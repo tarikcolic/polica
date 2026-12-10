@@ -157,6 +157,17 @@ const routes: Routes = [
           import('./transfers/transfers-module').then(m => m.TransfersModule),
       },
 
+      // WRITE-OFFS (#20) – every role reads the list (own pharmacy for staff, the whole chain for the administrator);
+      // write-offs-routing-module.ts adds requireAdminOrManager to the loss report (/losses). The API applies the same
+      // rules (WriteOffsController and its handlers).
+      {
+        path: 'write-offs',
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true }),
+        loadChildren: () =>
+          import('./write-offs/write-offs-module').then(m => m.WriteOffsModule),
+      },
+
       // MY PROFILE – every role (page declared in AccountModule)
       {
         path: 'profile',

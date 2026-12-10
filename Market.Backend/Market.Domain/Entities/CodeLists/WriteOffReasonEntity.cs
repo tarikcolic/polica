@@ -8,8 +8,9 @@ namespace Market.Domain.Entities.CodeLists;
 /// /admin/code-lists/write-off-reasons.
 /// </summary>
 /// <remarks>
-/// Supporting entity, not counted toward the minimum of 10 entities. WriteOff (#20) will point to it
+/// Supporting entity, not counted toward the minimum of 10 entities. WriteOff (#20) points to it
 /// with a WriteOffReasonId foreign key; the pharmacist picks a reason when proposing a write-off.
+/// A reason that a write-off uses cannot be deleted (DeleteWriteOffReasonCommandHandler, #20).
 ///
 /// The common reasons are seeded in every environment (StaticDataSeeder → part of the migration),
 /// because the write-off flow cannot work without at least one reason.
