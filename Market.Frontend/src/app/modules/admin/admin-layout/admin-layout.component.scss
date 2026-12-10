@@ -75,6 +75,22 @@ $sidebar-width: 280px;
         font-size: 20px;
         font-weight: 600;
 
+        // The logo panel: white, rounded, so the logo keeps its own colours on the blue header (and in dark mode).
+        .brand-logo-panel {
+          display: inline-flex;
+          align-items: center;
+          padding: 6px 10px;
+          background: #ffffff;
+          border-radius: 10px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        .brand-logo {
+          display: block;
+          height: 30px;
+          width: auto;
+        }
+
         // Polica (#16): the expiry alerts bell, pushed to the right end of the brand row (margin-left: auto in a flex
         // row takes all free space), white like the brand text; the red count comes from matBadge.
         .alerts-bell {
